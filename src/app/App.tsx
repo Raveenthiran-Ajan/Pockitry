@@ -153,6 +153,26 @@ export function App() {
                 </button>
               );
             })}
+
+            <button
+              type="button"
+              onClick={() => setShowNotifications(true)}
+              className={`w-full px-3.5 py-3 rounded-2xl flex items-center justify-between text-sm transition-all cursor-pointer ${
+                showNotifications
+                  ? 'bg-[var(--brand-primary)]/12 dark:bg-[var(--brand-primary)]/18 text-[var(--brand-primary)] font-bold'
+                  : 'text-[var(--text-secondary)] font-medium hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <span className="flex items-center gap-3">
+                <Bell className="w-5 h-5 shrink-0" strokeWidth={showNotifications ? 2.2 : 1.8} />
+                <span>Notifications</span>
+              </span>
+              {unreadCount > 0 && (
+                <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--status-expense)] text-white text-[11px] font-bold flex items-center justify-center">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
           </nav>
         </div>
 
