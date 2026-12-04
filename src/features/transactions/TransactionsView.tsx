@@ -213,12 +213,16 @@ export function TransactionsView({ onSelectTransaction, onQuickAdd }: Transactio
             {filtered.length} {filtered.length === 1 ? 'entry' : 'entries'} ({sortOrder})
           </span>
           <div className="flex items-center gap-3 font-semibold">
-            <span className="text-[var(--status-income)]">
-              +{formatCurrency(summary.inc, settings.currency, true)}
-            </span>
-            <span className="text-[var(--status-expense)]">
-              -{formatCurrency(summary.exp, settings.currency, true)}
-            </span>
+            {typeFilter !== 'expense' && (
+              <span className="text-[var(--status-income)]">
+                +{formatCurrency(summary.inc, settings.currency, true)}
+              </span>
+            )}
+            {typeFilter !== 'income' && (
+              <span className="text-[var(--status-expense)]">
+                -{formatCurrency(summary.exp, settings.currency, true)}
+              </span>
+            )}
           </div>
         </div>
       )}
