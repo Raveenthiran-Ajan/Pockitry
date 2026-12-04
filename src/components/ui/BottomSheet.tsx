@@ -30,7 +30,7 @@ export function BottomSheet({ open, onClose, title, subtitle, children }: Bottom
       aria-label={title}
     >
       <div
-        className="w-full max-w-[430px] max-h-[90dvh] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[var(--border-subtle)] flex flex-col overflow-hidden"
+        className="w-full max-w-[430px] sm:max-w-[520px] max-h-[90dvh] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[var(--border-subtle)] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drag handle */}

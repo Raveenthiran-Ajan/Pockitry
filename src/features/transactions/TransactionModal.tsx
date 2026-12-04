@@ -175,7 +175,7 @@ export function TransactionModal({
               </button>
             )}
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
             {filteredCategories.map((cat) => {
               const selected = cat.id === categoryId;
               return (
@@ -204,8 +204,8 @@ export function TransactionModal({
           </div>
         </div>
 
-        {/* Date & Note */}
-        <div className="grid grid-cols-1 gap-3">
+        {/* Date & Note (Horizontal 2-Col on Desktop) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
               Date

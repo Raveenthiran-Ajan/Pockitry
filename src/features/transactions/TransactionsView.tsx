@@ -72,93 +72,96 @@ export function TransactionsView({ onSelectTransaction, onQuickAdd }: Transactio
 
   return (
     <div className="space-y-4">
-      {/* Search + Filter Toggle */}
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1 flex items-center">
-          <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 pointer-events-none" />
-          <input
-            type="search"
-            placeholder="Search notes or categories..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm outline-none focus:border-[var(--brand-primary)]"
-          />
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setShowFilters((p) => !p)}
-          aria-label="Toggle filters"
-          className={`w-11 h-11 rounded-xl border flex items-center justify-center transition cursor-pointer ${
-            showFilters || categoryFilter !== 'all' || startDate || endDate
-              ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]'
-              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
-          }`}
-        >
-          <Filter className="w-4 h-4" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSortOrder((s) => (s === 'newest' ? 'oldest' : 'newest'))}
-          aria-label="Toggle sort order"
-          title={sortOrder === 'newest' ? 'Newest first' : 'Oldest first'}
-          className="w-11 h-11 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] cursor-pointer"
-        >
-          <ArrowUpDown className="w-4 h-4" />
-        </button>
-      </div>
-
-      {/* Type Tabs */}
-      <div className="grid grid-cols-3 p-1 rounded-2xl bg-[var(--bg-surface-muted)]">
-        {(['all', 'expense', 'income'] as const).map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setTypeFilter(t)}
-            className={`py-2 rounded-xl text-xs font-semibold capitalize transition cursor-pointer ${
-              typeFilter === t
-                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
-                : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            {t === 'all' ? 'All' : t}
-          </button>
-        ))}
-      </div>
-
-      {/* Expandable Category & Date Range Filters */}
-      {showFilters && (
-        <div className="rounded-2xl p-3.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
-          <div>
-            <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
-              Category
-            </label>
-            <PremiumSelect
-              compact
-              label="Filter by Category"
-              value={categoryFilter}
-              onChange={setCategoryFilter}
-              options={[
-                { value: 'all', label: 'All Categories' },
-                ...categories.map((cat) => ({
-                  value: cat.id,
-                  label: cat.name,
-                  description: cat.type === 'income' ? 'Income' : 'Expense',
-                  icon: (
-                    <span
-                      className="w-7 h-7 rounded-lg flex items-center justify-center text-white"
-                      style={{ backgroundColor: cat.color }}
-                    >
-                      <CategoryIcon name={cat.icon} className="w-3.5 h-3.5" />
-                    </span>
-                  ),
-                })),
-              ]}
+      {/* Toolbar: Horizontal on Desktop */}
+      <div className="flex flex-col md:flex-row md:items-center gap-3">
+        {/* Search + Filter/Sort */}
+        <div className="flex items-center gap-2 flex-1">
+          <div className="relative flex-1 flex items-center">
+            <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 pointer-events-none" />
+            <input
+              type="search"
+              placeholder="Search notes or categories..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm outline-none focus:border-[var(--brand-primary)]"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setShowFilters((p) => !p)}
+            aria-label="Toggle filters"
+            className={`w-11 h-11 rounded-xl border flex items-center justify-center transition cursor-pointer shrink-0 ${
+              showFilters || categoryFilter !== 'all' || startDate || endDate
+                ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]'
+                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+            }`}
+          >
+            <Filter className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSortOrder((s) => (s === 'newest' ? 'oldest' : 'newest'))}
+            aria-label="Toggle sort order"
+            title={sortOrder === 'newest' ? 'Newest first' : 'Oldest first'}
+            className="w-11 h-11 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] cursor-pointer shrink-0"
+          >
+            <ArrowUpDown className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Type Tabs */}
+        <div className="grid grid-cols-3 p-1 rounded-2xl bg-[var(--bg-surface-muted)] md:w-72 shrink-0">
+          {(['all', 'expense', 'income'] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTypeFilter(t)}
+              className={`py-2 rounded-xl text-xs font-semibold capitalize transition cursor-pointer ${
+                typeFilter === t
+                  ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              {t === 'all' ? 'All' : t}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Expandable Category & Date Range Filters (Horizontal 3-Col on Desktop) */}
+      {showFilters && (
+        <div className="rounded-2xl p-3.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
+                Category
+              </label>
+              <PremiumSelect
+                compact
+                label="Filter by Category"
+                value={categoryFilter}
+                onChange={setCategoryFilter}
+                options={[
+                  { value: 'all', label: 'All Categories' },
+                  ...categories.map((cat) => ({
+                    value: cat.id,
+                    label: cat.name,
+                    description: cat.type === 'income' ? 'Income' : 'Expense',
+                    icon: (
+                      <span
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-white"
+                        style={{ backgroundColor: cat.color }}
+                      >
+                        <CategoryIcon name={cat.icon} className="w-3.5 h-3.5" />
+                      </span>
+                    ),
+                  })),
+                ]}
+              />
+            </div>
+
             <div>
               <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
                 From Date
