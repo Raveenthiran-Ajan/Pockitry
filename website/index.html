@@ -49,12 +49,26 @@
           <a href="#faq" class="hover:text-[#0F766E] transition">FAQs</a>
         </nav>
 
-        <a
-          href="#setup"
-          class="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D9488] text-white text-xs sm:text-sm font-semibold shadow-sm transition"
-        >
-          Get Started
-        </a>
+        <div class="flex items-center gap-2.5">
+          <a
+            href="./app/"
+            class="hidden sm:inline-flex px-3.5 py-2 rounded-xl text-slate-700 hover:text-[#0F766E] text-xs sm:text-sm font-semibold transition"
+          >
+            Open Web App
+          </a>
+          <a
+            href="./downloads/pockitry-v1.0.0.apk"
+            download
+            class="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D9488] text-white text-xs sm:text-sm font-semibold shadow-sm inline-flex items-center gap-1.5 transition"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Download APK
+          </a>
+        </div>
       </div>
     </header>
 
@@ -217,7 +231,7 @@
           <span class="w-10 h-10 rounded-xl bg-teal-50 text-[#0F766E] font-display font-extrabold flex items-center justify-center">1</span>
           <h3 class="font-display font-bold text-lg">Install or Open Web App</h3>
           <p class="text-sm text-slate-600 leading-relaxed">
-            Download the <strong>Android APK</strong> for native installation, or tap <strong>Continue in Browser</strong> on any phone or desktop.
+            Download the <a href="./downloads/pockitry-v1.0.0.apk" download class="text-[#0F766E] font-semibold underline">Android APK</a> for native installation, or tap <a href="./app/" class="text-[#0F766E] font-semibold underline">Continue in Browser</a> on any phone or desktop.
           </p>
         </div>
 
@@ -325,6 +339,35 @@
             Yes! In the <strong>Insights</strong> tab, select any period (Daily, Weekly, Monthly, Yearly, or Custom range) and tap <strong>Export PDF</strong> for an auditor-style statement or <strong>Export CSV</strong> for spreadsheets.
           </p>
         </details>
+      </div>
+    </section>
+
+    <!-- Bottom Download CTA Banner -->
+    <section class="max-w-5xl mx-auto px-5 pb-16">
+      <div class="rounded-3xl p-8 bg-[#0F766E] text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+        <div class="text-center md:text-left space-y-1.5">
+          <h2 class="font-display text-2xl font-extrabold tracking-tight">
+            Ready to Track Smart &amp; Spend Better?
+          </h2>
+          <p class="text-sm text-white/80">
+            100% free, zero login, and all your data stays privately on your device.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 w-full md:w-auto">
+          <a
+            href="./downloads/pockitry-v1.0.0.apk"
+            download
+            class="px-5 py-3 rounded-2xl bg-slate-950 hover:bg-slate-900 text-white font-display font-bold text-sm text-center shadow-lg transition"
+          >
+            Download Android APK
+          </a>
+          <a
+            href="./app/"
+            class="px-5 py-3 rounded-2xl bg-white text-[#0F766E] hover:bg-teal-50 font-display font-bold text-sm text-center transition"
+          >
+            Continue in Browser →
+          </a>
+        </div>
       </div>
     </section>
 
