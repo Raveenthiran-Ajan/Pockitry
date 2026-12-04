@@ -309,7 +309,7 @@ export function App() {
 
         {/* Mobile-only Floating Quick Add Action */}
         {!showNotifications && activeTab !== 'settings' && (
-          <div className="md:hidden fixed bottom-[98px] left-1/2 -translate-x-1/2 w-full px-4 flex justify-end pointer-events-none z-20">
+          <div className="md:hidden fixed bottom-[88px] left-1/2 -translate-x-1/2 w-full px-4 flex justify-end pointer-events-none z-20">
             <button
               type="button"
               onClick={() => openQuickAdd('expense')}
@@ -321,7 +321,7 @@ export function App() {
           </div>
         )}
 
-        {/* Mobile-only Bottom Blur & Fade Backdrop Behind Floating Menu */}
+        {/* Mobile-only Bottom Blur & Fade Backdrop Behind Menu */}
         <div
           aria-hidden="true"
           className="md:hidden fixed bottom-0 inset-x-0 h-24 z-10 pointer-events-none bg-gradient-to-t from-[var(--bg-canvas)] via-[var(--bg-canvas)]/75 to-transparent backdrop-blur-[3px]"
@@ -331,10 +331,10 @@ export function App() {
           }}
         />
 
-        {/* Mobile-only Curved Floating Bottom Navigation */}
+        {/* Mobile-only Full-Width Top-Curved Bottom Navigation */}
         <nav
           aria-label="Primary navigation"
-          className="md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 right-3 z-20 bg-[var(--bg-surface)]/92 backdrop-blur-xl rounded-[28px] p-1.5 shadow-[0_10px_30px_-5px_rgba(15,23,42,0.18)] border border-[var(--border-subtle)]/70"
+          className="md:hidden fixed bottom-0 inset-x-0 w-full z-20 bg-[var(--bg-surface)]/95 backdrop-blur-xl rounded-t-[28px] rounded-b-none px-2 pt-2 pb-[max(0.65rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_-6px_rgba(15,23,42,0.16)] border-t border-[var(--border-subtle)]/70"
         >
           <div className="relative grid grid-cols-5 items-center">
             {/* Sliding Active Pill */}
