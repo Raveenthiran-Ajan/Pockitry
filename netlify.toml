@@ -1,0 +1,3 @@
+[build]
+  command = "npm run build && mkdir -p website/app && cp -r dist/* website/app/"
+  publish = "website"
