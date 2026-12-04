@@ -97,12 +97,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         metaTheme.setAttribute('content', barColor);
       }
 
-      const nativeBridge = (window as unknown as { PockitryNative?: { setDarkBars?: (dark: boolean) => void } }).PockitryNative;
-      nativeBridge?.setDarkBars?.(resolvedDark);
-      setTimeout(() => {
-        const b = (window as unknown as { PockitryNative?: { setDarkBars?: (dark: boolean) => void } }).PockitryNative;
-        b?.setDarkBars?.(resolvedDark);
-      }, 200);
+      const capBars = (
+        window as unknown as {
+          Capacitor?: { Plugins?: { PockitryBars?: { setDarkBars?: (opts: { isDark: boolean }) => void } } };
+        }
+      ).Capacitor?.Plugins?.PockitryBars;
+      capBars?.setDarkBars?.({ isDark: resolvedDark });
     };
 
     applyTheme();
