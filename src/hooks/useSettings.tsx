@@ -109,7 +109,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       ).Capacitor?.Plugins;
 
       const syncNativeBars = () => {
-        capPlugins?.SystemBars?.setStyle?.({ style: resolvedDark ? 'DARK' : 'LIGHT' });
         capPlugins?.PockitryBars?.setDarkBars?.({ isDark: resolvedDark });
       };
 

@@ -1,6 +1,7 @@
 package com.pockitry.app;
 
 import android.app.Activity;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
@@ -18,9 +19,35 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "PockitryBars")
 public class PockitryBarsPlugin extends Plugin {
 
+    private static Boolean lastIsDark = null;
+
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        reapplyIfSet();
+    }
+
+    @Override
+    protected void handleOnConfigurationChanged(Configuration newConfig) {
+        super.handleOnConfigurationChanged(newConfig);
+        reapplyIfSet();
+    }
+
+    private void reapplyIfSet() {
+        Activity activity = getActivity();
+        if (activity != null && lastIsDark != null) {
+            boolean dark = lastIsDark;
+            activity.runOnUiThread(() -> {
+                View webView = getBridge() != null ? getBridge().getWebView() : null;
+                applyBars(activity, webView, dark);
+            });
+        }
+    }
+
     @PluginMethod
     public void setDarkBars(PluginCall call) {
         boolean isDark = Boolean.TRUE.equals(call.getBoolean("isDark", false));
+        lastIsDark = isDark;
         Activity activity = getActivity();
         if (activity != null) {
             activity.runOnUiThread(() -> {

@@ -184,7 +184,7 @@ export function App() {
       {/* Main App Container (Mobile full-bleed / Desktop full webview) */}
       <div className="relative flex-1 min-h-dvh flex flex-col bg-[var(--bg-canvas)]">
         {/* Top App Bar */}
-        <header className="sticky top-0 z-20 px-4 md:px-8 pt-[max(0.75rem,calc(0.15rem+var(--safe-area-inset-top,env(safe-area-inset-top,0px))))] md:pt-4 pb-2.5 bg-[var(--bg-canvas)]/90 backdrop-blur-md flex items-center justify-between">
+        <header className="sticky top-0 z-20 px-4 md:px-8 pt-2 md:pt-4 pb-2 bg-[var(--bg-canvas)]/95 backdrop-blur-md flex items-center justify-between">
           <div className="w-full max-w-6xl mx-auto flex items-center justify-between">
             {activeTab === 'home' && !showNotifications ? (
               <>
@@ -261,7 +261,7 @@ export function App() {
         </header>
 
         {/* Main Screen Content */}
-        <main className="flex-1 px-4 md:px-8 pt-2 md:pt-4 pb-[calc(9.5rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] md:pb-12 overflow-y-auto">
+        <main className="flex-1 px-4 md:px-8 pt-2 md:pt-4 pb-24 md:pb-12 overflow-y-auto">
           <div className="w-full max-w-6xl mx-auto">
             {showNotifications ? (
               <div key="notifications" className="animate-screen-in">
@@ -309,38 +309,32 @@ export function App() {
 
         {/* Mobile-only Floating Quick Add Action */}
         {!showNotifications && activeTab !== 'settings' && (
-          <div className="md:hidden fixed bottom-[calc(72px+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] left-1/2 -translate-x-1/2 w-full px-4 flex justify-end pointer-events-none z-20">
+          <div className="md:hidden fixed bottom-[66px] inset-x-0 px-4 flex justify-end pointer-events-none z-20">
             <button
               type="button"
               onClick={() => openQuickAdd('expense')}
               aria-label="Add transaction"
-              className="pointer-events-auto w-13 h-13 rounded-2xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white flex items-center justify-center shadow-[0_10px_25px_-5px_rgba(15,118,110,0.45)] active:scale-90 transition-transform duration-150 cursor-pointer"
+              className="pointer-events-auto w-12 h-12 rounded-2xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white flex items-center justify-center shadow-[0_8px_20px_-4px_rgba(15,118,110,0.45)] active:scale-95 transition-transform duration-150 cursor-pointer"
             >
               <Plus className="w-6 h-6" strokeWidth={2.4} />
             </button>
           </div>
         )}
 
-        {/* Mobile-only solid strip behind the phone's own nav bar (keeps page content from showing under it) */}
-        <div
-          aria-hidden="true"
-          className="md:hidden fixed bottom-0 inset-x-0 h-[var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))] z-10 pointer-events-none bg-[var(--bg-canvas)]"
-        />
-
-        {/* Mobile-only Full-Width Top-Curved Bottom Navigation (sits exactly on top of the phone's own nav bar) */}
+        {/* Mobile-only Standard Bottom Navigation Bar */}
         <nav
           aria-label="Primary navigation"
-          className="md:hidden fixed bottom-[var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))] inset-x-0 w-full z-20 bg-[var(--bg-surface)] rounded-t-[22px] rounded-b-none px-2 pt-1.5 pb-1.5 shadow-[0_-8px_30px_-6px_rgba(15,23,42,0.16)] border-t border-[var(--border-subtle)]/70"
+          className="md:hidden fixed bottom-0 inset-x-0 w-full z-20 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)]"
         >
-          <div className="relative grid grid-cols-5 items-center">
-            {/* Sliding Active Pill */}
+          <div className="relative grid grid-cols-5 items-center h-[54px] px-1">
+            {/* Sliding Active Top Indicator */}
             {!showNotifications && activeNavIndex >= 0 && (
               <div
                 aria-hidden="true"
-                className="absolute inset-y-0 left-0 w-1/5 px-1 pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="absolute top-0 left-0 w-1/5 flex justify-center pointer-events-none transition-transform duration-200 ease-out"
                 style={{ transform: `translateX(${activeNavIndex * 100}%)` }}
               >
-                <div className="w-full h-full rounded-2xl bg-[var(--brand-primary)]/12 dark:bg-[var(--brand-primary)]/18" />
+                <div className="w-9 h-[2.5px] rounded-b-full bg-[var(--brand-primary)]" />
               </div>
             )}
 
@@ -355,16 +349,14 @@ export function App() {
                     setShowNotifications(false);
                     setActiveTab(item.id);
                   }}
-                  className={`relative z-10 min-h-[44px] flex flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] transition-all duration-200 active:scale-90 cursor-pointer ${
+                  className={`relative z-10 h-full flex flex-col items-center justify-center gap-1 text-[10.5px] transition-colors duration-150 active:opacity-75 cursor-pointer ${
                     active
-                      ? 'text-[var(--brand-primary)] font-bold'
+                      ? 'text-[var(--brand-primary)] font-semibold'
                       : 'text-[var(--text-muted)] font-medium hover:text-[var(--text-secondary)]'
                   }`}
                 >
                   <Icon
-                    className={`w-5 h-5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      active ? '-translate-y-0.5 scale-110' : 'translate-y-0 scale-100'
-                    }`}
+                    className="w-5 h-5"
                     strokeWidth={active ? 2.2 : 1.8}
                   />
                   <span className="leading-none">{item.label}</span>

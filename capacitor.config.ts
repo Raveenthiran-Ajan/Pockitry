@@ -9,8 +9,7 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SystemBars: {
-      insetsHandling: 'css',
-      initialViewportFitValueHint: 'cover',
+      insetsHandling: 'native',
     },
   },
 };

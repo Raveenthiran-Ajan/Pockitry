@@ -16,7 +16,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
 
   return (
     <div className="min-h-dvh w-full flex justify-center items-center bg-[var(--bg-canvas)] text-[var(--text-primary)] md:p-6">
-      <div className="w-full max-w-[430px] min-h-dvh md:min-h-0 md:rounded-3xl md:border md:border-[var(--border-subtle)] md:shadow-2xl flex flex-col justify-between px-6 pt-[calc(2.5rem+var(--safe-area-inset-top,env(safe-area-inset-top,0px)))] pb-[calc(2rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] bg-[var(--bg-canvas)] animate-screen-in">
+      <div className="w-full max-w-[430px] min-h-dvh md:min-h-0 md:rounded-3xl md:border md:border-[var(--border-subtle)] md:shadow-2xl flex flex-col justify-between px-6 pt-8 pb-8 bg-[var(--bg-canvas)] animate-screen-in">
         {/* Welcome Header */}
         <div className="space-y-4 text-center pt-4">
           <div className="w-16 h-16 mx-auto rounded-2xl bg-[var(--brand-primary)] text-white flex items-center justify-center shadow-lg">
