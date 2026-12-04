@@ -244,8 +244,8 @@ export function TransactionModal({
           <p className="text-xs font-medium text-[var(--status-expense)]">{error}</p>
         )}
 
-        {/* Actions */}
-        <div className="flex items-center gap-2.5 pt-2">
+        {/* Sticky Actions */}
+        <div className="sticky -bottom-4 -mx-5 px-5 pt-3 pb-4 bg-[var(--bg-surface)]/95 backdrop-blur-md border-t border-[var(--border-subtle)]/60 flex items-center gap-2.5">
           {editingTransaction?.id && (
             <button
               type="button"

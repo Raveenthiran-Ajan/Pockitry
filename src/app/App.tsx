@@ -321,6 +321,16 @@ export function App() {
           </div>
         )}
 
+        {/* Mobile-only Bottom Blur & Fade Backdrop Behind Floating Menu */}
+        <div
+          aria-hidden="true"
+          className="md:hidden fixed bottom-0 inset-x-0 h-24 z-10 pointer-events-none bg-gradient-to-t from-[var(--bg-canvas)] via-[var(--bg-canvas)]/75 to-transparent backdrop-blur-[3px]"
+          style={{
+            maskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
+          }}
+        />
+
         {/* Mobile-only Curved Floating Bottom Navigation */}
         <nav
           aria-label="Primary navigation"

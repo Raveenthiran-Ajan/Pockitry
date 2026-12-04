@@ -12,11 +12,16 @@ interface BottomSheetProps {
 export function BottomSheet({ open, onClose, title, subtitle, children }: BottomSheetProps) {
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKey);
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -57,7 +62,7 @@ export function BottomSheet({ open, onClose, title, subtitle, children }: Bottom
         </div>
 
         {/* Body */}
-        <div className="px-5 py-4 overflow-y-auto pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div className="px-5 py-4 overflow-y-auto overscroll-contain pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           {children}
         </div>
       </div>
