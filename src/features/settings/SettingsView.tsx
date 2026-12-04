@@ -1,0 +1,407 @@
+import { useRef, useState, type ChangeEvent } from 'react';
+import {
+  Bell,
+  BookOpen,
+  ChevronRight,
+  Download,
+  Info,
+  Monitor,
+  Moon,
+  Sparkles,
+  Sun,
+  Tag,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import {
+  useSettings,
+  type CurrencyCode,
+  type DateFormatOption,
+  type ThemeMode,
+} from '../../hooks/useSettings';
+import { CURRENCIES } from '../../utils/formatters';
+import {
+  clearAllLocalData,
+  exportBackupJSON,
+  importBackupJSON,
+} from '../../db/backup';
+import { PremiumSelect } from '../../components/ui/PremiumSelect';
+import { PremiumSwitch } from '../../components/ui/PremiumSwitch';
+import { BottomSheet } from '../../components/ui/BottomSheet';
+
+interface SettingsViewProps {
+  onOpenCategories: () => void;
+  onReplayOnboarding: () => void;
+}
+
+export function SettingsView({ onOpenCategories, onReplayOnboarding }: SettingsViewProps) {
+  const { settings, updateSettings, updateNotifications, resetSettings } = useSettings();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [statusMsg, setStatusMsg] = useState('');
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+
+  const handleRestore = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const res = await importBackupJSON(file);
+      setStatusMsg(`Restored ${res.count} transactions from backup.`);
+    } catch {
+      setStatusMsg('Could not restore file. Please select a valid Pockitry backup.');
+    }
+    e.target.value = '';
+  };
+
+  const handleClearAll = async () => {
+    await clearAllLocalData();
+    resetSettings();
+    setConfirmClear(false);
+    setStatusMsg('All local data has been cleared.');
+  };
+
+  const currencyOptions = Object.values(CURRENCIES).map((c) => ({
+    value: c.code,
+    label: `${c.code} (${c.name})`,
+    description: `Symbol: ${c.symbol}`,
+    icon: (
+      <span className="w-8 h-8 rounded-lg bg-[var(--brand-soft)]/50 text-[var(--brand-primary)] font-display text-xs font-bold flex items-center justify-center">
+        {c.symbol}
+      </span>
+    ),
+  }));
+
+  const dateFormatOptions: Array<{ value: DateFormatOption; label: string; description: string }> = [
+    { value: 'DD/MM/YYYY', label: 'DD/MM/YYYY', description: 'e.g., 04/12/2026' },
+    { value: 'MM/DD/YYYY', label: 'MM/DD/YYYY', description: 'e.g., 12/04/2026' },
+    { value: 'YYYY-MM-DD', label: 'YYYY-MM-DD', description: 'e.g., 2026-12-04' },
+    { value: 'MMM D, YYYY', label: 'MMM D, YYYY', description: 'e.g., Dec 4, 2026' },
+  ];
+
+  return (
+    <div className="space-y-5">
+      {statusMsg && (
+        <div className="rounded-2xl p-3.5 bg-[var(--brand-soft)]/50 border border-[var(--brand-primary)]/30 text-[var(--brand-primary)] text-xs font-semibold">
+          {statusMsg}
+        </div>
+      )}
+
+      {/* General Preferences */}
+      <section className="space-y-2.5">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] px-1">
+          Preferences
+        </h2>
+
+        <div className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+              Default Currency
+            </label>
+            <PremiumSelect<CurrencyCode>
+              searchable
+              searchPlaceholder="Search by country or currency (e.g. Sri Lanka, INR, Dollar)"
+              label="Select Default Currency"
+              value={settings.currency}
+              options={currencyOptions}
+              onChange={(val) => updateSettings({ currency: val })}
+            />
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <p className="text-sm font-semibold">Show Currency Symbol</p>
+            <PremiumSwitch
+              label="Show currency symbol"
+              checked={settings.showCurrencySymbol}
+              onChange={(checked) => updateSettings({ showCurrencySymbol: checked })}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+              Date Format
+            </label>
+            <PremiumSelect<DateFormatOption>
+              label="Select Date Format"
+              value={settings.dateFormat}
+              options={dateFormatOptions}
+              onChange={(val) => updateSettings({ dateFormat: val })}
+            />
+          </div>
+
+          <div className="space-y-2 pt-1">
+            <p className="text-xs font-semibold text-[var(--text-secondary)]">
+              Appearance
+            </p>
+            <div className="grid grid-cols-3 p-1 rounded-2xl bg-[var(--bg-surface-muted)]">
+              {(
+                [
+                  { id: 'light', label: 'Light', icon: Sun },
+                  { id: 'dark', label: 'Dark', icon: Moon },
+                  { id: 'system', label: 'System', icon: Monitor },
+                ] as Array<{ id: ThemeMode; label: string; icon: typeof Sun }>
+              ).map((item) => {
+                const Icon = item.icon;
+                const active = settings.theme === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => updateSettings({ theme: item.id })}
+                    className={`py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                      active
+                        ? 'bg-[var(--bg-surface)] text-[var(--brand-primary)] shadow-xs'
+                        : 'text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Budget & Categories */}
+      <section className="space-y-2.5">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] px-1">
+          Budgets &amp; Categories
+        </h2>
+
+        <div className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-4">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-sm">
+              <span className="font-semibold">Budget Warning Threshold</span>
+              <span className="font-display font-bold tabular-nums text-[var(--brand-primary)]">
+                {settings.budgetWarningPercent}%
+              </span>
+            </div>
+            <input
+              type="range"
+              min={50}
+              max={95}
+              step={5}
+              value={settings.budgetWarningPercent}
+              onChange={(e) => updateSettings({ budgetWarningPercent: Number(e.target.value) })}
+              className="w-full accent-[var(--brand-primary)] cursor-pointer"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenCategories}
+            className="w-full pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm font-semibold cursor-pointer"
+          >
+            <span className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-xl bg-[var(--bg-surface-muted)] flex items-center justify-center text-[var(--brand-primary)]">
+                <Tag className="w-4 h-4" />
+              </span>
+              Manage Categories
+            </span>
+            <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />
+          </button>
+        </div>
+      </section>
+
+      {/* Notifications */}
+      <section className="space-y-2.5">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] px-1 flex items-center gap-1.5">
+          <Bell className="w-3.5 h-3.5" /> Notifications &amp; Reminders
+        </h2>
+
+        <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] overflow-hidden">
+          {[
+            { key: 'budgetWarnings', label: 'Budget limit warnings' },
+            { key: 'budgetExceeded', label: 'Budget exceeded alerts' },
+            { key: 'goalReminders', label: 'Savings goal reminders' },
+            { key: 'monthlySummary', label: 'Monthly financial summary' },
+          ].map((item) => {
+            const k = item.key as keyof typeof settings.notifications;
+            return (
+              <div key={item.key} className="flex items-center justify-between p-3.5">
+                <span className="text-sm font-medium">{item.label}</span>
+                <PremiumSwitch
+                  label={item.label}
+                  checked={settings.notifications[k]}
+                  onChange={(next) => updateNotifications({ [k]: next })}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Backup & Data */}
+      <section className="space-y-2.5">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] px-1">
+          Backup &amp; Data
+        </h2>
+
+        <div className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2.5">
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={exportBackupJSON}
+              className="p-3 rounded-xl bg-[var(--bg-surface-muted)] text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90 cursor-pointer"
+            >
+              <Download className="w-4 h-4 text-[var(--brand-primary)]" />
+              Backup Data
+            </button>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="p-3 rounded-xl bg-[var(--bg-surface-muted)] text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90 cursor-pointer"
+            >
+              <Upload className="w-4 h-4 text-[var(--brand-primary)]" />
+              Restore Data
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              onChange={handleRestore}
+              className="hidden"
+            />
+          </div>
+
+          {!confirmClear ? (
+            <button
+              type="button"
+              onClick={() => setConfirmClear(true)}
+              className="w-full p-3 rounded-xl bg-[var(--status-expense)]/10 text-[var(--status-expense)] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4" />
+              Clear All Data
+            </button>
+          ) : (
+            <div className="p-3 rounded-xl border border-[var(--status-expense)] bg-[var(--status-expense)]/5 space-y-2">
+              <p className="text-xs font-semibold text-[var(--status-expense)]">
+                Delete all transactions, budgets, goals, and custom categories?
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(false)}
+                  className="flex-1 py-2 rounded-lg bg-[var(--bg-surface)] text-xs font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClearAll}
+                  className="flex-1 py-2 rounded-lg bg-[var(--status-expense)] text-white text-xs font-semibold cursor-pointer"
+                >
+                  Yes, Delete Everything
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* App Guide & Help */}
+      <section className="space-y-2.5">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] px-1">
+          Help &amp; Guide
+        </h2>
+
+        <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setGuideOpen(true)}
+            className="w-full p-3.5 flex items-center justify-between text-sm font-semibold cursor-pointer hover:bg-[var(--bg-surface-muted)]/40 transition"
+          >
+            <span className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-xl bg-[var(--bg-surface-muted)] flex items-center justify-center text-[var(--brand-primary)]">
+                <BookOpen className="w-4 h-4" />
+              </span>
+              User Guide &amp; FAQs
+            </span>
+            <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onReplayOnboarding}
+            className="w-full p-3.5 flex items-center justify-between text-sm font-semibold cursor-pointer hover:bg-[var(--bg-surface-muted)]/40 transition"
+          >
+            <span className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-xl bg-[var(--bg-surface-muted)] flex items-center justify-center text-[var(--brand-primary)]">
+                <Sparkles className="w-4 h-4" />
+              </span>
+              Replay Welcome Screens
+            </span>
+            <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />
+          </button>
+        </div>
+      </section>
+
+      {/* Application Information */}
+      <section className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-1">
+        <div className="flex items-center gap-2 font-display text-sm font-bold">
+          <Info className="w-4 h-4 text-[var(--brand-primary)]" />
+          Pockitry v1.0.0
+        </div>
+        <p className="text-xs text-[var(--text-secondary)]">
+          Track Smart. Spend Better.
+        </p>
+      </section>
+
+      {/* User Guide & FAQs Sheet */}
+      <BottomSheet
+        open={guideOpen}
+        onClose={() => setGuideOpen(false)}
+        title="Pockitry Guide & FAQs"
+        subtitle="Everything you need to know"
+      >
+        <div className="space-y-4 text-xs leading-relaxed text-[var(--text-secondary)]">
+          <div className="rounded-2xl p-3.5 bg-[var(--bg-surface-muted)] space-y-1">
+            <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+              1. Quick Expense &amp; Income Entry
+            </p>
+            <p>
+              Tap the floating <strong>+</strong> button on any screen (or use Quick Actions on Home) to log an expense or income in seconds. You can customize categories, icons, and colors anytime.
+            </p>
+          </div>
+
+          <div className="rounded-2xl p-3.5 bg-[var(--bg-surface-muted)] space-y-1">
+            <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+              2. Budgets &amp; Savings Goals
+            </p>
+            <p>
+              Open the <strong>Budgets</strong> tab to set an overall monthly cap or per-category limits. Pockitry alerts you in Notifications when you reach your warning threshold (default 80%) or exceed a limit.
+            </p>
+          </div>
+
+          <div className="rounded-2xl p-3.5 bg-[var(--bg-surface-muted)] space-y-1">
+            <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+              3. Auditor PDF &amp; CSV Reports
+            </p>
+            <p>
+              In the <strong>Insights</strong> tab, choose Daily, Weekly, Monthly, Yearly, or a Custom date range, then tap <strong>Export PDF</strong> or <strong>Export CSV</strong> to download a formatted financial statement.
+            </p>
+          </div>
+
+          <div className="rounded-2xl p-3.5 bg-[var(--bg-surface-muted)] space-y-1">
+            <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+              4. 100% On-Device Privacy &amp; Backups
+            </p>
+            <p>
+              Pockitry has no login and no cloud servers. All data stays on your device. Use <strong>Backup Data</strong> in Settings regularly to save a copy before switching phones.
+            </p>
+          </div>
+
+          <div className="rounded-2xl p-3.5 bg-[var(--bg-surface-muted)] space-y-1">
+            <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+              5. How to Install on iPhone (iOS)
+            </p>
+            <p>
+              Open Pockitry in <strong>Safari</strong>, tap the <strong>Share</strong> icon at the bottom, and choose <strong>Add to Home Screen</strong>. It installs as a standalone offline app with zero App Store login needed.
+            </p>
+          </div>
+        </div>
+      </BottomSheet>
+    </div>
+  );
+}

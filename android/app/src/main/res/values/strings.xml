@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pockitry</string>
+    <string name="title_activity_main">Pockitry</string>
+    <string name="package_name">com.pockitry.app</string>
+    <string name="custom_url_scheme">com.pockitry.app</string>
+</resources>

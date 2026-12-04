@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #F6F8F7;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #EEF2F1;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #94A3B8;
+  --border-subtle: #E2E8F0;
+  --brand-primary: #0F766E;
+  --brand-primary-hover: #0D9488;
+  --brand-soft: #CCFBF1;
+  --accent-gold: #D97706;
+  --status-income: #059669;
+  --status-expense: #E11D48;
+  --status-warning: #D97706;
+  --status-info: #0284C7;
+}
+
+.dark {
+  --bg-canvas: #090D16;
+  --bg-surface: #111827;
+  --bg-surface-muted: #1E293B;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --border-subtle: #1E293B;
+  --brand-primary: #14B8A6;
+  --brand-primary-hover: #2DD4BF;
+  --brand-soft: #134E4A;
+  --accent-gold: #F59E0B;
+  --status-income: #34D399;
+  --status-expense: #FB7185;
+  --status-warning: #FBBF24;
+  --status-info: #38BDF8;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    touch-action: manipulation;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Remove up/down spinner arrows on money/numeric inputs */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Hide scrollbars visually while preserving smooth touch scrolling */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes screenIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-screen-in {
+  animation: screenIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

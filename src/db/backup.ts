@@ -1,0 +1,569 @@
+import { db, type Budget, type Category, type SavingsGoal, type Transaction } from './database';
+import { seedDefaultCategories } from './seed';
+import type { CurrencyCode, DateFormatOption } from '../hooks/useSettings';
+import { formatDate, getMonthLabel, getTodayISO } from '../utils/formatters';
+
+function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+export async function exportTransactionsCSV(
+  currency: CurrencyCode,
+  dateFormat: DateFormatOption,
+  startDate?: string,
+  endDate?: string,
+): Promise<void> {
+  const [transactions, categories] = await Promise.all([
+    db.transactions.toArray(),
+    db.categories.toArray(),
+  ]);
+  const catMap = new Map(categories.map((c) => [c.id, c.name]));
+  const sorted = [...transactions]
+    .filter((tx) => {
+      if (startDate && tx.date < startDate) return false;
+      if (endDate && tx.date > endDate) return false;
+      return true;
+    })
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  const headers = ['Date', 'Type', 'Category', 'Amount', 'Currency', 'Description'];
+  const rows = sorted.map((tx) => [
+    formatDate(tx.date, dateFormat),
+    tx.type,
+    catMap.get(tx.categoryId) ?? tx.categoryId,
+    tx.amount.toFixed(2),
+    currency,
+    `"${(tx.note ?? '').replace(/"/g, '""')}"`,
+  ]);
+
+  const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const suffix = startDate || endDate ? `${startDate || 'start'}_to_${endDate || 'end'}` : getTodayISO();
+  downloadBlob(blob, `pockitry-transactions-${suffix}.csv`);
+}
+
+const WINANSI_SAFE_SYMBOLS: Partial<Record<CurrencyCode, string>> = {
+  LKR: 'Rs.',
+  USD: '$',
+  GBP: '£',
+  AUD: 'A$',
+  CAD: 'C$',
+  SGD: 'S$',
+  NZD: 'NZ$',
+  CHF: 'CHF',
+  MYR: 'RM',
+  ZAR: 'R',
+  BRL: 'R$',
+  IDR: 'Rp',
+};
+
+function formatPdfMoney(amount: number, currency: CurrencyCode): string {
+  const abs = Math.abs(amount);
+  const sign = amount < 0 ? '-' : '';
+  const hasFraction = Math.round(abs * 100) % 100 !== 0;
+  const num = abs.toLocaleString('en-US', {
+    minimumFractionDigits: hasFraction ? 2 : 0,
+    maximumFractionDigits: 2,
+  });
+  const prefix = WINANSI_SAFE_SYMBOLS[currency] ?? currency;
+  return `${sign}${prefix} ${num}`;
+}
+
+const APP_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="128" fill="#14B8A6" />
+  <g transform="translate(112, 112) scale(12)" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+    <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+  </g>
+</svg>`;
+
+async function loadAppLogoPng(): Promise<string | null> {
+  try {
+    const blob = new Blob([APP_LOGO_SVG], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+
+    return await new Promise<string | null>((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 160;
+        canvas.height = 160;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, 160, 160);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL('image/png'));
+        } else {
+          URL.revokeObjectURL(url);
+          resolve(null);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(null);
+      };
+      img.src = url;
+    });
+  } catch {
+    return null;
+  }
+}
+
+function fitText(doc: import('jspdf').jsPDF, text: string, maxWidth: number): string {
+  if (doc.getTextWidth(text) <= maxWidth) return text;
+  let trimmed = text;
+  while (trimmed.length > 1 && doc.getTextWidth(`${trimmed}...`) > maxWidth) {
+    trimmed = trimmed.slice(0, -1);
+  }
+  return `${trimmed}...`;
+}
+
+function drawPockitryIcon(doc: import('jspdf').jsPDF, x: number, y: number, size: number) {
+  // White rounded square badge
+  doc.setFillColor(255, 255, 255);
+  doc.roundedRect(x, y, size, size, size * 0.22, size * 0.22, 'F');
+
+  // Inner emerald wallet outline
+  doc.setDrawColor(15, 118, 110);
+  doc.setLineWidth(1.8);
+  const wx = x + size * 0.2;
+  const wy = y + size * 0.27;
+  const ww = size * 0.6;
+  const wh = size * 0.46;
+  doc.roundedRect(wx, wy, ww, wh, size * 0.08, size * 0.08, 'S');
+
+  // Wallet top flap line
+  doc.line(wx, wy + wh * 0.34, wx + ww, wy + wh * 0.34);
+
+  // Clasp
+  doc.setFillColor(20, 184, 166);
+  doc.roundedRect(wx + ww * 0.62, wy + wh * 0.45, ww * 0.42, wh * 0.32, 2, 2, 'FD');
+  doc.setFillColor(255, 255, 255);
+  doc.circle(wx + ww * 0.78, wy + wh * 0.61, 1.5, 'F');
+}
+
+export async function exportFinancialReportPDF(
+  currency: CurrencyCode,
+  dateFormat: DateFormatOption,
+  monthKey: string,
+  startDate?: string,
+  endDate?: string,
+): Promise<void> {
+  const { jsPDF } = await import('jspdf');
+  const [transactions, categories, budgets, goals] = await Promise.all([
+    db.transactions.toArray(),
+    db.categories.toArray(),
+    db.budgets.where('month').equals(monthKey).toArray(),
+    db.goals.toArray(),
+  ]);
+
+  const isCustomRange = Boolean(startDate || endDate);
+  const catMap = new Map(categories.map((c) => [c.id, c]));
+  const periodTxs = transactions
+    .filter((tx) => {
+      if (isCustomRange) {
+        if (startDate && tx.date < startDate) return false;
+        if (endDate && tx.date > endDate) return false;
+        return true;
+      }
+      return tx.date.startsWith(monthKey);
+    })
+    .sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : b.date.localeCompare(a.date)));
+
+  let totalIncome = 0;
+  let totalExpense = 0;
+  const catExpenseMap = new Map<string, { amount: number; count: number }>();
+
+  for (const tx of periodTxs) {
+    if (tx.type === 'income') {
+      totalIncome += tx.amount;
+    } else {
+      totalExpense += tx.amount;
+      const prev = catExpenseMap.get(tx.categoryId) ?? { amount: 0, count: 0 };
+      catExpenseMap.set(tx.categoryId, { amount: prev.amount + tx.amount, count: prev.count + 1 });
+    }
+  }
+
+  const netSavings = totalIncome - totalExpense;
+  const savingsRate = totalIncome > 0 ? Math.round((netSavings / totalIncome) * 100) : 0;
+
+  const periodTitle = isCustomRange
+    ? `${startDate ? formatDate(startDate, dateFormat) : 'Start'} to ${endDate ? formatDate(endDate, dateFormat) : 'Today'}`
+    : getMonthLabel(monthKey);
+
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin = 36;
+  const contentWidth = pageWidth - margin * 2;
+  let y = 0;
+
+  const ensureSpace = (needed: number) => {
+    if (y + needed > pageHeight - 48) {
+      doc.addPage();
+      y = 42;
+      return true;
+    }
+    return false;
+  };
+
+  // --- Auditor Header Banner ---
+  doc.setFillColor(15, 118, 110);
+  doc.rect(0, 0, pageWidth, 82, 'F');
+
+  const logoPng = await loadAppLogoPng();
+  if (logoPng) {
+    doc.addImage(logoPng, 'PNG', margin, 21, 40, 40);
+  } else {
+    drawPockitryIcon(doc, margin, 21, 40);
+  }
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.text('Pockitry Financial Statement', margin + 52, 38);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9.5);
+  doc.text('Track Smart. Spend Better.', margin + 52, 54);
+
+  // Right-aligned metadata in header
+  doc.setFontSize(8.5);
+  doc.text(`Period: ${periodTitle}`, pageWidth - margin, 34, { align: 'right' });
+  doc.text(`Currency: ${currency}`, pageWidth - margin, 47, { align: 'right' });
+  doc.text(`Generated: ${formatDate(getTodayISO(), dateFormat)}`, pageWidth - margin, 60, { align: 'right' });
+
+  y = 104;
+
+  // --- Section 1: Executive Financial Summary (4-Column Table) ---
+  doc.setTextColor(15, 23, 42);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text('1. Executive Summary', margin, y);
+  y += 10;
+
+  const boxW = contentWidth / 4;
+  const boxH = 44;
+  const summaryCols = [
+    { label: 'TOTAL INCOME', value: formatPdfMoney(totalIncome, currency), color: [5, 150, 105] as const },
+    { label: 'TOTAL EXPENSES', value: formatPdfMoney(totalExpense, currency), color: [225, 29, 72] as const },
+    { label: 'NET BALANCE', value: formatPdfMoney(netSavings, currency), color: netSavings >= 0 ? ([15, 118, 110] as const) : ([225, 29, 72] as const) },
+    { label: 'SAVINGS RATE', value: `${savingsRate}% (${periodTxs.length} txns)`, color: [15, 23, 42] as const },
+  ];
+
+  doc.setDrawColor(226, 232, 240);
+  doc.setLineWidth(0.75);
+  summaryCols.forEach((col, i) => {
+    const bx = margin + i * boxW;
+    doc.setFillColor(248, 250, 252);
+    doc.rect(bx, y, boxW, boxH, 'FD');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.5);
+    doc.setTextColor(100, 116, 139);
+    doc.text(col.label, bx + 10, y + 15);
+
+    doc.setFontSize(10.5);
+    doc.setTextColor(col.color[0], col.color[1], col.color[2]);
+    doc.text(col.value, bx + 10, y + 32);
+  });
+  y += boxH + 22;
+
+  // --- Section 2: Expense Breakdown by Category ---
+  const catRows = Array.from(catExpenseMap.entries())
+    .map(([catId, info]) => ({
+      name: catMap.get(catId)?.name ?? catId,
+      count: info.count,
+      amount: info.amount,
+      pct: totalExpense > 0 ? ((info.amount / totalExpense) * 100).toFixed(1) : '0.0',
+    }))
+    .sort((a, b) => b.amount - a.amount);
+
+  if (catRows.length > 0) {
+    ensureSpace(60);
+    doc.setTextColor(15, 23, 42);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text('2. Expense Breakdown by Category', margin, y);
+    y += 10;
+
+    // Table Header
+    doc.setFillColor(15, 118, 110);
+    doc.rect(margin, y, contentWidth, 22, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(8.5);
+    doc.text('Category', margin + 10, y + 14);
+    doc.text('Entries', margin + 270, y + 14, { align: 'right' });
+    doc.text('Share', margin + 355, y + 14, { align: 'right' });
+    doc.text('Amount', pageWidth - margin - 10, y + 14, { align: 'right' });
+    y += 22;
+
+    doc.setFont('helvetica', 'normal');
+    catRows.forEach((row, idx) => {
+      ensureSpace(22);
+      doc.setFillColor(idx % 2 === 0 ? 255 : 248, idx % 2 === 0 ? 255 : 250, idx % 2 === 0 ? 255 : 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.rect(margin, y, contentWidth, 20, 'FD');
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(8.5);
+      doc.text(fitText(doc, row.name, 200), margin + 10, y + 13);
+      doc.text(String(row.count), margin + 270, y + 13, { align: 'right' });
+      doc.text(`${row.pct}%`, margin + 355, y + 13, { align: 'right' });
+      doc.setFont('helvetica', 'bold');
+      doc.text(formatPdfMoney(row.amount, currency), pageWidth - margin - 10, y + 13, { align: 'right' });
+      doc.setFont('helvetica', 'normal');
+      y += 20;
+    });
+
+    y += 20;
+  }
+
+  // --- Section 3: Budgets & Savings Goals (if present) ---
+  if (budgets.length > 0 || goals.length > 0) {
+    ensureSpace(60);
+    doc.setTextColor(15, 23, 42);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text('3. Budgets & Savings Goals', margin, y);
+    y += 10;
+
+    if (budgets.length > 0) {
+      doc.setFillColor(241, 245, 249);
+      doc.setDrawColor(226, 232, 240);
+      doc.rect(margin, y, contentWidth, 20, 'FD');
+      doc.setFontSize(8);
+      doc.setTextColor(71, 85, 105);
+      doc.text('Budget', margin + 10, y + 13);
+      doc.text('Spent', margin + 280, y + 13, { align: 'right' });
+      doc.text('Limit', margin + 390, y + 13, { align: 'right' });
+      doc.text('Status', pageWidth - margin - 10, y + 13, { align: 'right' });
+      y += 20;
+
+      doc.setFont('helvetica', 'normal');
+      budgets.forEach((b) => {
+        ensureSpace(20);
+        const label = b.categoryId === 'overall' ? 'Overall Monthly Budget' : (catMap.get(b.categoryId)?.name ?? b.categoryId);
+        const spent = b.categoryId === 'overall' ? totalExpense : (catExpenseMap.get(b.categoryId)?.amount ?? 0);
+        const pct = b.limit > 0 ? Math.round((spent / b.limit) * 100) : 0;
+
+        doc.setFillColor(255, 255, 255);
+        doc.rect(margin, y, contentWidth, 20, 'FD');
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(8.5);
+        doc.text(fitText(doc, label, 200), margin + 10, y + 13);
+        doc.text(formatPdfMoney(spent, currency), margin + 280, y + 13, { align: 'right' });
+        doc.text(formatPdfMoney(b.limit, currency), margin + 390, y + 13, { align: 'right' });
+        doc.text(`${pct}%`, pageWidth - margin - 10, y + 13, { align: 'right' });
+        y += 20;
+      });
+      y += 12;
+    }
+
+    if (goals.length > 0) {
+      ensureSpace(40);
+      doc.setFillColor(241, 245, 249);
+      doc.setDrawColor(226, 232, 240);
+      doc.rect(margin, y, contentWidth, 20, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(71, 85, 105);
+      doc.text('Savings Goal', margin + 10, y + 13);
+      doc.text('Saved', margin + 280, y + 13, { align: 'right' });
+      doc.text('Target', margin + 390, y + 13, { align: 'right' });
+      doc.text('Progress', pageWidth - margin - 10, y + 13, { align: 'right' });
+      y += 20;
+
+      doc.setFont('helvetica', 'normal');
+      goals.forEach((g) => {
+        ensureSpace(20);
+        const pct = g.targetAmount > 0 ? Math.round((g.currentAmount / g.targetAmount) * 100) : 0;
+        doc.setFillColor(255, 255, 255);
+        doc.rect(margin, y, contentWidth, 20, 'FD');
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(8.5);
+        doc.text(fitText(doc, g.name, 200), margin + 10, y + 13);
+        doc.text(formatPdfMoney(g.currentAmount, currency), margin + 280, y + 13, { align: 'right' });
+        doc.text(formatPdfMoney(g.targetAmount, currency), margin + 390, y + 13, { align: 'right' });
+        doc.text(`${pct}%`, pageWidth - margin - 10, y + 13, { align: 'right' });
+        y += 20;
+      });
+      y += 18;
+    }
+  }
+
+  // --- Section 4: Detailed Transaction Ledger ---
+  ensureSpace(64);
+  doc.setTextColor(15, 23, 42);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  const ledgerNum = budgets.length > 0 || goals.length > 0 ? '4' : catRows.length > 0 ? '3' : '2';
+  doc.text(`${ledgerNum}. Detailed Transaction Ledger (${periodTxs.length})`, margin, y);
+  y += 10;
+
+  const drawLedgerHeader = () => {
+    doc.setFillColor(15, 118, 110);
+    doc.rect(margin, y, contentWidth, 22, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.text('#', margin + 8, y + 14);
+    doc.text('Date', margin + 32, y + 14);
+    doc.text('Category', margin + 112, y + 14);
+    doc.text('Description', margin + 225, y + 14);
+    doc.text('Type', margin + 390, y + 14);
+    doc.text('Amount', pageWidth - margin - 8, y + 14, { align: 'right' });
+    y += 22;
+  };
+
+  drawLedgerHeader();
+
+  if (periodTxs.length === 0) {
+    doc.setFillColor(255, 255, 255);
+    doc.setDrawColor(226, 232, 240);
+    doc.rect(margin, y, contentWidth, 24, 'FD');
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.setTextColor(100, 116, 139);
+    doc.text('No transactions recorded for this period.', margin + 10, y + 15);
+  } else {
+    periodTxs.forEach((tx, idx) => {
+      const catName = catMap.get(tx.categoryId)?.name ?? tx.categoryId;
+      const isIncome = tx.type === 'income';
+      const sign = isIncome ? '+' : '-';
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      const rawDesc = (tx.note || '-').trim();
+      const wrappedDesc = doc.splitTextToSize(rawDesc, 152) as string[];
+      const descLines = wrappedDesc.slice(0, 2);
+      if (wrappedDesc.length > 2) {
+        descLines[1] = fitText(doc, descLines[1], 145);
+      }
+      const rowH = descLines.length > 1 ? 28 : 20;
+
+      if (ensureSpace(rowH)) {
+        drawLedgerHeader();
+      }
+
+      doc.setFillColor(idx % 2 === 0 ? 255 : 248, idx % 2 === 0 ? 255 : 250, idx % 2 === 0 ? 255 : 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.rect(margin, y, contentWidth, rowH, 'FD');
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text(String(idx + 1), margin + 8, y + 13);
+
+      doc.setTextColor(15, 23, 42);
+      doc.text(formatDate(tx.date, dateFormat), margin + 32, y + 13);
+      doc.text(fitText(doc, catName, 102), margin + 112, y + 13);
+      doc.text(descLines, margin + 225, y + 13);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(isIncome ? 5 : 225, isIncome ? 150 : 29, isIncome ? 105 : 72);
+      doc.text(isIncome ? 'Income' : 'Expense', margin + 390, y + 13);
+      doc.text(`${sign}${formatPdfMoney(tx.amount, currency)}`, pageWidth - margin - 8, y + 13, { align: 'right' });
+
+      y += rowH;
+    });
+  }
+
+  // --- Footer on every page ---
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setDrawColor(226, 232, 240);
+    doc.line(margin, pageHeight - 32, pageWidth - margin, pageHeight - 32);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(100, 116, 139);
+    doc.text('Pockitry Personal Finance Statement', margin, pageHeight - 18);
+    doc.text(`Page ${p} of ${totalPages}`, pageWidth - margin, pageHeight - 18, { align: 'right' });
+  }
+
+  doc.save(`pockitry-statement-${isCustomRange ? `${startDate || 'start'}_to_${endDate || 'end'}` : monthKey}.pdf`);
+}
+
+interface BackupPayload {
+  app: 'Pockitry';
+  version: number;
+  exportedAt: string;
+  transactions: Transaction[];
+  categories: Category[];
+  budgets: Budget[];
+  goals: SavingsGoal[];
+}
+
+export async function exportBackupJSON(): Promise<void> {
+  const [transactions, categories, budgets, goals] = await Promise.all([
+    db.transactions.toArray(),
+    db.categories.toArray(),
+    db.budgets.toArray(),
+    db.goals.toArray(),
+  ]);
+
+  const payload: BackupPayload = {
+    app: 'Pockitry',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    transactions,
+    categories,
+    budgets,
+    goals,
+  };
+
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  downloadBlob(blob, `pockitry-backup-${getTodayISO()}.json`);
+}
+
+export async function importBackupJSON(file: File): Promise<{ count: number }> {
+  const text = await file.text();
+  const parsed = JSON.parse(text) as Partial<BackupPayload>;
+
+  if (parsed.app !== 'Pockitry' || !Array.isArray(parsed.transactions)) {
+    throw new Error('Invalid Pockitry backup file.');
+  }
+
+  await db.transaction('rw', db.transactions, db.categories, db.budgets, db.goals, async () => {
+    await db.transactions.clear();
+    await db.categories.clear();
+    await db.budgets.clear();
+    await db.goals.clear();
+
+    if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+      await db.categories.bulkAdd(parsed.categories);
+    } else {
+      await seedDefaultCategories();
+    }
+
+    if (parsed.transactions && parsed.transactions.length > 0) {
+      await db.transactions.bulkAdd(parsed.transactions);
+    }
+    if (Array.isArray(parsed.budgets) && parsed.budgets.length > 0) {
+      await db.budgets.bulkAdd(parsed.budgets);
+    }
+    if (Array.isArray(parsed.goals) && parsed.goals.length > 0) {
+      await db.goals.bulkAdd(parsed.goals);
+    }
+  });
+
+  return { count: parsed.transactions.length };
+}
+
+export async function clearAllLocalData(): Promise<void> {
+  await db.transaction('rw', db.transactions, db.categories, db.budgets, db.goals, async () => {
+    await db.transactions.clear();
+    await db.categories.clear();
+    await db.budgets.clear();
+    await db.goals.clear();
+  });
+  await seedDefaultCategories();
+}

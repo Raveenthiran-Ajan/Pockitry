@@ -1,0 +1,380 @@
+import { useMemo } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  TrendingUp,
+  Wallet,
+} from 'lucide-react';
+import { db, type Transaction } from '../../db/database';
+import { useSettings } from '../../hooks/useSettings';
+import {
+  formatCurrency,
+  getMonthLabel,
+  getRelativeDateLabel,
+  shiftMonthKey,
+} from '../../utils/formatters';
+import { CategoryIcon } from '../../utils/icons';
+import { EmptyState } from '../../components/ui/EmptyState';
+
+interface DashboardViewProps {
+  monthKey: string;
+  onChangeMonth: (next: string) => void;
+  onQuickAdd: (type: 'expense' | 'income') => void;
+  onSelectTransaction: (tx: Transaction) => void;
+  onViewAllTransactions: () => void;
+}
+
+export function DashboardView({
+  monthKey,
+  onChangeMonth,
+  onQuickAdd,
+  onSelectTransaction,
+  onViewAllTransactions,
+}: DashboardViewProps) {
+  const { settings } = useSettings();
+  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
+  const categories = useLiveQuery(() => db.categories.toArray(), []) ?? [];
+
+  const categoryMap = useMemo(() => {
+    return new Map(categories.map((c) => [c.id, c]));
+  }, [categories]);
+
+  const { totalBalance, monthIncome, monthExpense, monthlySavings, savingsRate } = useMemo(() => {
+    let allIncome = 0;
+    let allExpense = 0;
+    let mInc = 0;
+    let mExp = 0;
+
+    for (const tx of transactions) {
+      if (tx.type === 'income') {
+        allIncome += tx.amount;
+        if (tx.date.startsWith(monthKey)) mInc += tx.amount;
+      } else {
+        allExpense += tx.amount;
+        if (tx.date.startsWith(monthKey)) mExp += tx.amount;
+      }
+    }
+
+    const mSav = mInc - mExp;
+    const rate = mInc > 0 ? Math.round((mSav / mInc) * 100) : 0;
+
+    return {
+      totalBalance: allIncome - allExpense,
+      monthIncome: mInc,
+      monthExpense: mExp,
+      monthlySavings: mSav,
+      savingsRate: rate,
+    };
+  }, [transactions, monthKey]);
+
+  const recentTransactions = useMemo(() => {
+    return [...transactions]
+      .sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : b.date.localeCompare(a.date)))
+      .slice(0, 5);
+  }, [transactions]);
+
+  // 6-month comparison data ending at monthKey
+  const sixMonthSeries = useMemo(() => {
+    const keys = [-5, -4, -3, -2, -1, 0].map((d) => shiftMonthKey(monthKey, d));
+    const map = new Map(keys.map((k) => [k, { key: k, label: getMonthLabel(k).slice(0, 3), income: 0, expense: 0 }]));
+
+    for (const tx of transactions) {
+      const mk = tx.date.slice(0, 7);
+      const bucket = map.get(mk);
+      if (!bucket) continue;
+      if (tx.type === 'income') bucket.income += tx.amount;
+      else bucket.expense += tx.amount;
+    }
+
+    return Array.from(map.values());
+  }, [transactions, monthKey]);
+
+  const maxChartVal = useMemo(() => {
+    const m = Math.max(...sixMonthSeries.flatMap((d) => [d.income, d.expense]), 1);
+    return m;
+  }, [sixMonthSeries]);
+
+  // Expense category breakdown for selected month
+  const categoryBreakdown = useMemo(() => {
+    const totals = new Map<string, number>();
+    for (const tx of transactions) {
+      if (tx.type === 'expense' && tx.date.startsWith(monthKey)) {
+        totals.set(tx.categoryId, (totals.get(tx.categoryId) ?? 0) + tx.amount);
+      }
+    }
+    return Array.from(totals.entries())
+      .map(([catId, amount]) => ({
+        category: categoryMap.get(catId),
+        catId,
+        amount,
+        percent: monthExpense > 0 ? Math.round((amount / monthExpense) * 100) : 0,
+      }))
+      .sort((a, b) => b.amount - a.amount)
+      .slice(0, 5);
+  }, [transactions, monthKey, monthExpense, categoryMap]);
+
+  return (
+    <div className="space-y-4">
+      {/* Month Switcher */}
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => onChangeMonth(shiftMonthKey(monthKey, -1))}
+          aria-label="Previous month"
+          className="w-10 h-10 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] active:scale-95 transition cursor-pointer"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+        <span className="font-display text-sm font-bold tracking-tight">
+          {getMonthLabel(monthKey)}
+        </span>
+        <button
+          type="button"
+          onClick={() => onChangeMonth(shiftMonthKey(monthKey, 1))}
+          aria-label="Next month"
+          className="w-10 h-10 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] active:scale-95 transition cursor-pointer"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+      </div>
+
+      {/* Hero Balance Card */}
+      <section className="rounded-3xl p-5 bg-gradient-to-br from-[#0F766E] via-[#0D6B63] to-[#0B4F4A] text-white shadow-lg">
+        <span className="block text-xs font-medium uppercase tracking-wider text-white/80 mb-2">
+          Total Available Balance
+        </span>
+
+        <p className="font-display text-3xl font-extrabold tabular-nums tracking-tight">
+          {formatCurrency(totalBalance, settings.currency)}
+        </p>
+
+        <div className="mt-4 pt-4 border-t border-white/15 grid grid-cols-3 gap-2">
+          <div>
+            <p className="text-[11px] text-white/75 flex items-center gap-1">
+              <ArrowDownLeft className="w-3 h-3 text-emerald-300" /> Income
+            </p>
+            <p className="font-semibold text-sm tabular-nums mt-0.5">
+              {formatCurrency(monthIncome, settings.currency, true)}
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] text-white/75 flex items-center gap-1">
+              <ArrowUpRight className="w-3 h-3 text-rose-300" /> Expenses
+            </p>
+            <p className="font-semibold text-sm tabular-nums mt-0.5">
+              {formatCurrency(monthExpense, settings.currency, true)}
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] text-white/75 flex items-center gap-1">
+              <TrendingUp className="w-3 h-3 text-amber-300" /> Savings
+            </p>
+            <p className="font-semibold text-sm tabular-nums mt-0.5">
+              {formatCurrency(monthlySavings, settings.currency, true)}
+            </p>
+          </div>
+        </div>
+
+        {monthIncome > 0 && (
+          <div className="mt-3 text-[11px] text-white/80">
+            Monthly savings rate:{' '}
+            <span className="font-bold text-white">{savingsRate}%</span>
+          </div>
+        )}
+      </section>
+
+      {/* Quick Actions */}
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={() => onQuickAdd('expense')}
+          className="py-3 px-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center gap-2 text-sm font-semibold text-[var(--status-expense)] hover:bg-[var(--bg-surface-muted)] active:scale-[0.98] transition cursor-pointer shadow-xs"
+        >
+          <span className="w-7 h-7 rounded-lg bg-[var(--status-expense)]/10 flex items-center justify-center">
+            <Plus className="w-4 h-4" />
+          </span>
+          Add Expense
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onQuickAdd('income')}
+          className="py-3 px-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center gap-2 text-sm font-semibold text-[var(--status-income)] hover:bg-[var(--bg-surface-muted)] active:scale-[0.98] transition cursor-pointer shadow-xs"
+        >
+          <span className="w-7 h-7 rounded-lg bg-[var(--status-income)]/10 flex items-center justify-center">
+            <Plus className="w-4 h-4" />
+          </span>
+          Add Income
+        </button>
+      </div>
+
+      {/* Monthly Income vs Expense Chart */}
+      <section className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-sm font-bold">Income vs. Expense (6M)</h2>
+          <div className="flex items-center gap-3 text-[11px] font-medium text-[var(--text-secondary)]">
+            <span className="flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-[var(--status-income)]" /> Income
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-[var(--status-expense)]" /> Expense
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-6 gap-2 items-end h-28 pt-2">
+          {sixMonthSeries.map((item) => {
+            const incH = Math.max(4, Math.round((item.income / maxChartVal) * 84));
+            const expH = Math.max(4, Math.round((item.expense / maxChartVal) * 84));
+            const isCurrent = item.key === monthKey;
+            return (
+              <div key={item.key} className="flex flex-col items-center gap-1.5">
+                <div className="flex items-end gap-1 h-[84px]">
+                  <div
+                    className="w-2.5 rounded-t-md bg-[var(--status-income)] transition-all"
+                    style={{ height: `${item.income === 0 ? 3 : incH}px`, opacity: item.income === 0 ? 0.25 : 1 }}
+                    title={`Income: ${formatCurrency(item.income, settings.currency)}`}
+                  />
+                  <div
+                    className="w-2.5 rounded-t-md bg-[var(--status-expense)] transition-all"
+                    style={{ height: `${item.expense === 0 ? 3 : expH}px`, opacity: item.expense === 0 ? 0.25 : 1 }}
+                    title={`Expense: ${formatCurrency(item.expense, settings.currency)}`}
+                  />
+                </div>
+                <span
+                  className={`text-[11px] ${
+                    isCurrent
+                      ? 'font-bold text-[var(--brand-primary)]'
+                      : 'text-[var(--text-muted)]'
+                  }`}
+                >
+                  {item.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Expense Category Breakdown */}
+      <section className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-sm font-bold">Spending Breakdown</h2>
+          <span className="text-xs text-[var(--text-muted)] tabular-nums">
+            {formatCurrency(monthExpense, settings.currency)}
+          </span>
+        </div>
+
+        {categoryBreakdown.length === 0 ? (
+          <p className="text-xs text-[var(--text-secondary)] py-2">
+            No expenses recorded for {getMonthLabel(monthKey)} yet.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {/* Stacked Bar */}
+            <div className="h-2.5 w-full rounded-full bg-[var(--bg-surface-muted)] overflow-hidden flex">
+              {categoryBreakdown.map((item) => (
+                <div
+                  key={item.catId}
+                  style={{
+                    width: `${Math.max(item.percent, 4)}%`,
+                    backgroundColor: item.category?.color ?? '#0F766E',
+                  }}
+                />
+              ))}
+            </div>
+
+            {/* Category Rows */}
+            <div className="space-y-2">
+              {categoryBreakdown.map((item) => (
+                <div key={item.catId} className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: item.category?.color ?? '#0F766E' }}
+                    />
+                    <span className="font-medium">{item.category?.name ?? 'Other'}</span>
+                  </div>
+                  <div className="flex items-center gap-2 tabular-nums">
+                    <span className="text-[var(--text-muted)]">{item.percent}%</span>
+                    <span className="font-semibold">
+                      {formatCurrency(item.amount, settings.currency)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Recent Transactions */}
+      <section className="space-y-2.5">
+        <div className="flex items-center justify-between px-0.5">
+          <h2 className="font-display text-sm font-bold">Recent Transactions</h2>
+          {transactions.length > 0 && (
+            <button
+              type="button"
+              onClick={onViewAllTransactions}
+              className="text-xs font-semibold text-[var(--brand-primary)] hover:underline cursor-pointer"
+            >
+              See All
+            </button>
+          )}
+        </div>
+
+        {recentTransactions.length === 0 ? (
+          <EmptyState
+            icon={<Wallet className="w-6 h-6" />}
+            title="Start tracking with Pockitry"
+            description="Tap Add Expense or Add Income above to log your first local transaction."
+          />
+        ) : (
+          <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] overflow-hidden">
+            {recentTransactions.map((tx) => {
+              const cat = categoryMap.get(tx.categoryId);
+              const isIncome = tx.type === 'income';
+              return (
+                <button
+                  key={tx.id}
+                  type="button"
+                  onClick={() => onSelectTransaction(tx)}
+                  className="w-full p-3.5 flex items-center justify-between gap-3 hover:bg-[var(--bg-surface-muted)]/60 transition text-left cursor-pointer"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0"
+                      style={{ backgroundColor: cat?.color ?? '#0F766E' }}
+                    >
+                      <CategoryIcon name={cat?.icon ?? 'tag'} className="w-5 h-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold truncate">
+                        {tx.note || cat?.name || 'Transaction'}
+                      </p>
+                      <p className="text-xs text-[var(--text-muted)]">
+                        {cat?.name ?? 'Other'} • {getRelativeDateLabel(tx.date, settings.dateFormat)}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`font-display text-sm font-bold tabular-nums shrink-0 ${
+                      isIncome ? 'text-[var(--status-income)]' : 'text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {isIncome ? '+' : '-'}
+                    {formatCurrency(tx.amount, settings.currency)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
