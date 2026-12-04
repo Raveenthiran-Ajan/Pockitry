@@ -4,8 +4,6 @@ import {
   Check,
   Monitor,
   Moon,
-  PieChart,
-  ShieldCheck,
   Sun,
   Wallet,
 } from 'lucide-react';
@@ -63,8 +61,12 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
         <div key={step} className="animate-screen-in my-auto py-8 space-y-6">
           {step === 0 && (
             <div className="text-center space-y-5">
-              <div className="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-[#0F766E] to-[#14B8A6] text-white flex items-center justify-center shadow-xl">
-                <ShieldCheck className="w-12 h-12" strokeWidth={1.75} />
+              <div className="w-56 h-56 mx-auto rounded-3xl overflow-hidden shadow-lg border border-[var(--border-subtle)] bg-[#F6F8F7]">
+                <img
+                  src="./onboarding/slide1.webp"
+                  alt="Private on-device wallet"
+                  className="w-full h-full object-cover"
+                />
               </div>
               <div className="space-y-2">
                 <h1 className="font-display text-2xl font-extrabold tracking-tight">
@@ -79,8 +81,12 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
 
           {step === 1 && (
             <div className="text-center space-y-5">
-              <div className="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-[#0284C7] to-[#0F766E] text-white flex items-center justify-center shadow-xl">
-                <PieChart className="w-12 h-12" strokeWidth={1.75} />
+              <div className="w-56 h-56 mx-auto rounded-3xl overflow-hidden shadow-lg border border-[var(--border-subtle)] bg-[#F6F8F7]">
+                <img
+                  src="./onboarding/slide2.webp"
+                  alt="Budgets, savings goals, and insights"
+                  className="w-full h-full object-cover"
+                />
               </div>
               <div className="space-y-2">
                 <h1 className="font-display text-2xl font-extrabold tracking-tight">

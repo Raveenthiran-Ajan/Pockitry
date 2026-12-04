@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pockitry — Track Smart. Spend Better.</title>
+    <title>Pockitry - Track Smart. Spend Better.</title>
     <meta
       name="description"
       content="Pockitry is a modern, 100% private, offline-first personal finance and budget tracker for Android and iOS. No login, no cloud — your money data stays on your phone."
     />
-    <link rel="icon" type="image/svg+xml" href="../public/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="./app/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -24,22 +24,15 @@
               sans: ['Inter', 'system-ui', 'sans-serif'],
               display: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
             },
-            colors: {
-              brand: {
-                DEFAULT: '#0F766E',
-                light: '#14B8A6',
-                soft: '#CCFBF1',
-              },
-            },
           },
         },
       };
     </script>
   </head>
-  <body class="bg-[#F6F8F7] text-slate-900 antialiased selection:bg-teal-200 selection:text-teal-950">
+  <body class="bg-[#F6F8F7] text-slate-900 antialiased selection:bg-teal-200 selection:text-teal-950 overflow-x-hidden">
     <!-- Navbar -->
-    <header class="sticky top-0 z-30 bg-[#F6F8F7]/85 backdrop-blur-md border-b border-slate-200/70">
-      <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+    <header class="sticky top-0 z-30 bg-[#F6F8F7]/85 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-5 h-16 flex items-center justify-between">
         <a href="#" class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-[#0F766E] text-white flex items-center justify-center shadow-sm">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -62,7 +55,7 @@
             href="./app/"
             class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-800 text-xs sm:text-sm font-semibold transition"
           >
-            Open App
+            Continue in Browser
           </a>
           <a
             href="./downloads/pockitry-v1.0.0.apk"
@@ -75,278 +68,376 @@
       </div>
     </header>
 
-    <!-- Hero -->
-    <section class="max-w-6xl mx-auto px-5 pt-14 pb-20 grid lg:grid-cols-2 gap-12 items-center">
-      <div class="space-y-6">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-[#0F766E] text-xs font-semibold">
-          <span>v1.0.0</span>
-          <span>•</span>
-          <span>100% On-Device • Zero Login</span>
-        </div>
+    <!-- Hero with Emerald Half-Circle Backdrop & 3-Phone Mockup -->
+    <section class="relative overflow-hidden pt-10 pb-20 lg:pt-14 lg:pb-28">
+      <!-- Emerald Half-Circle / Curved Sweep Backdrop -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -right-32 top-8 w-[640px] h-[640px] lg:w-[820px] lg:h-[820px] rounded-full bg-gradient-to-br from-emerald-200/70 via-teal-400/35 to-[#0F766E]/80 blur-[1px]"
+      ></div>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute right-[-120px] bottom-[-180px] w-[520px] h-[520px] rounded-full bg-gradient-to-tr from-[#0F766E]/90 to-teal-300/40"
+      ></div>
 
-        <h1 class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] text-slate-900">
-          Track Smart.<br />
-          <span class="text-[#0F766E]">Spend Better.</span>
-        </h1>
-
-        <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-          Pockitry is a calm, modern personal finance &amp; budget tracker built for privacy. Log expenses in seconds, set smart category budgets, hit your savings goals, and export auditor-grade PDF statements — with all data stored strictly on your phone.
-        </p>
-
-        <div class="flex flex-wrap items-center gap-3.5 pt-2">
-          <a
-            href="./downloads/pockitry-v1.0.0.apk"
-            download
-            class="px-6 py-3.5 rounded-2xl bg-[#0F766E] hover:bg-[#0D9488] text-white font-display font-bold text-sm shadow-lg shadow-teal-900/15 flex items-center gap-2.5 transition"
-          >
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            Download for Android (.APK)
-          </a>
-
-          <a
-            href="./app/"
-            class="px-5 py-3.5 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 text-slate-800 font-display font-semibold text-sm transition"
-          >
-            Continue in Browser
-          </a>
-
-          <a
-            href="#ios"
-            class="px-4 py-3.5 rounded-2xl text-[#0F766E] hover:underline font-display font-semibold text-sm transition"
-          >
-            iPhone / iOS Guide
-          </a>
-        </div>
-
-        <div class="pt-3 flex flex-wrap items-center gap-6 text-xs font-medium text-slate-500">
-          <span>✓ No Account Needed</span>
-          <span>✓ Works 100% Offline</span>
-          <span>✓ LKR &amp; 27+ Currencies</span>
-        </div>
-      </div>
-
-      <!-- Hero Phone Mockup -->
-      <div class="flex justify-center">
-        <div class="w-[310px] rounded-[42px] bg-slate-950 p-3 shadow-2xl border-4 border-slate-800">
-          <div class="rounded-[32px] bg-[#F6F8F7] overflow-hidden text-slate-900">
-            <!-- Status / Notch -->
-            <div class="pt-3 pb-2 px-5 flex items-center justify-between text-[10px] font-semibold text-slate-500">
-              <span>9:41</span>
-              <div class="w-16 h-4 rounded-full bg-slate-950"></div>
-              <span>100%</span>
+      <div class="relative max-w-7xl mx-auto px-5 grid lg:grid-cols-12 gap-12 items-center">
+        <!-- Left Content -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-2xl bg-[#0F766E] text-white flex items-center justify-center shadow-lg shadow-teal-900/15">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+                <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+              </svg>
             </div>
-
-            <!-- App Header -->
-            <div class="px-4 py-2 flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-xl bg-[#0F766E] text-white flex items-center justify-center">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
-                    <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
-                  </svg>
-                </div>
-                <div>
-                  <p class="font-display text-xs font-bold leading-tight">Pockitry</p>
-                  <p class="text-[9px] text-slate-500">Track Smart. Spend Better.</p>
-                </div>
-              </div>
-              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <div>
+              <p class="font-display text-2xl font-extrabold tracking-tight">Pockitry</p>
+              <p class="text-xs font-medium text-slate-500">Your Smart Finance Companion • v1.0.0</p>
             </div>
+          </div>
 
-            <!-- Hero Balance Card -->
-            <div class="px-4 pt-1 pb-3 space-y-3">
-              <div class="rounded-2xl p-4 bg-gradient-to-br from-[#0F766E] to-[#0B4F4A] text-white shadow-md">
-                <p class="text-[9px] uppercase tracking-wider text-white/75">Total Available Balance</p>
-                <p class="font-display text-2xl font-extrabold mt-1">Rs. 142,500</p>
-                <div class="mt-3 pt-3 border-t border-white/15 grid grid-cols-3 gap-2 text-[10px]">
-                  <div>
-                    <p class="text-white/70">Income</p>
-                    <p class="font-bold">Rs. 185k</p>
-                  </div>
-                  <div>
-                    <p class="text-white/70">Expenses</p>
-                    <p class="font-bold">Rs. 42.5k</p>
-                  </div>
-                  <div>
-                    <p class="text-white/70">Savings</p>
-                    <p class="font-bold">Rs. 142.5k</p>
-                  </div>
-                </div>
-              </div>
+          <h1 class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-slate-900">
+            Track Smart,<br />
+            <span class="text-[#0F766E]">Spend Better</span> Every Day
+          </h1>
 
-              <!-- Quick Actions -->
-              <div class="grid grid-cols-2 gap-2">
-                <div class="py-2 rounded-xl bg-white border border-slate-200 text-center text-[10px] font-semibold text-rose-600">
-                  + Add Expense
-                </div>
-                <div class="py-2 rounded-xl bg-white border border-slate-200 text-center text-[10px] font-semibold text-emerald-600">
-                  + Add Income
-                </div>
-              </div>
+          <p class="text-base text-slate-600 leading-relaxed">
+            Log income and expenses in seconds, set smart monthly budgets, hit your savings goals, and export auditor-grade PDF statements — 100% stored on your phone.
+          </p>
 
-              <!-- Mini Recent List -->
-              <div class="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100 text-[10px]">
-                <div class="p-2.5 flex items-center justify-between">
-                  <div>
-                    <p class="font-semibold">Fresh Groceries</p>
-                    <p class="text-[9px] text-slate-400">Food &amp; Dining • Today</p>
-                  </div>
-                  <span class="font-bold text-slate-800">-Rs. 4,200</span>
-                </div>
-                <div class="p-2.5 flex items-center justify-between">
-                  <div>
-                    <p class="font-semibold">Monthly Salary</p>
-                    <p class="text-[9px] text-slate-400">Salary • Yesterday</p>
-                  </div>
-                  <span class="font-bold text-emerald-600">+Rs. 185,000</span>
-                </div>
+          <!-- 4 Feature Highlights (Reference Style) -->
+          <div class="space-y-3 pt-1">
+            <div class="flex items-center gap-3.5">
+              <span class="w-10 h-10 rounded-xl bg-teal-100/80 text-[#0F766E] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+              </span>
+              <div>
+                <p class="font-display text-sm font-bold">Track Income &amp; Expenses</p>
+                <p class="text-xs text-slate-500">Know your available balance &amp; monthly savings</p>
               </div>
             </div>
 
-            <!-- Bottom Nav -->
-            <div class="bg-white px-3 py-2.5 grid grid-cols-5 text-center text-[8px] font-semibold text-slate-400">
-              <span class="text-[#0F766E] bg-teal-50 rounded-lg py-1">Home</span>
-              <span class="py-1">Ledger</span>
-              <span class="py-1">Budgets</span>
-              <span class="py-1">Insights</span>
-              <span class="py-1">Settings</span>
+            <div class="flex items-center gap-3.5">
+              <span class="w-10 h-10 rounded-xl bg-teal-100/80 text-[#0F766E] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              </span>
+              <div>
+                <p class="font-display text-sm font-bold">Smart Budgets &amp; Goals</p>
+                <p class="text-xs text-slate-500">Early limit warnings &amp; savings progress tracking</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3.5">
+              <span class="w-10 h-10 rounded-xl bg-teal-100/80 text-[#0F766E] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              </span>
+              <div>
+                <p class="font-display text-sm font-bold">Auditor PDF &amp; CSV Reports</p>
+                <p class="text-xs text-slate-500">Export clean statements for any custom date range</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3.5">
+              <span class="w-10 h-10 rounded-xl bg-teal-100/80 text-[#0F766E] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <div>
+                <p class="font-display text-sm font-bold">100% On-Device Privacy</p>
+                <p class="text-xs text-slate-500">Zero login, zero cloud — works completely offline</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- CTAs -->
+          <div class="flex flex-wrap items-center gap-3.5 pt-3">
+            <a
+              href="./downloads/pockitry-v1.0.0.apk"
+              download
+              class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white shadow-xl flex items-center gap-3 transition"
+            >
+              <svg class="w-7 h-7 text-[#14B8A6]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.463 11.463 0 00-8.94 0L5.65 5.67c-.19-.29-.55-.38-.84-.22-.3.16-.42.54-.26.85l1.84 3.18C2.92 11.33 1 14.5 1 18h22c0-3.5-1.92-6.67-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/>
+              </svg>
+              <div class="text-left">
+                <p class="text-[10px] uppercase tracking-wider text-teal-400 font-semibold leading-none">Android App</p>
+                <p class="font-display text-sm font-bold mt-0.5 leading-tight">Install APK</p>
+              </div>
+            </a>
+
+            <a
+              href="./app/"
+              class="px-5 py-3.5 rounded-2xl bg-white border border-slate-200 hover:border-[#0F766E] text-slate-900 font-display font-bold text-sm shadow-sm transition"
+            >
+              Continue in Browser →
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: 3-Phone Fanned Mockup (Reference Style) -->
+        <div class="lg:col-span-7 flex items-center justify-center relative py-6">
+          <div class="flex items-center justify-center -space-x-10 sm:-space-x-12">
+            <!-- Left Phone: Budgets & Goals -->
+            <div class="hidden sm:block w-[220px] rounded-[34px] bg-slate-950 p-2.5 shadow-2xl border-2 border-slate-700 -rotate-3 translate-y-4 opacity-95">
+              <div class="rounded-[26px] bg-[#090D16] text-slate-100 overflow-hidden p-3 space-y-3 text-[10px]">
+                <div class="flex justify-between items-center text-[9px] text-slate-400">
+                  <span>9:41</span>
+                  <span class="font-display font-bold text-white text-[11px]">Budgets</span>
+                  <span>80%</span>
+                </div>
+                <div class="rounded-xl p-2.5 bg-[#111827] border border-slate-800 space-y-1.5">
+                  <div class="flex justify-between">
+                    <span class="font-semibold">Overall Limit</span>
+                    <span class="text-teal-400 font-bold">68%</span>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full w-2/3 bg-[#14B8A6] rounded-full"></div>
+                  </div>
+                  <p class="text-[9px] text-slate-400">Rs. 32,000 remaining</p>
+                </div>
+                <div class="rounded-xl p-2.5 bg-[#111827] border border-slate-800 space-y-1.5">
+                  <div class="flex justify-between">
+                    <span class="font-semibold">Food &amp; Dining</span>
+                    <span class="text-amber-400 font-bold">84%</span>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full w-4/5 bg-amber-500 rounded-full"></div>
+                  </div>
+                  <p class="text-[8px] text-amber-400">Approaching limit</p>
+                </div>
+                <div class="rounded-xl p-2.5 bg-[#111827] border border-slate-800 space-y-1.5">
+                  <div class="flex justify-between">
+                    <span class="font-semibold">Emergency Fund</span>
+                    <span class="text-emerald-400 font-bold">75%</span>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full w-3/4 bg-emerald-500 rounded-full"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Center Hero Phone: Home Dashboard -->
+            <div class="relative z-20 w-[265px] sm:w-[275px] rounded-[40px] bg-slate-950 p-3 shadow-[0_25px_60px_-15px_rgba(15,23,42,0.55)] border-[3px] border-slate-700">
+              <div class="rounded-[30px] bg-[#090D16] text-slate-100 overflow-hidden">
+                <!-- Dynamic Island -->
+                <div class="pt-2.5 pb-1.5 px-5 flex items-center justify-between text-[9px] text-slate-400">
+                  <span>9:41</span>
+                  <div class="w-16 h-4 rounded-full bg-black"></div>
+                  <span>5G</span>
+                </div>
+
+                <!-- App Header -->
+                <div class="px-4 py-2 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-[#14B8A6] text-white flex items-center justify-center">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                    </div>
+                    <div>
+                      <p class="font-display text-xs font-bold leading-tight">Pockitry</p>
+                      <p class="text-[8px] text-slate-400">Track Smart. Spend Better.</p>
+                    </div>
+                  </div>
+                  <div class="relative">
+                    <svg class="w-4 h-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 text-[7px] flex items-center justify-center font-bold">2</span>
+                  </div>
+                </div>
+
+                <!-- Balance Hero Card -->
+                <div class="px-3.5 pb-3 space-y-2.5">
+                  <div class="rounded-2xl p-3.5 bg-gradient-to-br from-[#0F766E] to-[#0B4F4A] text-white">
+                    <p class="text-[8px] uppercase tracking-wider text-white/75">Total Available Balance</p>
+                    <p class="font-display text-xl font-extrabold mt-0.5">Rs. 142,500</p>
+                    <div class="mt-2.5 pt-2.5 border-t border-white/15 grid grid-cols-3 gap-1 text-[9px]">
+                      <div>
+                        <p class="text-white/70">Income</p>
+                        <p class="font-bold">Rs. 185k</p>
+                      </div>
+                      <div>
+                        <p class="text-white/70">Expenses</p>
+                        <p class="font-bold">Rs. 42.5k</p>
+                      </div>
+                      <div>
+                        <p class="text-white/70">Savings</p>
+                        <p class="font-bold">Rs. 142.5k</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Quick Actions -->
+                  <div class="grid grid-cols-2 gap-2 text-[9px] font-semibold">
+                    <div class="py-2 rounded-xl bg-[#111827] border border-slate-800 text-center text-rose-400">
+                      + Add Expense
+                    </div>
+                    <div class="py-2 rounded-xl bg-[#111827] border border-slate-800 text-center text-emerald-400">
+                      + Add Income
+                    </div>
+                  </div>
+
+                  <!-- 6M Mini Chart -->
+                  <div class="rounded-xl p-2.5 bg-[#111827] border border-slate-800 space-y-1.5">
+                    <p class="text-[9px] font-bold">Income vs. Expense (6M)</p>
+                    <div class="flex items-end justify-between h-10 px-1">
+                      <div class="flex gap-0.5 items-end"><span class="w-1.5 h-6 bg-emerald-400 rounded-t"></span><span class="w-1.5 h-4 bg-rose-400 rounded-t"></span></div>
+                      <div class="flex gap-0.5 items-end"><span class="w-1.5 h-7 bg-emerald-400 rounded-t"></span><span class="w-1.5 h-3 bg-rose-400 rounded-t"></span></div>
+                      <div class="flex gap-0.5 items-end"><span class="w-1.5 h-8 bg-emerald-400 rounded-t"></span><span class="w-1.5 h-5 bg-rose-400 rounded-t"></span></div>
+                      <div class="flex gap-0.5 items-end"><span class="w-1.5 h-7 bg-emerald-400 rounded-t"></span><span class="w-1.5 h-4 bg-rose-400 rounded-t"></span></div>
+                      <div class="flex gap-0.5 items-end"><span class="w-1.5 h-9 bg-emerald-400 rounded-t"></span><span class="w-1.5 h-4 bg-rose-400 rounded-t"></span></div>
+                      <div class="flex gap-0.5 items-end"><span class="w-1.5 h-10 bg-emerald-400 rounded-t"></span><span class="w-1.5 h-3 bg-rose-400 rounded-t"></span></div>
+                    </div>
+                  </div>
+
+                  <!-- Recent Row -->
+                  <div class="rounded-xl p-2.5 bg-[#111827] border border-slate-800 flex justify-between items-center text-[9px]">
+                    <div>
+                      <p class="font-semibold">Fresh Groceries</p>
+                      <p class="text-[8px] text-slate-400">Food &amp; Dining • Today</p>
+                    </div>
+                    <span class="font-bold">-Rs. 4,200</span>
+                  </div>
+                </div>
+
+                <!-- Bottom Nav -->
+                <div class="bg-[#111827] px-2 py-2 grid grid-cols-5 text-center text-[8px] font-semibold text-slate-500">
+                  <span class="text-[#14B8A6] bg-[#14B8A6]/15 rounded-lg py-1">Home</span>
+                  <span class="py-1">Ledger</span>
+                  <span class="py-1">Budgets</span>
+                  <span class="py-1">Insights</span>
+                  <span class="py-1">Settings</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Phone: Insights & Reports -->
+            <div class="hidden sm:block w-[220px] rounded-[34px] bg-slate-950 p-2.5 shadow-2xl border-2 border-slate-700 rotate-3 translate-y-4 opacity-95">
+              <div class="rounded-[26px] bg-[#090D16] text-slate-100 overflow-hidden p-3 space-y-3 text-[10px]">
+                <div class="flex justify-between items-center text-[9px] text-slate-400">
+                  <span>9:41</span>
+                  <span class="font-display font-bold text-white text-[11px]">Insights</span>
+                  <span>PDF</span>
+                </div>
+                <div class="grid grid-cols-5 gap-0.5 bg-[#1E293B] p-0.5 rounded-lg text-[8px] text-center">
+                  <span>Day</span>
+                  <span>Wk</span>
+                  <span class="bg-[#14B8A6] text-slate-950 rounded font-bold py-0.5">Mo</span>
+                  <span>Yr</span>
+                  <span>Custom</span>
+                </div>
+                <div class="rounded-xl p-2.5 bg-[#111827] border border-slate-800 flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-full border-[5px] border-[#14B8A6] border-t-amber-400 border-r-rose-400 shrink-0"></div>
+                  <div class="space-y-1 text-[8px]">
+                    <p><span class="text-teal-400 font-bold">48%</span> Food</p>
+                    <p><span class="text-amber-400 font-bold">30%</span> Bills</p>
+                    <p><span class="text-rose-400 font-bold">22%</span> Transport</p>
+                  </div>
+                </div>
+                <div class="rounded-xl p-2.5 bg-[#14B8A6] text-slate-950 font-bold text-center text-[9px]">
+                  Export Auditor PDF
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Screen Mockups Section -->
+    <!-- All Screens Gallery -->
     <section id="screens" class="bg-white border-y border-slate-200/80 py-20">
-      <div class="max-w-6xl mx-auto px-5 space-y-12">
+      <div class="max-w-7xl mx-auto px-5 space-y-12">
         <div class="text-center max-w-2xl mx-auto space-y-2">
           <h2 class="font-display text-3xl font-extrabold tracking-tight">
-            Designed for Speed &amp; Clarity
+            Every Screen Crafted for Mobile
           </h2>
           <p class="text-slate-600 text-sm sm:text-base">
-            Every screen is crafted for thumb-friendly mobile use with Light, Dark, and System themes.
+            Light, Dark, and System themes with zero clutter and instant offline speed.
           </p>
         </div>
 
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <!-- Mockup 1 -->
-          <div class="rounded-3xl p-5 bg-[#F6F8F7] border border-slate-200 space-y-4">
-            <div class="rounded-2xl bg-slate-900 text-white p-4 space-y-2.5 shadow-sm">
-              <p class="text-[10px] text-teal-400 font-semibold uppercase">Smart Ledger</p>
-              <div class="bg-slate-800 rounded-xl px-3 py-2 text-[11px] text-slate-400">
-                Search notes or categories...
+        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-5">
+          <!-- Screen 1 -->
+          <div class="rounded-3xl p-4 bg-[#F6F8F7] border border-slate-200 space-y-3">
+            <div class="rounded-2xl bg-[#090D16] text-white p-3.5 space-y-2.5 shadow-sm">
+              <p class="text-[9px] text-[#14B8A6] font-bold uppercase">1. Home</p>
+              <div class="rounded-xl p-2.5 bg-[#0F766E]">
+                <p class="text-[8px] text-white/75">Balance</p>
+                <p class="font-display text-sm font-extrabold">Rs. 142,500</p>
               </div>
-              <div class="space-y-1.5 text-[11px]">
-                <div class="flex justify-between bg-slate-800/70 p-2 rounded-lg">
-                  <span>Coffee Shop</span>
-                  <span class="text-rose-400 font-semibold">-Rs. 850</span>
-                </div>
-                <div class="flex justify-between bg-slate-800/70 p-2 rounded-lg">
-                  <span>Freelance UI</span>
-                  <span class="text-emerald-400 font-semibold">+Rs. 35,000</span>
-                </div>
+              <div class="grid grid-cols-2 gap-1.5 text-[8px]">
+                <div class="bg-[#111827] p-1.5 rounded-lg text-rose-400 text-center">+ Expense</div>
+                <div class="bg-[#111827] p-1.5 rounded-lg text-emerald-400 text-center">+ Income</div>
               </div>
             </div>
-            <div>
-              <h3 class="font-display font-bold text-base">Searchable Ledger</h3>
-              <p class="text-xs text-slate-600 mt-1">
-                Filter by income, expense, category, or custom date range with newest/oldest sorting.
-              </p>
-            </div>
+            <h3 class="font-display font-bold text-sm">Dashboard</h3>
+            <p class="text-xs text-slate-600">Balance, monthly savings, 6M chart &amp; quick entry.</p>
           </div>
 
-          <!-- Mockup 2 -->
-          <div class="rounded-3xl p-5 bg-[#F6F8F7] border border-slate-200 space-y-4">
-            <div class="rounded-2xl bg-slate-900 text-white p-4 space-y-3 shadow-sm">
-              <p class="text-[10px] text-teal-400 font-semibold uppercase">Budgets &amp; Goals</p>
-              <div class="space-y-1">
-                <div class="flex justify-between text-[11px]">
-                  <span>Food &amp; Dining</span>
-                  <span class="text-amber-400 font-bold">82%</span>
-                </div>
-                <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
-                  <div class="h-full w-4/5 bg-amber-500 rounded-full"></div>
-                </div>
-              </div>
-              <div class="space-y-1">
-                <div class="flex justify-between text-[11px]">
-                  <span>Emergency Fund</span>
-                  <span class="text-emerald-400 font-bold">65%</span>
-                </div>
-                <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
-                  <div class="h-full w-2/3 bg-emerald-500 rounded-full"></div>
-                </div>
+          <!-- Screen 2 -->
+          <div class="rounded-3xl p-4 bg-[#F6F8F7] border border-slate-200 space-y-3">
+            <div class="rounded-2xl bg-[#090D16] text-white p-3.5 space-y-2 shadow-sm">
+              <p class="text-[9px] text-[#14B8A6] font-bold uppercase">2. Ledger</p>
+              <div class="bg-[#1E293B] rounded-lg px-2 py-1 text-[9px] text-slate-400">Search...</div>
+              <div class="space-y-1 text-[9px]">
+                <div class="flex justify-between bg-[#111827] p-1.5 rounded-lg"><span>Coffee</span><span class="text-rose-400">-Rs. 850</span></div>
+                <div class="flex justify-between bg-[#111827] p-1.5 rounded-lg"><span>Salary</span><span class="text-emerald-400">+Rs. 185k</span></div>
               </div>
             </div>
-            <div>
-              <h3 class="font-display font-bold text-base">Budgets &amp; Alerts</h3>
-              <p class="text-xs text-slate-600 mt-1">
-                Get early warnings before hitting your limit, plus swipe-to-dismiss notifications.
-              </p>
-            </div>
+            <h3 class="font-display font-bold text-sm">Searchable Ledger</h3>
+            <p class="text-xs text-slate-600">Filter by type, category, and custom date ranges.</p>
           </div>
 
-          <!-- Mockup 3 -->
-          <div class="rounded-3xl p-5 bg-[#F6F8F7] border border-slate-200 space-y-4">
-            <div class="rounded-2xl bg-slate-900 text-white p-4 space-y-3 shadow-sm">
-              <p class="text-[10px] text-teal-400 font-semibold uppercase">Insights &amp; Trends</p>
-              <div class="grid grid-cols-5 gap-1 text-[9px] text-center bg-slate-800 p-1 rounded-lg">
-                <span>Day</span>
-                <span>Wk</span>
-                <span class="bg-[#0F766E] rounded py-0.5 font-bold">Mo</span>
-                <span>Yr</span>
-                <span>Custom</span>
+          <!-- Screen 3 -->
+          <div class="rounded-3xl p-4 bg-[#F6F8F7] border border-slate-200 space-y-3">
+            <div class="rounded-2xl bg-[#090D16] text-white p-3.5 space-y-2.5 shadow-sm">
+              <p class="text-[9px] text-[#14B8A6] font-bold uppercase">3. Budgets</p>
+              <div class="space-y-1 text-[9px]">
+                <div class="flex justify-between"><span>Food</span><span class="text-amber-400">82%</span></div>
+                <div class="h-1.5 rounded-full bg-slate-800"><div class="h-full w-4/5 bg-amber-500 rounded-full"></div></div>
               </div>
-              <div class="flex items-end justify-between h-14 px-2 pt-2">
-                <div class="w-4 h-7 bg-teal-500 rounded-t"></div>
-                <div class="w-4 h-11 bg-teal-500 rounded-t"></div>
-                <div class="w-4 h-8 bg-teal-500 rounded-t"></div>
-                <div class="w-4 h-12 bg-teal-400 rounded-t"></div>
-                <div class="w-4 h-9 bg-teal-500 rounded-t"></div>
+              <div class="space-y-1 text-[9px]">
+                <div class="flex justify-between"><span>Goal</span><span class="text-emerald-400">65%</span></div>
+                <div class="h-1.5 rounded-full bg-slate-800"><div class="h-full w-2/3 bg-emerald-500 rounded-full"></div></div>
               </div>
             </div>
-            <div>
-              <h3 class="font-display font-bold text-base">Custom Range Insights</h3>
-              <p class="text-xs text-slate-600 mt-1">
-                Analyze daily, weekly, monthly, yearly, or any custom date range with visual charts.
-              </p>
-            </div>
+            <h3 class="font-display font-bold text-sm">Budgets &amp; Goals</h3>
+            <p class="text-xs text-slate-600">Monthly caps, warnings &amp; savings milestones.</p>
           </div>
 
-          <!-- Mockup 4 -->
-          <div class="rounded-3xl p-5 bg-[#F6F8F7] border border-slate-200 space-y-4">
-            <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-2 shadow-sm">
-              <div class="bg-[#0F766E] text-white p-2 rounded-lg text-[10px] font-bold">
-                Pockitry Financial Statement
+          <!-- Screen 4 -->
+          <div class="rounded-3xl p-4 bg-[#F6F8F7] border border-slate-200 space-y-3">
+            <div class="rounded-2xl bg-[#090D16] text-white p-3.5 space-y-2 shadow-sm">
+              <p class="text-[9px] text-[#14B8A6] font-bold uppercase">4. Insights</p>
+              <div class="flex items-end justify-between h-10 px-1">
+                <span class="w-2.5 h-5 bg-[#14B8A6] rounded-t"></span>
+                <span class="w-2.5 h-8 bg-[#14B8A6] rounded-t"></span>
+                <span class="w-2.5 h-6 bg-[#14B8A6] rounded-t"></span>
+                <span class="w-2.5 h-10 bg-[#14B8A6] rounded-t"></span>
               </div>
-              <div class="grid grid-cols-2 gap-1.5 text-[9px]">
-                <div class="bg-slate-50 p-1.5 rounded border border-slate-200">
-                  <p class="text-slate-400">INCOME</p>
-                  <p class="font-bold text-emerald-600">Rs. 185,000</p>
-                </div>
-                <div class="bg-slate-50 p-1.5 rounded border border-slate-200">
-                  <p class="text-slate-400">EXPENSE</p>
-                  <p class="font-bold text-rose-600">Rs. 42,500</p>
-                </div>
+              <div class="bg-[#14B8A6] text-slate-950 rounded-lg py-1 text-center text-[9px] font-bold">Export PDF</div>
+            </div>
+            <h3 class="font-display font-bold text-sm">Reports &amp; PDF</h3>
+            <p class="text-xs text-slate-600">Auditor-grade tabular PDF &amp; CSV exports.</p>
+          </div>
+
+          <!-- Screen 5 -->
+          <div class="rounded-3xl p-4 bg-[#F6F8F7] border border-slate-200 space-y-3">
+            <div class="rounded-2xl bg-[#090D16] text-white p-3.5 space-y-2 shadow-sm">
+              <p class="text-[9px] text-[#14B8A6] font-bold uppercase">5. Alerts</p>
+              <div class="bg-[#111827] border border-amber-500/40 rounded-lg p-2 text-[9px]">
+                <p class="font-bold text-amber-400">Budget Warning</p>
+                <p class="text-slate-400 text-[8px]">Swipe left to delete</p>
               </div>
-              <div class="h-6 bg-slate-100 rounded border border-slate-200"></div>
+              <div class="bg-[#111827] rounded-lg p-2 text-[9px]">
+                <p class="font-bold text-teal-400">Monthly Summary</p>
+              </div>
             </div>
-            <div>
-              <h3 class="font-display font-bold text-base">Auditor PDF &amp; CSV</h3>
-              <p class="text-xs text-slate-600 mt-1">
-                Export clean, tabular financial statements and CSV spreadsheets directly from your phone.
-              </p>
-            </div>
+            <h3 class="font-display font-bold text-sm">Notifications</h3>
+            <p class="text-xs text-slate-600">Mark as read or swipe left to dismiss alerts.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Setup & Usage Guide -->
+    <!-- Setup Guide -->
     <section id="setup" class="max-w-6xl mx-auto px-5 py-20 space-y-12">
       <div class="text-center max-w-2xl mx-auto space-y-2">
         <h2 class="font-display text-3xl font-extrabold tracking-tight">
@@ -359,32 +450,26 @@
 
       <div class="grid md:grid-cols-3 gap-6">
         <div class="rounded-3xl p-6 bg-white border border-slate-200 space-y-3">
-          <span class="w-10 h-10 rounded-xl bg-teal-50 text-[#0F766E] font-display font-extrabold flex items-center justify-center">
-            1
-          </span>
-          <h3 class="font-display font-bold text-lg">Install on Android</h3>
+          <span class="w-10 h-10 rounded-xl bg-teal-50 text-[#0F766E] font-display font-extrabold flex items-center justify-center">1</span>
+          <h3 class="font-display font-bold text-lg">Install or Open Web App</h3>
           <p class="text-sm text-slate-600 leading-relaxed">
-            Tap <strong>Download for Android (.APK)</strong> above, open the downloaded file, and allow installation from your browser if prompted.
+            Download the <strong>Android APK</strong> for native installation, or tap <strong>Continue in Browser</strong> on any phone or desktop.
           </p>
         </div>
 
         <div class="rounded-3xl p-6 bg-white border border-slate-200 space-y-3">
-          <span class="w-10 h-10 rounded-xl bg-teal-50 text-[#0F766E] font-display font-extrabold flex items-center justify-center">
-            2
-          </span>
+          <span class="w-10 h-10 rounded-xl bg-teal-50 text-[#0F766E] font-display font-extrabold flex items-center justify-center">2</span>
           <h3 class="font-display font-bold text-lg">Pick Theme &amp; Currency</h3>
           <p class="text-sm text-slate-600 leading-relaxed">
-            Choose Light, Dark, or System mode during onboarding. Pockitry starts with <strong>LKR (Rs.)</strong> and lets you search 27+ currencies in Settings.
+            Choose Light, Dark, or System mode during onboarding. Pockitry starts with <strong>LKR (Rs.)</strong> and supports 27+ searchable currencies.
           </p>
         </div>
 
         <div class="rounded-3xl p-6 bg-white border border-slate-200 space-y-3">
-          <span class="w-10 h-10 rounded-xl bg-teal-50 text-[#0F766E] font-display font-extrabold flex items-center justify-center">
-            3
-          </span>
+          <span class="w-10 h-10 rounded-xl bg-teal-50 text-[#0F766E] font-display font-extrabold flex items-center justify-center">3</span>
           <h3 class="font-display font-bold text-lg">Track &amp; Backup</h3>
           <p class="text-sm text-slate-600 leading-relaxed">
-            Tap <strong>+</strong> to log expenses in seconds. Use <strong>Backup Data</strong> in Settings whenever you want a portable local backup file.
+            Tap <strong>+</strong> to log expenses in seconds. Use <strong>Backup Data</strong> in Settings anytime to save a portable backup file.
           </p>
         </div>
       </div>
@@ -401,14 +486,20 @@
             How to Use Pockitry on iOS
           </h2>
           <p class="text-sm text-slate-300 leading-relaxed">
-            Apple devices do not install Android <code>.apk</code> files, so Pockitry runs on iOS as a full-screen offline <strong>Progressive Web App (PWA)</strong> with the exact same local storage, speed, and zero-login privacy.
+            Apple devices do not install Android <code>.apk</code> files, so Pockitry runs on iOS as a full-screen offline <strong>Progressive Web App (PWA)</strong> with the exact same local storage and zero-login privacy.
           </p>
+          <a
+            href="./app/"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#14B8A6] text-slate-950 font-display font-bold text-xs"
+          >
+            Open Pockitry in Safari →
+          </a>
         </div>
 
         <ol class="space-y-3 text-sm">
           <li class="p-3.5 rounded-2xl bg-white/10 flex items-start gap-3">
             <span class="w-6 h-6 rounded-full bg-[#14B8A6] text-slate-950 font-bold text-xs flex items-center justify-center shrink-0">1</span>
-            <span>Open the Pockitry web app URL in <strong>Safari</strong> on your iPhone or iPad.</span>
+            <span>Tap <strong>Open Pockitry in Safari</strong> on your iPhone or iPad.</span>
           </li>
           <li class="p-3.5 rounded-2xl bg-white/10 flex items-start gap-3">
             <span class="w-6 h-6 rounded-full bg-[#14B8A6] text-slate-950 font-bold text-xs flex items-center justify-center shrink-0">2</span>
@@ -416,7 +507,7 @@
           </li>
           <li class="p-3.5 rounded-2xl bg-white/10 flex items-start gap-3">
             <span class="w-6 h-6 rounded-full bg-[#14B8A6] text-slate-950 font-bold text-xs flex items-center justify-center shrink-0">3</span>
-            <span>Scroll down and tap <strong>Add to Home Screen</strong> — Pockitry now launches like a native iOS app and works offline!</span>
+            <span>Tap <strong>Add to Home Screen</strong> — Pockitry installs like a native iOS app and works offline!</span>
           </li>
         </ol>
       </div>
@@ -430,7 +521,7 @@
         </h2>
       </div>
 
-      <div class="space-y-3" id="faq-list">
+      <div class="space-y-3">
         <details class="group rounded-2xl bg-white border border-slate-200 p-5" open>
           <summary class="font-display font-bold text-sm sm:text-base cursor-pointer list-none flex items-center justify-between">
             <span>Do I need to create an account or log in?</span>
@@ -475,7 +566,7 @@
 
     <!-- Footer -->
     <footer class="border-t border-slate-200 py-8 text-center text-xs text-slate-500">
-      <p class="font-display font-bold text-slate-700">Pockitry v1.0.0 — Track Smart. Spend Better.</p>
+      <p class="font-display font-bold text-slate-700">Pockitry v1.0.0 - Track Smart. Spend Better.</p>
       <p class="mt-1">100% On-Device Personal Finance &amp; Budget Tracker</p>
     </footer>
   </body>
