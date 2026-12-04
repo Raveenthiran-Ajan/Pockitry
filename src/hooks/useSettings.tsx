@@ -97,12 +97,25 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         metaTheme.setAttribute('content', barColor);
       }
 
-      const capBars = (
+      const capPlugins = (
         window as unknown as {
-          Capacitor?: { Plugins?: { PockitryBars?: { setDarkBars?: (opts: { isDark: boolean }) => void } } };
+          Capacitor?: {
+            Plugins?: {
+              PockitryBars?: { setDarkBars?: (opts: { isDark: boolean }) => void };
+              SystemBars?: { setStyle?: (opts: { style: 'DARK' | 'LIGHT' }) => void };
+            };
+          };
         }
-      ).Capacitor?.Plugins?.PockitryBars;
-      capBars?.setDarkBars?.({ isDark: resolvedDark });
+      ).Capacitor?.Plugins;
+
+      const syncNativeBars = () => {
+        capPlugins?.SystemBars?.setStyle?.({ style: resolvedDark ? 'DARK' : 'LIGHT' });
+        capPlugins?.PockitryBars?.setDarkBars?.({ isDark: resolvedDark });
+      };
+
+      syncNativeBars();
+      setTimeout(syncNativeBars, 150);
+      setTimeout(syncNativeBars, 500);
     };
 
     applyTheme();

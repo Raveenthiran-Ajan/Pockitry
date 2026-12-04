@@ -184,7 +184,7 @@ export function App() {
       {/* Main App Container (Mobile full-bleed / Desktop full webview) */}
       <div className="relative flex-1 min-h-dvh flex flex-col bg-[var(--bg-canvas)]">
         {/* Top App Bar */}
-        <header className="sticky top-0 z-20 px-4 md:px-8 pt-4 pb-3 bg-[var(--bg-canvas)]/90 backdrop-blur-md flex items-center justify-between">
+        <header className="sticky top-0 z-20 px-4 md:px-8 pt-[calc(1rem+var(--safe-area-inset-top,env(safe-area-inset-top,0px)))] pb-3 bg-[var(--bg-canvas)]/90 backdrop-blur-md flex items-center justify-between">
           <div className="w-full max-w-6xl mx-auto flex items-center justify-between">
             {activeTab === 'home' && !showNotifications ? (
               <>
@@ -261,7 +261,7 @@ export function App() {
         </header>
 
         {/* Main Screen Content */}
-        <main className="flex-1 px-4 md:px-8 pt-4 pb-36 md:pb-12 overflow-y-auto">
+        <main className="flex-1 px-4 md:px-8 pt-4 pb-[calc(9.5rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] md:pb-12 overflow-y-auto">
           <div className="w-full max-w-6xl mx-auto">
             {showNotifications ? (
               <div key="notifications" className="animate-screen-in">
@@ -309,7 +309,7 @@ export function App() {
 
         {/* Mobile-only Floating Quick Add Action */}
         {!showNotifications && activeTab !== 'settings' && (
-          <div className="md:hidden fixed bottom-[88px] left-1/2 -translate-x-1/2 w-full px-4 flex justify-end pointer-events-none z-20">
+          <div className="md:hidden fixed bottom-[calc(5.5rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] left-1/2 -translate-x-1/2 w-full px-4 flex justify-end pointer-events-none z-20">
             <button
               type="button"
               onClick={() => openQuickAdd('expense')}
@@ -331,10 +331,10 @@ export function App() {
           }}
         />
 
-        {/* Mobile-only Full-Width Top-Curved Bottom Navigation */}
+        {/* Mobile-only Full-Width Top-Curved Bottom Navigation (extends behind phone nav bar) */}
         <nav
           aria-label="Primary navigation"
-          className="md:hidden fixed bottom-0 inset-x-0 w-full z-20 bg-[var(--bg-surface)]/95 backdrop-blur-xl rounded-t-[28px] rounded-b-none px-2 pt-2 pb-[max(0.65rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_-6px_rgba(15,23,42,0.16)] border-t border-[var(--border-subtle)]/70"
+          className="md:hidden fixed bottom-0 inset-x-0 w-full z-20 bg-[var(--bg-surface)]/95 backdrop-blur-xl rounded-t-[28px] rounded-b-none px-2 pt-2 pb-[calc(0.65rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] shadow-[0_-8px_30px_-6px_rgba(15,23,42,0.16)] border-t border-[var(--border-subtle)]/70"
         >
           <div className="relative grid grid-cols-5 items-center">
             {/* Sliding Active Pill */}

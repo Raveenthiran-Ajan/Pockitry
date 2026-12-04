@@ -39,7 +39,6 @@ public class PockitryBarsPlugin extends Plugin {
 
         int bgColor = Color.parseColor(isDark ? "#090D16" : "#F6F8F7");
 
-        WindowCompat.setDecorFitsSystemWindows(window, true);
         window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
 
@@ -52,7 +51,6 @@ public class PockitryBarsPlugin extends Plugin {
             content.setBackgroundColor(bgColor);
         }
 
-        // Paint WebView and every ancestor View up to decorView so edge-to-edge bars always match
         if (webView != null) {
             webView.setBackgroundColor(bgColor);
             ViewParent parent = webView.getParent();
@@ -62,10 +60,16 @@ public class PockitryBarsPlugin extends Plugin {
             }
         }
 
-        window.setStatusBarColor(bgColor);
-        window.setNavigationBarColor(bgColor);
+        // Disable Android 10-16 forced white translucent scrim on 3-button nav & status bar
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.setStatusBarContrastEnforced(false);
+            window.setNavigationBarContrastEnforced(false);
+        }
+
+        window.setStatusBarColor(Color.TRANSPARENT);
+        window.setNavigationBarColor(Color.TRANSPARENT);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            window.setNavigationBarDividerColor(bgColor);
+            window.setNavigationBarDividerColor(Color.TRANSPARENT);
         }
 
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, decor);
