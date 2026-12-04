@@ -325,15 +325,26 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
         </div>
       </section>
 
-      {/* Application Information */}
-      <section className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-1">
-        <div className="flex items-center gap-2 font-display text-sm font-bold">
-          <Info className="w-4 h-4 text-[var(--brand-primary)]" />
-          Pockitry v1.0.0
+      {/* About */}
+      <section className="space-y-2.5">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] px-1">
+          About
+        </h2>
+        <div className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-1.5">
+          <div className="flex items-center gap-2 font-display text-sm font-bold">
+            <Info className="w-4 h-4 text-[var(--brand-primary)]" />
+            Pockitry v1.0.0
+          </div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Track Smart. Spend Better.
+          </p>
+          <p className="text-[11px] text-[var(--text-muted)] leading-relaxed pt-0.5">
+            A modern, 100% free personal finance &amp; budget tracker stored privately on your device.
+          </p>
+          <p className="text-[11px] text-[var(--text-muted)] pt-1">
+            &copy; 2026 Pockitry. All rights reserved.
+          </p>
         </div>
-        <p className="text-xs text-[var(--text-secondary)]">
-          Track Smart. Spend Better.
-        </p>
       </section>
         </div>
       </div>
