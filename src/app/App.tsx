@@ -177,7 +177,7 @@ export function App() {
         </div>
 
         <p className="text-[12.5px] text-[var(--text-muted)] px-2">
-          Pockitry v1.0.0 • On-Device
+          Pockitry v{__APP_VERSION__} • On-Device
         </p>
       </aside>
 

@@ -333,7 +333,7 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
         <div className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-1.5">
           <div className="flex items-center gap-2 font-display text-sm font-bold">
             <Info className="w-4 h-4 text-[var(--brand-primary)]" />
-            Pockitry v1.0.0
+            Pockitry v{__APP_VERSION__}
           </div>
           <p className="text-xs text-[var(--text-secondary)]">
             Track Smart. Spend Better.

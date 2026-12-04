@@ -15,8 +15,8 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
   ];
 
   return (
-    <div className="min-h-dvh w-full flex justify-center items-center bg-[var(--bg-canvas)] text-[var(--text-primary)] md:p-6">
-      <div className="w-full max-w-[430px] min-h-dvh md:min-h-0 md:rounded-3xl md:border md:border-[var(--border-subtle)] md:shadow-2xl flex flex-col justify-between px-6 pt-8 pb-8 bg-[var(--bg-canvas)] animate-screen-in">
+    <div className="min-h-svh w-full flex justify-center items-center bg-[var(--bg-canvas)] text-[var(--text-primary)] md:p-6">
+      <div className="w-full max-w-[430px] min-h-svh md:min-h-0 md:rounded-3xl md:border md:border-[var(--border-subtle)] md:shadow-2xl flex flex-col justify-between px-6 pt-8 pb-8 bg-[var(--bg-canvas)]">
         {/* Welcome Header */}
         <div className="space-y-4 text-center pt-4">
           <div className="w-16 h-16 mx-auto rounded-2xl bg-[var(--brand-primary)] text-white flex items-center justify-center shadow-lg">
@@ -37,12 +37,12 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
           </div>
         </div>
 
-        {/* Quick Appearance Setup */}
-        <div className="my-8 rounded-3xl p-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3 shadow-xs">
-          <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+        {/* Quick Appearance Setup (3 standalone choose buttons) */}
+        <div className="my-6 space-y-3">
+          <p className="text-center text-xs font-semibold text-[var(--text-secondary)]">
             Choose Appearance
-          </label>
-          <div className="grid grid-cols-3 p-1 rounded-2xl bg-[var(--bg-surface-muted)]">
+          </p>
+          <div className="grid grid-cols-3 gap-2.5">
             {themeOptions.map((opt) => {
               const Icon = opt.icon;
               const active = settings.theme === opt.id;
@@ -51,19 +51,19 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
                   key={opt.id}
                   type="button"
                   onClick={() => updateSettings({ theme: opt.id })}
-                  className={`py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                  className={`py-3.5 px-2 rounded-2xl border text-xs font-semibold flex flex-col items-center justify-center gap-1.5 transition active:scale-[0.97] cursor-pointer ${
                     active
-                      ? 'bg-[var(--bg-surface)] text-[var(--brand-primary)] shadow-xs'
-                      : 'text-[var(--text-secondary)]'
+                      ? 'bg-[var(--brand-primary)]/12 border-[var(--brand-primary)] text-[var(--brand-primary)] shadow-xs'
+                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
-                  {opt.label}
+                  <Icon className="w-4 h-4" strokeWidth={active ? 2.2 : 1.9} />
+                  <span>{opt.label}</span>
                 </button>
               );
             })}
           </div>
-          <p className="text-[12.5px] text-[var(--text-muted)]">
+          <p className="text-center text-[12.5px] text-[var(--text-muted)]">
             You can change theme or currency anytime in Settings.
           </p>
         </div>
