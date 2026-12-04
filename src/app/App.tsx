@@ -309,7 +309,7 @@ export function App() {
 
         {/* Mobile-only Floating Quick Add Action */}
         {!showNotifications && activeTab !== 'settings' && (
-          <div className="md:hidden fixed bottom-[max(98px,calc(88px+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))))] left-1/2 -translate-x-1/2 w-full px-4 flex justify-end pointer-events-none z-20">
+          <div className="md:hidden fixed bottom-[calc(80px+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] left-1/2 -translate-x-1/2 w-full px-4 flex justify-end pointer-events-none z-20">
             <button
               type="button"
               onClick={() => openQuickAdd('expense')}
@@ -324,17 +324,17 @@ export function App() {
         {/* Mobile-only Bottom Blur & Fade Backdrop Behind Floating Menu */}
         <div
           aria-hidden="true"
-          className="md:hidden fixed bottom-0 inset-x-0 h-[calc(5.5rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] z-10 pointer-events-none bg-gradient-to-t from-[var(--bg-canvas)] via-[var(--bg-canvas)]/75 to-transparent backdrop-blur-[3px]"
+          className="md:hidden fixed bottom-0 inset-x-0 h-[calc(5rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] z-10 pointer-events-none bg-gradient-to-t from-[var(--bg-canvas)] via-[var(--bg-canvas)]/75 to-transparent backdrop-blur-[3px]"
           style={{
             maskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
             WebkitMaskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
           }}
         />
 
-        {/* Mobile-only Curved Floating Bottom Navigation */}
+        {/* Mobile-only Full-Width Top-Curved Bottom Navigation (sits exactly on top of the phone's own nav bar) */}
         <nav
           aria-label="Primary navigation"
-          className="md:hidden fixed bottom-[max(0.75rem,calc(0.25rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))))] left-3 right-3 z-20 bg-[var(--bg-surface)]/92 backdrop-blur-xl rounded-[28px] p-1.5 shadow-[0_10px_30px_-5px_rgba(15,23,42,0.18)] border border-[var(--border-subtle)]/70"
+          className="md:hidden fixed bottom-[var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))] inset-x-0 w-full z-20 bg-[var(--bg-surface)] rounded-t-[28px] rounded-b-none px-2 pt-2 pb-2 shadow-[0_-8px_30px_-6px_rgba(15,23,42,0.16)] border-t border-[var(--border-subtle)]/70"
         >
           <div className="relative grid grid-cols-5 items-center">
             {/* Sliding Active Pill */}
