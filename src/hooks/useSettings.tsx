@@ -124,14 +124,18 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         return;
       }
       // System mode: check native Android uiMode if running inside Capacitor, otherwise browser media query
-      if (capPlugins?.PockitryBars?.getSystemDark) {
-        capPlugins.PockitryBars
-          .getSystemDark()
-          .then((res) => applyResolvedDark(Boolean(res?.isDark)))
-          .catch(() => applyResolvedDark(media.matches));
-      } else {
-        applyResolvedDark(media.matches);
+      try {
+        const maybeSysDark = capPlugins?.PockitryBars?.getSystemDark?.();
+        if (maybeSysDark && typeof (maybeSysDark as Promise<unknown>).then === 'function') {
+          (maybeSysDark as Promise<{ isDark: boolean }>)
+            .then((res) => applyResolvedDark(Boolean(res?.isDark)))
+            .catch(() => applyResolvedDark(media.matches));
+          return;
+        }
+      } catch {
+        // Fallback to browser media query
       }
+      applyResolvedDark(media.matches);
     };
 
     syncTheme();
@@ -139,19 +143,32 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     if (settings.theme === 'system') {
       const onMediaChange = () => syncTheme();
       media.addEventListener('change', onMediaChange);
-      let listenerHandle: { remove: () => void } | null = null;
-      capPlugins?.PockitryBars
-        ?.addListener?.('systemThemeChanged', (data) => {
-          applyResolvedDark(Boolean(data?.isDark));
-        })
-        .then((handle) => {
-          listenerHandle = handle;
-        })
-        .catch(() => {});
+      let listenerHandle: { remove?: () => void } | null = null;
+      try {
+        const maybeListener = capPlugins?.PockitryBars?.addListener?.(
+          'systemThemeChanged',
+          (data) => {
+            applyResolvedDark(Boolean(data?.isDark));
+          }
+        );
+        if (maybeListener && typeof (maybeListener as Promise<unknown>).then === 'function') {
+          (maybeListener as Promise<{ remove?: () => void }>)
+            .then((handle) => {
+              listenerHandle = handle ?? null;
+            })
+            .catch(() => {});
+        }
+      } catch {
+        // Ignore if plugin listener API is unavailable
+      }
 
       return () => {
         media.removeEventListener('change', onMediaChange);
-        listenerHandle?.remove();
+        try {
+          listenerHandle?.remove?.();
+        } catch {
+          // Ignore cleanup errors
+        }
       };
     }
   }, [settings.theme]);
