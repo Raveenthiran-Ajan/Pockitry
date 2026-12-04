@@ -3,7 +3,42 @@ import { seedDefaultCategories } from './seed';
 import type { CurrencyCode, DateFormatOption } from '../hooks/useSettings';
 import { formatDate, getMonthLabel, getTodayISO } from '../utils/formatters';
 
-function downloadBlob(blob: Blob, filename: string) {
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      const idx = result.indexOf(',');
+      resolve(idx >= 0 ? result.slice(idx + 1) : result);
+    };
+    reader.onerror = () => reject(reader.error ?? new Error('Failed to encode file'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function saveExportedBlob(blob: Blob, filename: string, mimeType: string): Promise<string> {
+  const capSave = (
+    window as unknown as {
+      Capacitor?: {
+        Plugins?: {
+          PockitryBars?: {
+            saveFile?: (opts: {
+              filename: string;
+              mimeType: string;
+              base64Data: string;
+            }) => Promise<{ saved: boolean; filename: string }>;
+          };
+        };
+      };
+    }
+  ).Capacitor?.Plugins?.PockitryBars?.saveFile;
+
+  if (capSave) {
+    const base64Data = await blobToBase64(blob);
+    await capSave({ filename, mimeType, base64Data });
+    return filename;
+  }
+
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -11,7 +46,8 @@ function downloadBlob(blob: Blob, filename: string) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return filename;
 }
 
 export async function exportTransactionsCSV(
@@ -46,7 +82,7 @@ export async function exportTransactionsCSV(
   const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const suffix = startDate || endDate ? `${startDate || 'start'}_to_${endDate || 'end'}` : getTodayISO();
-  downloadBlob(blob, `pockitry-transactions-${suffix}.csv`);
+  await saveExportedBlob(blob, `pockitry-transactions-${suffix}.csv`, 'text/csv');
 }
 
 const WINANSI_SAFE_SYMBOLS: Partial<Record<CurrencyCode, string>> = {
@@ -489,7 +525,9 @@ export async function exportFinancialReportPDF(
     doc.text(`Page ${p} of ${totalPages}`, pageWidth - margin, pageHeight - 18, { align: 'right' });
   }
 
-  doc.save(`pockitry-statement-${isCustomRange ? `${startDate || 'start'}_to_${endDate || 'end'}` : monthKey}.pdf`);
+  const pdfFilename = `pockitry-statement-${isCustomRange ? `${startDate || 'start'}_to_${endDate || 'end'}` : monthKey}.pdf`;
+  const pdfBlob = doc.output('blob');
+  await saveExportedBlob(pdfBlob, pdfFilename, 'application/pdf');
 }
 
 interface BackupPayload {
@@ -502,7 +540,7 @@ interface BackupPayload {
   goals: SavingsGoal[];
 }
 
-export async function exportBackupJSON(): Promise<void> {
+export async function exportBackupJSON(): Promise<string> {
   const [transactions, categories, budgets, goals] = await Promise.all([
     db.transactions.toArray(),
     db.categories.toArray(),
@@ -521,11 +559,12 @@ export async function exportBackupJSON(): Promise<void> {
   };
 
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  downloadBlob(blob, `pockitry-backup-${getTodayISO()}.json`);
+  return saveExportedBlob(blob, `pockitry-backup-${getTodayISO()}.json`, 'application/json');
 }
 
 export async function importBackupJSON(file: File): Promise<{ count: number }> {
-  const text = await file.text();
+  const raw = await file.text();
+  const text = raw.replace(/^\uFEFF/, '').trim();
   const parsed = JSON.parse(text) as Partial<BackupPayload>;
 
   if (parsed.app !== 'Pockitry' || !Array.isArray(parsed.transactions)) {
@@ -539,19 +578,19 @@ export async function importBackupJSON(file: File): Promise<{ count: number }> {
     await db.goals.clear();
 
     if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
-      await db.categories.bulkAdd(parsed.categories);
+      await db.categories.bulkPut(parsed.categories);
     } else {
       await seedDefaultCategories();
     }
 
     if (parsed.transactions && parsed.transactions.length > 0) {
-      await db.transactions.bulkAdd(parsed.transactions);
+      await db.transactions.bulkPut(parsed.transactions);
     }
     if (Array.isArray(parsed.budgets) && parsed.budgets.length > 0) {
-      await db.budgets.bulkAdd(parsed.budgets);
+      await db.budgets.bulkPut(parsed.budgets);
     }
     if (Array.isArray(parsed.goals) && parsed.goals.length > 0) {
-      await db.goals.bulkAdd(parsed.goals);
+      await db.goals.bulkPut(parsed.goals);
     }
   });
 

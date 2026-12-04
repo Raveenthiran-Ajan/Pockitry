@@ -49,6 +49,7 @@ interface SettingsContextValue {
 }
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
+let lastAppliedDark: boolean | null = null;
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<AppSettings>(() => {
@@ -99,6 +100,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     ).Capacitor?.Plugins;
 
     const applyResolvedDark = (resolvedDark: boolean) => {
+      if (lastAppliedDark === resolvedDark) {
+        return;
+      }
+      lastAppliedDark = resolvedDark;
+
       if (resolvedDark) {
         root.classList.add('dark');
       } else {

@@ -39,6 +39,15 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
   const [confirmClear, setConfirmClear] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
 
+  const handleBackup = async () => {
+    try {
+      const filename = await exportBackupJSON();
+      setStatusMsg(`Backup saved to Downloads: ${filename}`);
+    } catch {
+      setStatusMsg('Could not save backup file.');
+    }
+  };
+
   const handleRestore = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -244,7 +253,7 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
-              onClick={exportBackupJSON}
+              onClick={handleBackup}
               className="p-3 rounded-xl bg-[var(--bg-surface-muted)] text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90 cursor-pointer"
             >
               <Download className="w-4 h-4 text-[var(--brand-primary)]" />
@@ -261,7 +270,7 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
             <input
               ref={fileInputRef}
               type="file"
-              accept="application/json,.json"
+              accept=".json,application/json,text/plain,*/*"
               onChange={handleRestore}
               className="hidden"
             />

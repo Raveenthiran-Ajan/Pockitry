@@ -1,10 +1,16 @@
 package com.pockitry.app;
 
 import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.view.View;
 import android.view.ViewParent;
 import android.view.Window;
@@ -16,6 +22,9 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 
 @CapacitorPlugin(name = "PockitryBars")
 public class PockitryBarsPlugin extends Plugin {
@@ -59,6 +68,10 @@ public class PockitryBarsPlugin extends Plugin {
     @PluginMethod
     public void setDarkBars(PluginCall call) {
         boolean isDark = Boolean.TRUE.equals(call.getBoolean("isDark", false));
+        if (lastIsDark != null && lastIsDark == isDark) {
+            call.resolve();
+            return;
+        }
         lastIsDark = isDark;
         Activity activity = getActivity();
         if (activity != null) {
@@ -69,6 +82,57 @@ public class PockitryBarsPlugin extends Plugin {
             });
         } else {
             call.resolve();
+        }
+    }
+
+    @PluginMethod
+    public void saveFile(PluginCall call) {
+        String filename = call.getString("filename");
+        String mimeType = call.getString("mimeType", "application/octet-stream");
+        String base64Data = call.getString("base64Data");
+
+        if (filename == null || filename.isEmpty() || base64Data == null) {
+            call.reject("Missing filename or file data");
+            return;
+        }
+
+        try {
+            byte[] bytes = Base64.decode(base64Data, Base64.DEFAULT);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentResolver resolver = getContext().getContentResolver();
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Downloads.DISPLAY_NAME, filename);
+                values.put(MediaStore.Downloads.MIME_TYPE, mimeType);
+                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) {
+                    call.reject("Could not create file in Downloads");
+                    return;
+                }
+                try (OutputStream out = resolver.openOutputStream(uri)) {
+                    if (out == null) {
+                        call.reject("Could not open Downloads output stream");
+                        return;
+                    }
+                    out.write(bytes);
+                }
+            } else {
+                File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if (!dir.exists()) {
+                    dir.mkdirs();
+                }
+                File target = new File(dir, filename);
+                try (FileOutputStream fos = new FileOutputStream(target)) {
+                    fos.write(bytes);
+                }
+            }
+
+            JSObject ret = new JSObject();
+            ret.put("saved", true);
+            ret.put("filename", filename);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("Failed to save file: " + e.getMessage(), e);
         }
     }
 
