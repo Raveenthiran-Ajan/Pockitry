@@ -83,17 +83,10 @@
       <div class="relative max-w-7xl mx-auto px-5 grid lg:grid-cols-12 gap-12 items-center">
         <!-- Left Content -->
         <div class="lg:col-span-5 space-y-6">
-          <div class="flex items-center gap-3.5">
-            <div class="w-14 h-14 rounded-2xl bg-[#0F766E] text-white flex items-center justify-center shadow-lg shadow-teal-900/15">
-              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
-                <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
-              </svg>
-            </div>
-            <div>
-              <p class="font-display text-2xl font-extrabold tracking-tight">Pockitry</p>
-              <p class="text-xs font-medium text-slate-500">Your Smart Finance Companion • v1.0.0</p>
-            </div>
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-[#0F766E] text-xs font-semibold">
+            <span>v1.0.0</span>
+            <span>•</span>
+            <span>Track Smart. Spend Better.</span>
           </div>
 
           <h1 class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-slate-900">
@@ -341,97 +334,245 @@
       </div>
     </section>
 
-    <!-- All Screens Gallery -->
+    <!-- All 6 Exact App Screens Showcase -->
     <section id="screens" class="bg-white border-y border-slate-200/80 py-20">
       <div class="max-w-7xl mx-auto px-5 space-y-12">
         <div class="text-center max-w-2xl mx-auto space-y-2">
           <h2 class="font-display text-3xl font-extrabold tracking-tight">
-            Every Screen Crafted for Mobile
+            Inside Pockitry — Every Screen
           </h2>
           <p class="text-slate-600 text-sm sm:text-base">
-            Light, Dark, and System themes with zero clutter and instant offline speed.
+            Exact mobile screens crafted with Obsidian Slate dark mode, Warm Alabaster light mode, and zero clutter.
           </p>
         </div>
 
-        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-5">
-          <!-- Screen 1 -->
-          <div class="rounded-3xl p-4 bg-[#F6F8F7] border border-slate-200 space-y-3">
-            <div class="rounded-2xl bg-[#090D16] text-white p-3.5 space-y-2.5 shadow-sm">
-              <p class="text-[9px] text-[#14B8A6] font-bold uppercase">1. Home</p>
-              <div class="rounded-xl p-2.5 bg-[#0F766E]">
-                <p class="text-[8px] text-white/75">Balance</p>
-                <p class="font-display text-sm font-extrabold">Rs. 142,500</p>
-              </div>
-              <div class="grid grid-cols-2 gap-1.5 text-[8px]">
-                <div class="bg-[#111827] p-1.5 rounded-lg text-rose-400 text-center">+ Expense</div>
-                <div class="bg-[#111827] p-1.5 rounded-lg text-emerald-400 text-center">+ Income</div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <!-- Screen 1: Home Dashboard -->
+          <div class="rounded-3xl p-5 bg-[#F6F8F7] border border-slate-200 space-y-4">
+            <div class="mx-auto max-w-[260px] rounded-[34px] bg-slate-950 p-2.5 shadow-xl border-2 border-slate-800">
+              <div class="rounded-[26px] bg-[#090D16] text-slate-100 overflow-hidden">
+                <div class="px-3.5 pt-3 pb-2 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-[#14B8A6] text-white flex items-center justify-center">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                    </div>
+                    <div>
+                      <p class="font-display text-[11px] font-bold leading-tight">Pockitry</p>
+                      <p class="text-[8px] text-slate-400">Track Smart. Spend Better.</p>
+                    </div>
+                  </div>
+                  <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                </div>
+                <div class="px-3 pb-3 space-y-2">
+                  <div class="rounded-2xl p-3 bg-gradient-to-br from-[#0F766E] to-[#0B4F4A] text-white">
+                    <p class="text-[8px] uppercase text-white/75">Total Available Balance</p>
+                    <p class="font-display text-lg font-extrabold">Rs. 142,500</p>
+                    <div class="mt-2 pt-2 border-t border-white/15 grid grid-cols-3 text-[8px]">
+                      <div><p class="text-white/70">Income</p><p class="font-bold">Rs. 185k</p></div>
+                      <div><p class="text-white/70">Expenses</p><p class="font-bold">Rs. 42.5k</p></div>
+                      <div><p class="text-white/70">Savings</p><p class="font-bold">Rs. 142.5k</p></div>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5 text-[9px] font-semibold">
+                    <div class="py-1.5 rounded-xl bg-[#111827] border border-slate-800 text-center text-rose-400">+ Add Expense</div>
+                    <div class="py-1.5 rounded-xl bg-[#111827] border border-slate-800 text-center text-emerald-400">+ Add Income</div>
+                  </div>
+                  <div class="rounded-xl p-2 bg-[#111827] border border-slate-800 flex justify-between text-[9px]">
+                    <span>Fresh Groceries</span><span class="font-bold">-Rs. 4,200</span>
+                  </div>
+                </div>
+                <div class="bg-[#111827] px-2 py-1.5 grid grid-cols-5 text-center text-[7px] font-semibold text-slate-500">
+                  <span class="text-[#14B8A6] bg-[#14B8A6]/15 rounded-lg py-1">Home</span>
+                  <span class="py-1">Ledger</span><span class="py-1">Budgets</span><span class="py-1">Insights</span><span class="py-1">Settings</span>
+                </div>
               </div>
             </div>
-            <h3 class="font-display font-bold text-sm">Dashboard</h3>
-            <p class="text-xs text-slate-600">Balance, monthly savings, 6M chart &amp; quick entry.</p>
+            <div class="text-center">
+              <h3 class="font-display font-bold text-base">1. Home Dashboard</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Balance hero card, 6M chart, category breakdown &amp; quick add.</p>
+            </div>
           </div>
 
-          <!-- Screen 2 -->
-          <div class="rounded-3xl p-4 bg-[#F6F8F7] border border-slate-200 space-y-3">
-            <div class="rounded-2xl bg-[#090D16] text-white p-3.5 space-y-2 shadow-sm">
-              <p class="text-[9px] text-[#14B8A6] font-bold uppercase">2. Ledger</p>
-              <div class="bg-[#1E293B] rounded-lg px-2 py-1 text-[9px] text-slate-400">Search...</div>
-              <div class="space-y-1 text-[9px]">
-                <div class="flex justify-between bg-[#111827] p-1.5 rounded-lg"><span>Coffee</span><span class="text-rose-400">-Rs. 850</span></div>
-                <div class="flex justify-between bg-[#111827] p-1.5 rounded-lg"><span>Salary</span><span class="text-emerald-400">+Rs. 185k</span></div>
+          <!-- Screen 2: Ledger -->
+          <div class="rounded-3xl p-5 bg-[#F6F8F7] border border-slate-200 space-y-4">
+            <div class="mx-auto max-w-[260px] rounded-[34px] bg-slate-950 p-2.5 shadow-xl border-2 border-slate-800">
+              <div class="rounded-[26px] bg-[#090D16] text-slate-100 overflow-hidden">
+                <div class="px-3.5 pt-3 pb-2">
+                  <p class="font-display text-xs font-bold">Ledger</p>
+                  <p class="text-[8px] text-slate-400">All income &amp; expense history</p>
+                </div>
+                <div class="px-3 pb-3 space-y-2 text-[9px]">
+                  <div class="bg-[#111827] border border-slate-800 rounded-xl px-2.5 py-1.5 text-slate-400">Search notes or categories...</div>
+                  <div class="grid grid-cols-3 bg-[#1E293B] p-0.5 rounded-xl text-center text-[8px] font-semibold">
+                    <span class="bg-[#111827] text-white rounded-lg py-1">All</span>
+                    <span class="py-1 text-slate-400">Expense</span>
+                    <span class="py-1 text-slate-400">Income</span>
+                  </div>
+                  <div class="rounded-xl bg-[#111827] border border-slate-800 divide-y divide-slate-800">
+                    <div class="p-2 flex justify-between"><span>Coffee Shop</span><span class="text-rose-400 font-bold">-Rs. 850</span></div>
+                    <div class="p-2 flex justify-between"><span>Monthly Salary</span><span class="text-emerald-400 font-bold">+Rs. 185,000</span></div>
+                    <div class="p-2 flex justify-between"><span>City Transport</span><span class="text-rose-400 font-bold">-Rs. 1,400</span></div>
+                  </div>
+                </div>
+                <div class="bg-[#111827] px-2 py-1.5 grid grid-cols-5 text-center text-[7px] font-semibold text-slate-500">
+                  <span class="py-1">Home</span>
+                  <span class="text-[#14B8A6] bg-[#14B8A6]/15 rounded-lg py-1">Ledger</span>
+                  <span class="py-1">Budgets</span><span class="py-1">Insights</span><span class="py-1">Settings</span>
+                </div>
               </div>
             </div>
-            <h3 class="font-display font-bold text-sm">Searchable Ledger</h3>
-            <p class="text-xs text-slate-600">Filter by type, category, and custom date ranges.</p>
+            <div class="text-center">
+              <h3 class="font-display font-bold text-base">2. Searchable Ledger</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Filter by type, category, date range &amp; newest/oldest sort.</p>
+            </div>
           </div>
 
-          <!-- Screen 3 -->
-          <div class="rounded-3xl p-4 bg-[#F6F8F7] border border-slate-200 space-y-3">
-            <div class="rounded-2xl bg-[#090D16] text-white p-3.5 space-y-2.5 shadow-sm">
-              <p class="text-[9px] text-[#14B8A6] font-bold uppercase">3. Budgets</p>
-              <div class="space-y-1 text-[9px]">
-                <div class="flex justify-between"><span>Food</span><span class="text-amber-400">82%</span></div>
-                <div class="h-1.5 rounded-full bg-slate-800"><div class="h-full w-4/5 bg-amber-500 rounded-full"></div></div>
-              </div>
-              <div class="space-y-1 text-[9px]">
-                <div class="flex justify-between"><span>Goal</span><span class="text-emerald-400">65%</span></div>
-                <div class="h-1.5 rounded-full bg-slate-800"><div class="h-full w-2/3 bg-emerald-500 rounded-full"></div></div>
+          <!-- Screen 3: Budgets & Goals -->
+          <div class="rounded-3xl p-5 bg-[#F6F8F7] border border-slate-200 space-y-4">
+            <div class="mx-auto max-w-[260px] rounded-[34px] bg-slate-950 p-2.5 shadow-xl border-2 border-slate-800">
+              <div class="rounded-[26px] bg-[#090D16] text-slate-100 overflow-hidden">
+                <div class="px-3.5 pt-3 pb-2">
+                  <p class="font-display text-xs font-bold">Budgets &amp; Goals</p>
+                  <p class="text-[8px] text-slate-400">Monthly limits and savings targets</p>
+                </div>
+                <div class="px-3 pb-3 space-y-2 text-[9px]">
+                  <div class="rounded-xl p-2.5 bg-[#111827] border border-slate-800 space-y-1.5">
+                    <div class="flex justify-between font-semibold"><span>Overall Monthly</span><span class="text-[#14B8A6]">68%</span></div>
+                    <div class="h-1.5 rounded-full bg-slate-800"><div class="h-full w-2/3 bg-[#14B8A6] rounded-full"></div></div>
+                    <p class="text-[8px] text-slate-400">Rs. 32,000 remaining</p>
+                  </div>
+                  <div class="rounded-xl p-2.5 bg-[#111827] border border-slate-800 space-y-1.5">
+                    <div class="flex justify-between font-semibold"><span>Food &amp; Dining</span><span class="text-amber-400">84%</span></div>
+                    <div class="h-1.5 rounded-full bg-slate-800"><div class="h-full w-4/5 bg-amber-500 rounded-full"></div></div>
+                    <p class="text-[8px] text-amber-400">Approaching limit</p>
+                  </div>
+                  <div class="rounded-xl p-2.5 bg-[#111827] border border-slate-800 space-y-1.5">
+                    <div class="flex justify-between font-semibold"><span>Emergency Fund</span><span class="text-emerald-400">75%</span></div>
+                    <div class="h-1.5 rounded-full bg-slate-800"><div class="h-full w-3/4 bg-emerald-500 rounded-full"></div></div>
+                  </div>
+                </div>
+                <div class="bg-[#111827] px-2 py-1.5 grid grid-cols-5 text-center text-[7px] font-semibold text-slate-500">
+                  <span class="py-1">Home</span><span class="py-1">Ledger</span>
+                  <span class="text-[#14B8A6] bg-[#14B8A6]/15 rounded-lg py-1">Budgets</span>
+                  <span class="py-1">Insights</span><span class="py-1">Settings</span>
+                </div>
               </div>
             </div>
-            <h3 class="font-display font-bold text-sm">Budgets &amp; Goals</h3>
-            <p class="text-xs text-slate-600">Monthly caps, warnings &amp; savings milestones.</p>
+            <div class="text-center">
+              <h3 class="font-display font-bold text-base">3. Budgets &amp; Savings Goals</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Overall &amp; category limits, warnings &amp; goal deposits.</p>
+            </div>
           </div>
 
-          <!-- Screen 4 -->
-          <div class="rounded-3xl p-4 bg-[#F6F8F7] border border-slate-200 space-y-3">
-            <div class="rounded-2xl bg-[#090D16] text-white p-3.5 space-y-2 shadow-sm">
-              <p class="text-[9px] text-[#14B8A6] font-bold uppercase">4. Insights</p>
-              <div class="flex items-end justify-between h-10 px-1">
-                <span class="w-2.5 h-5 bg-[#14B8A6] rounded-t"></span>
-                <span class="w-2.5 h-8 bg-[#14B8A6] rounded-t"></span>
-                <span class="w-2.5 h-6 bg-[#14B8A6] rounded-t"></span>
-                <span class="w-2.5 h-10 bg-[#14B8A6] rounded-t"></span>
+          <!-- Screen 4: Insights & PDF -->
+          <div class="rounded-3xl p-5 bg-[#F6F8F7] border border-slate-200 space-y-4">
+            <div class="mx-auto max-w-[260px] rounded-[34px] bg-slate-950 p-2.5 shadow-xl border-2 border-slate-800">
+              <div class="rounded-[26px] bg-[#090D16] text-slate-100 overflow-hidden">
+                <div class="px-3.5 pt-3 pb-2">
+                  <p class="font-display text-xs font-bold">Insights</p>
+                  <p class="text-[8px] text-slate-400">Spending trends and financial reports</p>
+                </div>
+                <div class="px-3 pb-3 space-y-2 text-[9px]">
+                  <div class="grid grid-cols-5 gap-0.5 bg-[#1E293B] p-0.5 rounded-xl text-[7px] text-center">
+                    <span class="py-1">Day</span><span class="py-1">Wk</span>
+                    <span class="bg-[#111827] text-white rounded-lg py-1 font-bold">Mo</span>
+                    <span class="py-1">Yr</span><span class="py-1">Custom</span>
+                  </div>
+                  <div class="rounded-xl p-2.5 bg-[#111827] border border-slate-800 flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full border-[5px] border-[#14B8A6] border-t-amber-400 border-r-rose-400 shrink-0"></div>
+                    <div class="space-y-0.5 text-[8px]">
+                      <p><span class="text-teal-400 font-bold">48%</span> Food &amp; Dining</p>
+                      <p><span class="text-amber-400 font-bold">30%</span> Housing</p>
+                      <p><span class="text-rose-400 font-bold">22%</span> Transport</p>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5 text-[8px] font-bold">
+                    <div class="py-1.5 rounded-xl bg-[#1E293B] text-center">Export CSV</div>
+                    <div class="py-1.5 rounded-xl bg-[#14B8A6] text-slate-950 text-center">Export PDF</div>
+                  </div>
+                </div>
+                <div class="bg-[#111827] px-2 py-1.5 grid grid-cols-5 text-center text-[7px] font-semibold text-slate-500">
+                  <span class="py-1">Home</span><span class="py-1">Ledger</span><span class="py-1">Budgets</span>
+                  <span class="text-[#14B8A6] bg-[#14B8A6]/15 rounded-lg py-1">Insights</span>
+                  <span class="py-1">Settings</span>
+                </div>
               </div>
-              <div class="bg-[#14B8A6] text-slate-950 rounded-lg py-1 text-center text-[9px] font-bold">Export PDF</div>
             </div>
-            <h3 class="font-display font-bold text-sm">Reports &amp; PDF</h3>
-            <p class="text-xs text-slate-600">Auditor-grade tabular PDF &amp; CSV exports.</p>
+            <div class="text-center">
+              <h3 class="font-display font-bold text-base">4. Insights &amp; Auditor PDF</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Daily to Custom date range charts &amp; tabular PDF/CSV reports.</p>
+            </div>
           </div>
 
-          <!-- Screen 5 -->
-          <div class="rounded-3xl p-4 bg-[#F6F8F7] border border-slate-200 space-y-3">
-            <div class="rounded-2xl bg-[#090D16] text-white p-3.5 space-y-2 shadow-sm">
-              <p class="text-[9px] text-[#14B8A6] font-bold uppercase">5. Alerts</p>
-              <div class="bg-[#111827] border border-amber-500/40 rounded-lg p-2 text-[9px]">
-                <p class="font-bold text-amber-400">Budget Warning</p>
-                <p class="text-slate-400 text-[8px]">Swipe left to delete</p>
-              </div>
-              <div class="bg-[#111827] rounded-lg p-2 text-[9px]">
-                <p class="font-bold text-teal-400">Monthly Summary</p>
+          <!-- Screen 5: Notifications -->
+          <div class="rounded-3xl p-5 bg-[#F6F8F7] border border-slate-200 space-y-4">
+            <div class="mx-auto max-w-[260px] rounded-[34px] bg-slate-950 p-2.5 shadow-xl border-2 border-slate-800">
+              <div class="rounded-[26px] bg-[#090D16] text-slate-100 overflow-hidden">
+                <div class="px-3.5 pt-3 pb-2 flex items-center gap-2">
+                  <span class="text-slate-400 text-xs">←</span>
+                  <div>
+                    <p class="font-display text-xs font-bold leading-tight">Notifications</p>
+                    <p class="text-[8px] text-slate-400">2 unread</p>
+                  </div>
+                </div>
+                <div class="px-3 pb-3 space-y-2 text-[9px]">
+                  <div class="rounded-xl p-2.5 bg-[#111827] border border-[#14B8A6]/40 space-y-1">
+                    <p class="font-bold text-amber-400">Food &amp; Dining Approaching</p>
+                    <p class="text-[8px] text-slate-400">84% of monthly limit used.</p>
+                    <p class="text-[8px] text-[#14B8A6] font-semibold">✓ Mark as read</p>
+                  </div>
+                  <div class="rounded-xl p-2.5 bg-[#111827] border border-slate-800 space-y-1">
+                    <p class="font-bold text-teal-400">December Summary</p>
+                    <p class="text-[8px] text-slate-400">Net savings: Rs. 142,500</p>
+                  </div>
+                  <p class="text-[8px] text-slate-500 text-center">Swipe left to delete</p>
+                </div>
+                <div class="bg-[#111827] px-2 py-1.5 grid grid-cols-5 text-center text-[7px] font-semibold text-slate-500">
+                  <span class="py-1">Home</span><span class="py-1">Ledger</span><span class="py-1">Budgets</span><span class="py-1">Insights</span><span class="py-1">Settings</span>
+                </div>
               </div>
             </div>
-            <h3 class="font-display font-bold text-sm">Notifications</h3>
-            <p class="text-xs text-slate-600">Mark as read or swipe left to dismiss alerts.</p>
+            <div class="text-center">
+              <h3 class="font-display font-bold text-base">5. Notifications Center</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Mark as read, mark all read &amp; swipe-left-to-delete alerts.</p>
+            </div>
+          </div>
+
+          <!-- Screen 6: Settings & Backup -->
+          <div class="rounded-3xl p-5 bg-[#F6F8F7] border border-slate-200 space-y-4">
+            <div class="mx-auto max-w-[260px] rounded-[34px] bg-slate-950 p-2.5 shadow-xl border-2 border-slate-800">
+              <div class="rounded-[26px] bg-[#090D16] text-slate-100 overflow-hidden">
+                <div class="px-3.5 pt-3 pb-2">
+                  <p class="font-display text-xs font-bold">Settings</p>
+                  <p class="text-[8px] text-slate-400">Preferences, categories &amp; backup</p>
+                </div>
+                <div class="px-3 pb-3 space-y-2 text-[9px]">
+                  <div class="rounded-xl p-2.5 bg-[#111827] border border-slate-800 space-y-1.5">
+                    <div class="flex justify-between"><span>Currency</span><span class="text-[#14B8A6] font-bold">LKR (Rs.)</span></div>
+                    <div class="grid grid-cols-3 bg-[#1E293B] p-0.5 rounded-lg text-[8px] text-center">
+                      <span class="py-0.5">Light</span>
+                      <span class="bg-[#111827] text-[#14B8A6] rounded py-0.5 font-bold">Dark</span>
+                      <span class="py-0.5">System</span>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5 text-[8px] font-semibold">
+                    <div class="py-2 rounded-xl bg-[#111827] border border-slate-800 text-center">Backup Data</div>
+                    <div class="py-2 rounded-xl bg-[#111827] border border-slate-800 text-center">Restore Data</div>
+                  </div>
+                  <div class="rounded-xl p-2 bg-[#111827] border border-slate-800 text-[8px] text-slate-400">
+                    User Guide &amp; FAQs • v1.0.0
+                  </div>
+                </div>
+                <div class="bg-[#111827] px-2 py-1.5 grid grid-cols-5 text-center text-[7px] font-semibold text-slate-500">
+                  <span class="py-1">Home</span><span class="py-1">Ledger</span><span class="py-1">Budgets</span><span class="py-1">Insights</span>
+                  <span class="text-[#14B8A6] bg-[#14B8A6]/15 rounded-lg py-1">Settings</span>
+                </div>
+              </div>
+            </div>
+            <div class="text-center">
+              <h3 class="font-display font-bold text-base">6. Settings &amp; Backup</h3>
+              <p class="text-xs text-slate-600 mt-0.5">27+ searchable currencies, themes, custom categories &amp; backup.</p>
+            </div>
           </div>
         </div>
       </div>
