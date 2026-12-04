@@ -104,125 +104,199 @@ export function App() {
   }
 
   return (
-    <div className="min-h-dvh w-full flex justify-center bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Mobile-first App Shell */}
-      <div className="relative w-full max-w-[430px] min-h-dvh flex flex-col bg-[var(--bg-canvas)] sm:border-x sm:border-[var(--border-subtle)] sm:shadow-xl">
-        {/* Top App Bar */}
-        <header className="sticky top-0 z-20 px-4 pt-4 pb-3 bg-[var(--bg-canvas)]/90 backdrop-blur-md flex items-center justify-between">
-          {activeTab === 'home' && !showNotifications ? (
-            <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-[var(--brand-primary)] text-white flex items-center justify-center shadow-sm">
-                <Wallet className="w-5 h-5" strokeWidth={2} />
-              </div>
-              <div>
-                <h1 className="font-display text-lg font-bold tracking-tight leading-tight">
-                  Pockitry
-                </h1>
-                <p className="text-[11px] text-[var(--text-secondary)]">
-                  Track Smart. Spend Better.
-                </p>
-              </div>
+    <div className="min-h-dvh w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] md:flex">
+      {/* Desktop Sidebar (md and up) */}
+      <aside className="hidden md:flex md:w-64 lg:w-72 shrink-0 flex-col justify-between bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] p-5 sticky top-0 h-dvh">
+        <div className="space-y-6">
+          {/* Brand */}
+          <div className="flex items-center gap-3 px-1">
+            <div className="w-10 h-10 rounded-xl bg-[var(--brand-primary)] text-white flex items-center justify-center shadow-sm">
+              <Wallet className="w-5 h-5" strokeWidth={2} />
             </div>
-          ) : showNotifications ? (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setShowNotifications(false)}
-                aria-label="Go back"
-                className="w-9 h-9 -ml-1.5 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-90 transition cursor-pointer"
-              >
-                <ArrowLeft className="w-5 h-5" strokeWidth={2} />
-              </button>
-              <div>
-                <h1 className="font-display text-lg font-bold tracking-tight leading-tight">
-                  Notifications
-                </h1>
-                <p className="text-[11px] text-[var(--text-secondary)]">
-                  {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
-                </p>
-              </div>
-            </div>
-          ) : (
             <div>
               <h1 className="font-display text-lg font-bold tracking-tight leading-tight">
-                {tabHeaderMeta[activeTab === 'home' ? 'transactions' : activeTab].title}
+                Pockitry
               </h1>
               <p className="text-[11px] text-[var(--text-secondary)]">
-                {tabHeaderMeta[activeTab === 'home' ? 'transactions' : activeTab].subtitle}
+                Track Smart. Spend Better.
               </p>
             </div>
-          )}
+          </div>
 
+          {/* Primary Quick Add CTA */}
           <button
             type="button"
-            onClick={() => setShowNotifications((prev) => !prev)}
-            aria-label="Notifications and reminders"
-            className={`relative w-10 h-10 flex items-center justify-center active:scale-90 transition cursor-pointer ${
-              showNotifications
-                ? 'text-[var(--brand-primary)]'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
+            onClick={() => openQuickAdd('expense')}
+            className="w-full py-3 px-4 rounded-2xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-display font-semibold text-sm shadow-sm flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer"
           >
-            <Bell className="w-5 h-5" strokeWidth={1.9} />
-            {unreadCount > 0 && (
-              <span className="absolute top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[var(--status-expense)] text-white text-[10px] font-bold flex items-center justify-center">
-                {unreadCount}
-              </span>
-            )}
+            <Plus className="w-4 h-4" strokeWidth={2.4} />
+            Add Transaction
           </button>
+
+          {/* Sidebar Navigation */}
+          <nav aria-label="Desktop navigation" className="space-y-1">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = !showNotifications && activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setShowNotifications(false);
+                    setActiveTab(item.id);
+                  }}
+                  className={`w-full px-3.5 py-3 rounded-2xl flex items-center gap-3 text-sm transition-all cursor-pointer ${
+                    active
+                      ? 'bg-[var(--brand-primary)]/12 dark:bg-[var(--brand-primary)]/18 text-[var(--brand-primary)] font-bold'
+                      : 'text-[var(--text-secondary)] font-medium hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Icon className="w-5 h-5 shrink-0" strokeWidth={active ? 2.2 : 1.8} />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        <p className="text-[11px] text-[var(--text-muted)] px-2">
+          Pockitry v1.0.0 • On-Device
+        </p>
+      </aside>
+
+      {/* Main App Container (Mobile full-bleed / Desktop full webview) */}
+      <div className="relative flex-1 min-h-dvh flex flex-col bg-[var(--bg-canvas)]">
+        {/* Top App Bar */}
+        <header className="sticky top-0 z-20 px-4 md:px-8 pt-4 pb-3 bg-[var(--bg-canvas)]/90 backdrop-blur-md flex items-center justify-between">
+          <div className="w-full max-w-5xl mx-auto flex items-center justify-between">
+            {activeTab === 'home' && !showNotifications ? (
+              <>
+                <div className="flex items-center gap-2.5 md:hidden">
+                  <div className="w-10 h-10 rounded-xl bg-[var(--brand-primary)] text-white flex items-center justify-center shadow-sm">
+                    <Wallet className="w-5 h-5" strokeWidth={2} />
+                  </div>
+                  <div>
+                    <h1 className="font-display text-lg font-bold tracking-tight leading-tight">
+                      Pockitry
+                    </h1>
+                    <p className="text-[11px] text-[var(--text-secondary)]">
+                      Track Smart. Spend Better.
+                    </p>
+                  </div>
+                </div>
+                <div className="hidden md:block">
+                  <h2 className="font-display text-xl font-bold tracking-tight leading-tight">
+                    Dashboard
+                  </h2>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Your financial overview &amp; recent activity
+                  </p>
+                </div>
+              </>
+            ) : showNotifications ? (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowNotifications(false)}
+                  aria-label="Go back"
+                  className="w-9 h-9 -ml-1.5 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-90 transition cursor-pointer"
+                >
+                  <ArrowLeft className="w-5 h-5" strokeWidth={2} />
+                </button>
+                <div>
+                  <h1 className="font-display text-lg md:text-xl font-bold tracking-tight leading-tight">
+                    Notifications
+                  </h1>
+                  <p className="text-[11px] md:text-xs text-[var(--text-secondary)]">
+                    {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <h1 className="font-display text-lg md:text-xl font-bold tracking-tight leading-tight">
+                  {tabHeaderMeta[activeTab === 'home' ? 'transactions' : activeTab].title}
+                </h1>
+                <p className="text-[11px] md:text-xs text-[var(--text-secondary)]">
+                  {tabHeaderMeta[activeTab === 'home' ? 'transactions' : activeTab].subtitle}
+                </p>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowNotifications((prev) => !prev)}
+              aria-label="Notifications and reminders"
+              className={`relative w-10 h-10 flex items-center justify-center active:scale-90 transition cursor-pointer ${
+                showNotifications
+                  ? 'text-[var(--brand-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Bell className="w-5 h-5" strokeWidth={1.9} />
+              {unreadCount > 0 && (
+                <span className="absolute top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[var(--status-expense)] text-white text-[10px] font-bold flex items-center justify-center">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
+          </div>
         </header>
 
-        {/* Main Screen Content (extra pb-36 ensures floating + never hides bottom content) */}
-        <main className="flex-1 px-4 pt-4 pb-36 overflow-y-auto">
-          {showNotifications ? (
-            <div key="notifications" className="animate-screen-in">
-              <NotificationsView
-                alerts={alerts}
-                unreadCount={unreadCount}
-                readSet={readSet}
-                onMarkRead={markAsRead}
-                onMarkAllRead={markAllAsRead}
-                onDismiss={dismissAlert}
-              />
-            </div>
-          ) : (
-            <div key={activeTab} className="animate-screen-in">
-              {activeTab === 'home' && (
-                <DashboardView
-                  monthKey={monthKey}
-                  onChangeMonth={setMonthKey}
-                  onQuickAdd={openQuickAdd}
-                  onSelectTransaction={setDetailTx}
-                  onViewAllTransactions={() => setActiveTab('transactions')}
+        {/* Main Screen Content */}
+        <main className="flex-1 px-4 md:px-8 pt-4 pb-36 md:pb-12 overflow-y-auto">
+          <div className="w-full max-w-5xl mx-auto">
+            {showNotifications ? (
+              <div key="notifications" className="animate-screen-in">
+                <NotificationsView
+                  alerts={alerts}
+                  unreadCount={unreadCount}
+                  readSet={readSet}
+                  onMarkRead={markAsRead}
+                  onMarkAllRead={markAllAsRead}
+                  onDismiss={dismissAlert}
                 />
-              )}
+              </div>
+            ) : (
+              <div key={activeTab} className="animate-screen-in">
+                {activeTab === 'home' && (
+                  <DashboardView
+                    monthKey={monthKey}
+                    onChangeMonth={setMonthKey}
+                    onQuickAdd={openQuickAdd}
+                    onSelectTransaction={setDetailTx}
+                    onViewAllTransactions={() => setActiveTab('transactions')}
+                  />
+                )}
 
-              {activeTab === 'transactions' && (
-                <TransactionsView
-                  onSelectTransaction={setDetailTx}
-                  onQuickAdd={openQuickAdd}
-                />
-              )}
+                {activeTab === 'transactions' && (
+                  <TransactionsView
+                    onSelectTransaction={setDetailTx}
+                    onQuickAdd={openQuickAdd}
+                  />
+                )}
 
-              {activeTab === 'budgets' && (
-                <BudgetsView monthKey={monthKey} onChangeMonth={setMonthKey} />
-              )}
+                {activeTab === 'budgets' && (
+                  <BudgetsView monthKey={monthKey} onChangeMonth={setMonthKey} />
+                )}
 
-              {activeTab === 'insights' && <InsightsView monthKey={monthKey} />}
+                {activeTab === 'insights' && <InsightsView monthKey={monthKey} />}
 
-              {activeTab === 'settings' && (
-                <SettingsView
-                  onOpenCategories={() => setCategoriesOpen(true)}
-                  onReplayOnboarding={replayOnboarding}
-                />
-              )}
-            </div>
-          )}
+                {activeTab === 'settings' && (
+                  <SettingsView
+                    onOpenCategories={() => setCategoriesOpen(true)}
+                    onReplayOnboarding={replayOnboarding}
+                  />
+                )}
+              </div>
+            )}
+          </div>
         </main>
 
-        {/* Floating Quick Add Action */}
+        {/* Mobile-only Floating Quick Add Action */}
         {!showNotifications && activeTab !== 'settings' && (
-          <div className="fixed bottom-[90px] left-1/2 -translate-x-1/2 w-full max-w-[430px] px-4 flex justify-end pointer-events-none z-20">
+          <div className="md:hidden fixed bottom-[90px] left-1/2 -translate-x-1/2 w-full px-4 flex justify-end pointer-events-none z-20">
             <button
               type="button"
               onClick={() => openQuickAdd('expense')}
@@ -234,10 +308,10 @@ export function App() {
           </div>
         )}
 
-        {/* Premium Animated Bottom Navigation */}
+        {/* Mobile-only Premium Animated Bottom Navigation */}
         <nav
           aria-label="Primary navigation"
-          className="fixed bottom-0 z-20 w-full max-w-[430px] bg-[var(--bg-surface)]/92 backdrop-blur-xl px-2 pt-2 pb-[max(0.55rem,env(safe-area-inset-bottom))]"
+          className="md:hidden fixed bottom-0 z-20 w-full bg-[var(--bg-surface)]/92 backdrop-blur-xl px-2 pt-2 pb-[max(0.55rem,env(safe-area-inset-bottom))]"
         >
           <div className="relative grid grid-cols-5 items-center">
             {/* Sliding Active Pill */}

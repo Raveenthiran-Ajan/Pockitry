@@ -212,8 +212,10 @@ export function DashboardView({
         </button>
       </div>
 
-      {/* Monthly Income vs Expense Chart */}
-      <section className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
+      {/* Charts 2-Column Grid on Desktop */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Monthly Income vs Expense Chart */}
+        <section className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-sm font-bold">Income vs. Expense (6M)</h2>
           <div className="flex items-center gap-3 text-[11px] font-medium text-[var(--text-secondary)]">
@@ -310,7 +312,8 @@ export function DashboardView({
             </div>
           </div>
         )}
-      </section>
+        </section>
+      </div>
 
       {/* Recent Transactions */}
       <section className="space-y-2.5">
