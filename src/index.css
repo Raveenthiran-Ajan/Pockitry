@@ -20,6 +20,14 @@
 @theme {
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-display: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --text-xs: 0.85rem;
+  --text-sm: 0.975rem;
+  --text-base: 1.1rem;
+  --text-lg: 1.225rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.6rem;
+  --text-3xl: 1.975rem;
+  --text-4xl: 2.35rem;
 }
 
 :root {
@@ -61,6 +69,7 @@
 @layer base {
   html {
     font-size: 15px;
+    background-color: var(--bg-canvas);
   }
 
   @media (min-width: 768px) {
@@ -69,11 +78,11 @@
     }
   }
 
-  html,
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: var(--font-sans);
+    font-size: var(--text-base);
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

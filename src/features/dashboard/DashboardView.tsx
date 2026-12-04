@@ -159,7 +159,7 @@ export function DashboardView({
           <div>
             <div className="mt-4 pt-4 border-t border-white/15 grid grid-cols-3 gap-2">
               <div>
-                <p className="text-[11px] text-white/75 flex items-center gap-1">
+                <p className="text-[12.5px] text-white/75 flex items-center gap-1">
                   <ArrowDownLeft className="w-3 h-3 text-emerald-300" /> Income
                 </p>
                 <p className="font-semibold text-sm md:text-base tabular-nums mt-0.5">
@@ -167,7 +167,7 @@ export function DashboardView({
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-white/75 flex items-center gap-1">
+                <p className="text-[12.5px] text-white/75 flex items-center gap-1">
                   <ArrowUpRight className="w-3 h-3 text-rose-300" /> Expenses
                 </p>
                 <p className="font-semibold text-sm md:text-base tabular-nums mt-0.5">
@@ -175,7 +175,7 @@ export function DashboardView({
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-white/75 flex items-center gap-1">
+                <p className="text-[12.5px] text-white/75 flex items-center gap-1">
                   <TrendingUp className="w-3 h-3 text-amber-300" /> Savings
                 </p>
                 <p className="font-semibold text-sm md:text-base tabular-nums mt-0.5">
@@ -185,7 +185,7 @@ export function DashboardView({
             </div>
 
             {monthIncome > 0 && (
-              <div className="mt-3 text-[11px] text-white/80">
+              <div className="mt-3 text-[12.5px] text-white/80">
                 Monthly savings rate:{' '}
                 <span className="font-bold text-white">{savingsRate}%</span>
               </div>
@@ -225,7 +225,7 @@ export function DashboardView({
         <section className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-sm font-bold">Income vs. Expense (6M)</h2>
-          <div className="flex items-center gap-3 text-[11px] font-medium text-[var(--text-secondary)]">
+          <div className="flex items-center gap-3 text-[12.5px] font-medium text-[var(--text-secondary)]">
             <span className="flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-[var(--status-income)]" /> Income
             </span>
@@ -255,7 +255,7 @@ export function DashboardView({
                   />
                 </div>
                 <span
-                  className={`text-[11px] ${
+                  className={`text-[12.5px] ${
                     isCurrent
                       ? 'font-bold text-[var(--brand-primary)]'
                       : 'text-[var(--text-muted)]'

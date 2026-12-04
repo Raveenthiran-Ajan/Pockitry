@@ -30,7 +30,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
               Track Smart. Spend Better.
             </p>
             <div className="pt-1">
-              <span className="inline-block px-3 py-1 rounded-full bg-[var(--brand-primary)]/10 text-[var(--brand-primary)] text-[11px] font-semibold">
+              <span className="inline-block px-3 py-1 rounded-full bg-[var(--brand-primary)]/10 text-[var(--brand-primary)] text-[12.5px] font-semibold">
                 100% Free • No Login • On-Device
               </span>
             </div>
@@ -63,7 +63,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
               );
             })}
           </div>
-          <p className="text-[11px] text-[var(--text-muted)]">
+          <p className="text-[12.5px] text-[var(--text-muted)]">
             You can change theme or currency anytime in Settings.
           </p>
         </div>

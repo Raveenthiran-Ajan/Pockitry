@@ -135,7 +135,7 @@ export function TransactionsView({ onSelectTransaction, onQuickAdd }: Transactio
         <div className="rounded-2xl p-3.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
+              <label className="block text-[12.5px] font-semibold text-[var(--text-secondary)] mb-1">
                 Category
               </label>
               <PremiumSelect
@@ -163,7 +163,7 @@ export function TransactionsView({ onSelectTransaction, onQuickAdd }: Transactio
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
+              <label className="block text-[12.5px] font-semibold text-[var(--text-secondary)] mb-1">
                 From Date
               </label>
               <PremiumDatePicker
@@ -176,7 +176,7 @@ export function TransactionsView({ onSelectTransaction, onQuickAdd }: Transactio
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
+              <label className="block text-[12.5px] font-semibold text-[var(--text-secondary)] mb-1">
                 To Date
               </label>
               <PremiumDatePicker

@@ -194,7 +194,7 @@ export function CategoryManagerModal({ open, onClose }: CategoryManagerModalProp
                   </span>
                   <div>
                     <p className="text-sm font-semibold">{cat.name}</p>
-                    <p className="text-[11px] text-[var(--text-muted)]">
+                    <p className="text-[12.5px] text-[var(--text-muted)]">
                       {cat.isDefault ? 'Default' : 'Custom'}
                     </p>
                   </div>

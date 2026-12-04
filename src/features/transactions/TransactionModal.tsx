@@ -135,7 +135,7 @@ export function TransactionModal({
 
         {/* Amount Input */}
         <div className="rounded-2xl p-4 bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)]">
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
+          <label className="block text-[12.5px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
             Amount ({settings.currency})
           </label>
           <div className="flex items-baseline gap-2">
@@ -222,7 +222,7 @@ export function TransactionModal({
               <label className="block text-xs font-semibold text-[var(--text-secondary)]">
                 Description (optional)
               </label>
-              <span className="text-[10px] text-[var(--text-muted)] tabular-nums">
+              <span className="text-[11.5px] text-[var(--text-muted)] tabular-nums">
                 {note.length}/50
               </span>
             </div>

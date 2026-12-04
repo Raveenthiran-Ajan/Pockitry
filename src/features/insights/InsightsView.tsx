@@ -161,7 +161,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
             key={p}
             type="button"
             onClick={() => setPeriod(p)}
-            className={`py-2 rounded-xl text-[10px] sm:text-xs font-semibold capitalize transition cursor-pointer ${
+            className={`py-2 rounded-xl text-[11.5px] sm:text-xs font-semibold capitalize transition cursor-pointer ${
               period === p
                 ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
                 : 'text-[var(--text-secondary)]'
@@ -176,7 +176,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
       {period === 'custom' && (
         <div className="rounded-2xl p-3.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] grid grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
+            <label className="block text-[12.5px] font-semibold text-[var(--text-secondary)] mb-1">
               From Date
             </label>
             <PremiumDatePicker
@@ -189,7 +189,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
+            <label className="block text-[12.5px] font-semibold text-[var(--text-secondary)] mb-1">
               To Date
             </label>
             <PremiumDatePicker
@@ -210,20 +210,20 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
         <section className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-sm font-bold">{periodLabel} Summary</h2>
-          <span className="text-[11px] font-medium text-[var(--text-muted)]">
+          <span className="text-[12.5px] font-medium text-[var(--text-muted)]">
             {periodTxs.length} transactions
           </span>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl p-3 bg-[var(--bg-surface-muted)]">
-            <p className="text-[11px] text-[var(--text-secondary)]">Income</p>
+            <p className="text-[12.5px] text-[var(--text-secondary)]">Income</p>
             <p className="font-display text-base font-bold text-[var(--status-income)] tabular-nums mt-0.5">
               {formatCurrency(income, settings.currency)}
             </p>
           </div>
           <div className="rounded-xl p-3 bg-[var(--bg-surface-muted)]">
-            <p className="text-[11px] text-[var(--text-secondary)]">Expenses</p>
+            <p className="text-[12.5px] text-[var(--text-secondary)]">Expenses</p>
             <p className="font-display text-base font-bold text-[var(--status-expense)] tabular-nums mt-0.5">
               {formatCurrency(expense, settings.currency)}
             </p>
@@ -232,7 +232,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
 
         {/* Income vs Expense Ratio Bar */}
         <div className="space-y-1.5">
-          <div className="flex justify-between text-[11px] text-[var(--text-secondary)]">
+          <div className="flex justify-between text-[12.5px] text-[var(--text-secondary)]">
             <span>Income vs. Expense</span>
             <span className="tabular-nums font-semibold">
               Net: {formatCurrency(netSavings, settings.currency)}
@@ -330,7 +330,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
                   style={{ height: `${item.expense === 0 ? 4 : h}px`, opacity: item.expense === 0 ? 0.2 : 0.9 }}
                   title={formatCurrency(item.expense, settings.currency)}
                 />
-                <span className="text-[11px] text-[var(--text-muted)]">{item.label}</span>
+                <span className="text-[12.5px] text-[var(--text-muted)]">{item.label}</span>
               </div>
             );
           })}
@@ -344,7 +344,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
           <p className="font-display text-lg font-bold tabular-nums mt-0.5">
             {formatCurrency(netSavings, settings.currency)}
           </p>
-          <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+          <p className="text-[12.5px] text-[var(--text-muted)] mt-0.5">
             Savings rate: {savingsRate}% • Goals saved: {formatCurrency(totalGoalSaved, settings.currency, true)}
           </p>
         </div>

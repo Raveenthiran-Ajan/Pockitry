@@ -268,7 +268,7 @@ export function PremiumDatePicker({
               {/* Weekday Labels & Days Grid */}
               <div className="grid grid-cols-7 gap-1 text-center">
                 {WEEKDAYS.map((w) => (
-                  <span key={w} className="text-[11px] font-semibold text-[var(--text-muted)] py-1">
+                  <span key={w} className="text-[12.5px] font-semibold text-[var(--text-muted)] py-1">
                     {w}
                   </span>
                 ))}

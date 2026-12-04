@@ -113,7 +113,7 @@ export function App() {
               <h1 className="font-display text-lg font-bold tracking-tight leading-tight">
                 Pockitry
               </h1>
-              <p className="text-[11px] text-[var(--text-secondary)]">
+              <p className="text-[12.5px] text-[var(--text-secondary)]">
                 Track Smart. Spend Better.
               </p>
             </div>
@@ -168,7 +168,7 @@ export function App() {
                 <span>Notifications</span>
               </span>
               {unreadCount > 0 && (
-                <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--status-expense)] text-white text-[11px] font-bold flex items-center justify-center">
+                <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--status-expense)] text-white text-[12.5px] font-bold flex items-center justify-center">
                   {unreadCount}
                 </span>
               )}
@@ -176,7 +176,7 @@ export function App() {
           </nav>
         </div>
 
-        <p className="text-[11px] text-[var(--text-muted)] px-2">
+        <p className="text-[12.5px] text-[var(--text-muted)] px-2">
           Pockitry v1.0.0 • On-Device
         </p>
       </aside>
@@ -196,7 +196,7 @@ export function App() {
                     <h1 className="font-display text-lg font-bold tracking-tight leading-tight">
                       Pockitry
                     </h1>
-                    <p className="text-[11px] text-[var(--text-secondary)]">
+                    <p className="text-[12.5px] text-[var(--text-secondary)]">
                       Track Smart. Spend Better.
                     </p>
                   </div>
@@ -224,7 +224,7 @@ export function App() {
                   <h1 className="font-display text-lg md:text-xl font-bold tracking-tight leading-tight">
                     Notifications
                   </h1>
-                  <p className="text-[11px] md:text-xs text-[var(--text-secondary)]">
+                  <p className="text-[12.5px] md:text-xs text-[var(--text-secondary)]">
                     {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
                   </p>
                 </div>
@@ -234,7 +234,7 @@ export function App() {
                 <h1 className="font-display text-lg md:text-xl font-bold tracking-tight leading-tight">
                   {tabHeaderMeta[activeTab === 'home' ? 'transactions' : activeTab].title}
                 </h1>
-                <p className="text-[11px] md:text-xs text-[var(--text-secondary)]">
+                <p className="text-[12.5px] md:text-xs text-[var(--text-secondary)]">
                   {tabHeaderMeta[activeTab === 'home' ? 'transactions' : activeTab].subtitle}
                 </p>
               </div>
@@ -353,7 +353,7 @@ export function App() {
                     setShowNotifications(false);
                     setActiveTab(item.id);
                   }}
-                  className={`relative z-10 h-full flex flex-col items-center justify-center gap-1 text-[10.5px] transition-colors duration-150 active:opacity-75 cursor-pointer ${
+                  className={`relative z-10 h-full flex flex-col items-center justify-center gap-1 text-[11.5px] transition-colors duration-150 active:opacity-75 cursor-pointer ${
                     active
                       ? 'text-[var(--brand-primary)] font-semibold'
                       : 'text-[var(--text-muted)] font-medium hover:text-[var(--text-secondary)]'

@@ -292,7 +292,7 @@ function SwipeableNotificationCard({
                   e.stopPropagation();
                   onMarkRead(alert.id);
                 }}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--brand-primary)] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[var(--brand-primary)] hover:underline cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5" />
                 Mark as read
@@ -304,7 +304,7 @@ function SwipeableNotificationCard({
                 e.stopPropagation();
                 triggerDelete();
               }}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--status-expense)] cursor-pointer ml-auto"
+              className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[var(--text-muted)] hover:text-[var(--status-expense)] cursor-pointer ml-auto"
             >
               <Trash2 className="w-3 h-3" />
               Remove
@@ -348,7 +348,7 @@ export function NotificationsView({
       ) : (
         <div className="space-y-2.5">
           <div className="flex items-center justify-between px-1">
-            <p className="text-[11px] text-[var(--text-muted)]">
+            <p className="text-[12.5px] text-[var(--text-muted)]">
               Swipe left on any notification to delete
             </p>
             {unreadCount > 0 && (

@@ -338,10 +338,10 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
           <p className="text-xs text-[var(--text-secondary)]">
             Track Smart. Spend Better.
           </p>
-          <p className="text-[11px] text-[var(--text-muted)] leading-relaxed pt-0.5">
+          <p className="text-[12.5px] text-[var(--text-muted)] leading-relaxed pt-0.5">
             A modern, 100% free personal finance &amp; budget tracker stored privately on your device.
           </p>
-          <p className="text-[11px] text-[var(--text-muted)] pt-1">
+          <p className="text-[12.5px] text-[var(--text-muted)] pt-1">
             &copy; 2026 Pockitry. All rights reserved.
           </p>
         </div>

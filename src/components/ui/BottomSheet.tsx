@@ -48,7 +48,7 @@ export function BottomSheet({ open, onClose, title, subtitle, children }: Bottom
           <div>
             <h2 className="font-display text-base font-bold tracking-tight">{title}</h2>
             {subtitle && (
-              <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">{subtitle}</p>
+              <p className="text-[12.5px] text-[var(--text-secondary)] mt-0.5">{subtitle}</p>
             )}
           </div>
           <button

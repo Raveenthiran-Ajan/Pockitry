@@ -226,7 +226,7 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
                 </span>
                 <div>
                   <h2 className="font-display text-sm font-bold">Overall Monthly Budget</h2>
-                  <p className="text-[11px] text-[var(--text-muted)]">
+                  <p className="text-[12.5px] text-[var(--text-muted)]">
                     Alert at {settings.budgetWarningPercent}% usage
                   </p>
                 </div>
@@ -344,7 +344,7 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
                         </span>
                         <div>
                           <p className="text-sm font-semibold">{cat?.name ?? b.categoryId}</p>
-                          <p className="text-[11px] text-[var(--text-muted)] tabular-nums">
+                          <p className="text-[12.5px] text-[var(--text-muted)] tabular-nums">
                             {formatCurrency(spent, settings.currency)} / {formatCurrency(b.limit, settings.currency)}
                           </p>
                         </div>
@@ -364,7 +364,7 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
                       />
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px]">
+                    <div className="flex items-center justify-between text-[12.5px]">
                       <span className="tabular-nums text-[var(--text-secondary)]">
                         {st.remaining >= 0
                           ? `${formatCurrency(st.remaining, settings.currency)} left`
@@ -440,7 +440,7 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
                         </span>
                         <div>
                           <h3 className="font-display text-sm font-bold">{goal.name}</h3>
-                          <p className="text-[11px] text-[var(--text-muted)]">
+                          <p className="text-[12.5px] text-[var(--text-muted)]">
                             {goal.deadline
                               ? `Target by ${formatDate(goal.deadline, settings.dateFormat)}`
                               : 'Flexible timeline'}
