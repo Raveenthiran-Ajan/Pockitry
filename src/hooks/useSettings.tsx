@@ -81,10 +81,24 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const capPlugins = (
+      window as unknown as {
+        Capacitor?: {
+          Plugins?: {
+            PockitryBars?: {
+              setDarkBars?: (opts: { isDark: boolean }) => void;
+              getSystemDark?: () => Promise<{ isDark: boolean }>;
+              addListener?: (
+                eventName: string,
+                cb: (data: { isDark: boolean }) => void
+              ) => Promise<{ remove: () => void }>;
+            };
+          };
+        };
+      }
+    ).Capacitor?.Plugins;
 
-    const applyTheme = () => {
-      const resolvedDark =
-        settings.theme === 'dark' || (settings.theme === 'system' && media.matches);
+    const applyResolvedDark = (resolvedDark: boolean) => {
       if (resolvedDark) {
         root.classList.add('dark');
       } else {
@@ -97,28 +111,48 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         metaTheme.setAttribute('content', barColor);
       }
 
-      const capPlugins = (
-        window as unknown as {
-          Capacitor?: {
-            Plugins?: {
-              PockitryBars?: { setDarkBars?: (opts: { isDark: boolean }) => void };
-              SystemBars?: { setStyle?: (opts: { style: 'DARK' | 'LIGHT' }) => void };
-            };
-          };
-        }
-      ).Capacitor?.Plugins;
-
-      const syncNativeBars = () => {
-        capPlugins?.PockitryBars?.setDarkBars?.({ isDark: resolvedDark });
-      };
-
-      syncNativeBars();
+      capPlugins?.PockitryBars?.setDarkBars?.({ isDark: resolvedDark });
     };
 
-    applyTheme();
+    const syncTheme = () => {
+      if (settings.theme === 'dark') {
+        applyResolvedDark(true);
+        return;
+      }
+      if (settings.theme === 'light') {
+        applyResolvedDark(false);
+        return;
+      }
+      // System mode: check native Android uiMode if running inside Capacitor, otherwise browser media query
+      if (capPlugins?.PockitryBars?.getSystemDark) {
+        capPlugins.PockitryBars
+          .getSystemDark()
+          .then((res) => applyResolvedDark(Boolean(res?.isDark)))
+          .catch(() => applyResolvedDark(media.matches));
+      } else {
+        applyResolvedDark(media.matches);
+      }
+    };
+
+    syncTheme();
+
     if (settings.theme === 'system') {
-      media.addEventListener('change', applyTheme);
-      return () => media.removeEventListener('change', applyTheme);
+      const onMediaChange = () => syncTheme();
+      media.addEventListener('change', onMediaChange);
+      let listenerHandle: { remove: () => void } | null = null;
+      capPlugins?.PockitryBars
+        ?.addListener?.('systemThemeChanged', (data) => {
+          applyResolvedDark(Boolean(data?.isDark));
+        })
+        .then((handle) => {
+          listenerHandle = handle;
+        })
+        .catch(() => {});
+
+      return () => {
+        media.removeEventListener('change', onMediaChange);
+        listenerHandle?.remove();
+      };
     }
   }, [settings.theme]);
 

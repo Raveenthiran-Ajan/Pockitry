@@ -11,6 +11,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -31,6 +32,17 @@ public class PockitryBarsPlugin extends Plugin {
     protected void handleOnConfigurationChanged(Configuration newConfig) {
         super.handleOnConfigurationChanged(newConfig);
         reapplyIfSet();
+        JSObject data = new JSObject();
+        data.put("isDark", (newConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
+        notifyListeners("systemThemeChanged", data);
+    }
+
+    @PluginMethod
+    public void getSystemDark(PluginCall call) {
+        int nightFlags = getContext().getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        JSObject ret = new JSObject();
+        ret.put("isDark", nightFlags == Configuration.UI_MODE_NIGHT_YES);
+        call.resolve(ret);
     }
 
     private void reapplyIfSet() {

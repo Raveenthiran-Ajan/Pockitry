@@ -29,11 +29,6 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
             <p className="text-sm text-[var(--text-secondary)]">
               Track Smart. Spend Better.
             </p>
-            <div className="pt-1">
-              <span className="inline-block px-3 py-1 rounded-full bg-[var(--brand-primary)]/10 text-[var(--brand-primary)] text-[12.5px] font-semibold">
-                100% Free • No Login • On-Device
-              </span>
-            </div>
           </div>
         </div>
 
