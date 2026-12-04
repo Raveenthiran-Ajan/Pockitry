@@ -10,7 +10,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'],
+      includeAssets: ['favicon.svg', 'icons/icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.webp', 'icons/icon-512.webp'],
       manifest: {
         name: 'Pockitry — Personal Finance & Budget Tracker',
         short_name: 'Pockitry',
@@ -22,15 +22,15 @@ export default defineConfig({
         start_url: './',
         icons: [
           {
-            src: './icons/icon-192.png',
+            src: './icons/icon-192.webp',
             sizes: '192x192',
-            type: 'image/png',
+            type: 'image/webp',
             purpose: 'any',
           },
           {
-            src: './icons/icon-512.png',
+            src: './icons/icon-512.webp',
             sizes: '512x512',
-            type: 'image/png',
+            type: 'image/webp',
             purpose: 'any maskable',
           },
           {
