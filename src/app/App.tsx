@@ -309,7 +309,7 @@ export function App() {
 
         {/* Mobile-only Floating Quick Add Action */}
         {!showNotifications && activeTab !== 'settings' && (
-          <div className="md:hidden fixed bottom-[90px] left-1/2 -translate-x-1/2 w-full px-4 flex justify-end pointer-events-none z-20">
+          <div className="md:hidden fixed bottom-[98px] left-1/2 -translate-x-1/2 w-full px-4 flex justify-end pointer-events-none z-20">
             <button
               type="button"
               onClick={() => openQuickAdd('expense')}
@@ -321,10 +321,10 @@ export function App() {
           </div>
         )}
 
-        {/* Mobile-only Premium Animated Bottom Navigation */}
+        {/* Mobile-only Curved Floating Bottom Navigation */}
         <nav
           aria-label="Primary navigation"
-          className="md:hidden fixed bottom-0 z-20 w-full bg-[var(--bg-surface)]/92 backdrop-blur-xl px-2 pt-2 pb-[max(0.55rem,env(safe-area-inset-bottom))]"
+          className="md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 right-3 z-20 bg-[var(--bg-surface)]/92 backdrop-blur-xl rounded-[28px] p-1.5 shadow-[0_10px_30px_-5px_rgba(15,23,42,0.18)] border border-[var(--border-subtle)]/70"
         >
           <div className="relative grid grid-cols-5 items-center">
             {/* Sliding Active Pill */}

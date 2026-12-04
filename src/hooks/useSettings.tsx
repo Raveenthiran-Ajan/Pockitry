@@ -90,6 +90,15 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       } else {
         root.classList.remove('dark');
       }
+
+      const barColor = resolvedDark ? '#090D16' : '#F6F8F7';
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', barColor);
+      }
+
+      const nativeBridge = (window as unknown as { PockitryNative?: { setDarkBars?: (dark: boolean) => void } }).PockitryNative;
+      nativeBridge?.setDarkBars?.(resolvedDark);
     };
 
     applyTheme();
