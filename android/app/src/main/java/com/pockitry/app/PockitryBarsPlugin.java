@@ -1,8 +1,15 @@
 package com.pockitry.app;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.ContentResolver;
 import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -15,6 +22,9 @@ import android.view.View;
 import android.view.ViewParent;
 import android.view.Window;
 import android.view.WindowManager;
+import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.JSObject;
@@ -29,7 +39,97 @@ import java.io.OutputStream;
 @CapacitorPlugin(name = "PockitryBars")
 public class PockitryBarsPlugin extends Plugin {
 
+    private static final String CHANNEL_ID = "pockitry_alerts";
+    private static final int REQ_POST_NOTIFICATIONS = 4101;
     private static Boolean lastIsDark = null;
+
+    private void ensureNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null && nm.getNotificationChannel(CHANNEL_ID) == null) {
+                NotificationChannel channel = new NotificationChannel(
+                    CHANNEL_ID,
+                    "Pockitry Alerts & Summaries",
+                    NotificationManager.IMPORTANCE_DEFAULT
+                );
+                channel.setDescription("Budget alerts, savings goal updates, and completed period summaries");
+                nm.createNotificationChannel(channel);
+            }
+        }
+    }
+
+    private boolean hasNotificationPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return true;
+        }
+        return ContextCompat.checkSelfPermission(getContext(), Manifest.permission.POST_NOTIFICATIONS)
+            == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @PluginMethod
+    public void requestNotificationPermission(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotificationPermission()) {
+            Activity activity = getActivity();
+            if (activity != null) {
+                ActivityCompat.requestPermissions(
+                    activity,
+                    new String[] { Manifest.permission.POST_NOTIFICATIONS },
+                    REQ_POST_NOTIFICATIONS
+                );
+            }
+        }
+        JSObject ret = new JSObject();
+        ret.put("granted", hasNotificationPermission());
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void showNotification(PluginCall call) {
+        String id = call.getString("id", "alert");
+        String title = call.getString("title", "Pockitry");
+        String message = call.getString("message", "");
+
+        if (!hasNotificationPermission()) {
+            Activity activity = getActivity();
+            if (activity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                ActivityCompat.requestPermissions(
+                    activity,
+                    new String[] { Manifest.permission.POST_NOTIFICATIONS },
+                    REQ_POST_NOTIFICATIONS
+                );
+            }
+            JSObject ret = new JSObject();
+            ret.put("shown", false);
+            call.resolve(ret);
+            return;
+        }
+
+        ensureNotificationChannel();
+        Context ctx = getContext();
+        Intent launchIntent = new Intent(ctx, MainActivity.class);
+        launchIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        PendingIntent pendingIntent = PendingIntent.getActivity(ctx, id.hashCode(), launchIntent, flags);
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification_wallet)
+            .setColor(Color.parseColor("#0F766E"))
+            .setContentTitle(title)
+            .setContentText(message)
+            .setStyle(new NotificationCompat.BigTextStyle().bigText(message))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent);
+
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) {
+            nm.notify(id.hashCode(), builder.build());
+        }
+
+        JSObject ret = new JSObject();
+        ret.put("shown", true);
+        call.resolve(ret);
+    }
 
     @Override
     protected void handleOnResume() {

@@ -93,6 +93,16 @@ export function App() {
   const completeOnboarding = () => {
     localStorage.setItem('pockitry_onboarded_v1', 'true');
     setOnboarded(true);
+    const reqPerm = (
+      window as unknown as {
+        Capacitor?: {
+          Plugins?: { PockitryBars?: { requestNotificationPermission?: () => Promise<unknown> } };
+        };
+      }
+    ).Capacitor?.Plugins?.PockitryBars?.requestNotificationPermission;
+    if (reqPerm) {
+      Promise.resolve(reqPerm()).catch(() => {});
+    }
   };
 
   if (!onboarded) {

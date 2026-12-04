@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { db } from '../../db/database';
 import { useSettings } from '../../hooks/useSettings';
-import { formatCurrency, getCurrentMonthKey, getMonthLabel } from '../../utils/formatters';
+import { formatCurrency, formatDate, getCurrentMonthKey, getMonthLabel } from '../../utils/formatters';
 
 export interface AppAlert {
   id: string;
@@ -24,6 +24,7 @@ export interface AppAlert {
 interface NotifStorageState {
   readIds: string[];
   dismissedIds: string[];
+  sentNativeIds: string[];
 }
 
 const NOTIF_STORAGE_KEY = 'pockitry_notif_state_v1';
@@ -31,15 +32,20 @@ const NOTIF_STORAGE_KEY = 'pockitry_notif_state_v1';
 function loadNotifState(): NotifStorageState {
   try {
     const raw = localStorage.getItem(NOTIF_STORAGE_KEY);
-    if (!raw) return { readIds: [], dismissedIds: [] };
+    if (!raw) return { readIds: [], dismissedIds: [], sentNativeIds: [] };
     const parsed = JSON.parse(raw) as Partial<NotifStorageState>;
     return {
       readIds: Array.isArray(parsed.readIds) ? parsed.readIds : [],
       dismissedIds: Array.isArray(parsed.dismissedIds) ? parsed.dismissedIds : [],
+      sentNativeIds: Array.isArray(parsed.sentNativeIds) ? parsed.sentNativeIds : [],
     };
   } catch {
-    return { readIds: [], dismissedIds: [] };
+    return { readIds: [], dismissedIds: [], sentNativeIds: [] };
   }
+}
+
+function toISODate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 export function useNotificationCenter() {
@@ -102,26 +108,94 @@ export function useNotificationCenter() {
     }
 
     if (settings.notifications.goalReminders) {
+      const todayMs = Date.now();
       for (const g of goals) {
         const pct = g.targetAmount > 0 ? Math.round((g.currentAmount / g.targetAmount) * 100) : 0;
-        if (pct < 100) {
+        if (pct >= 100) {
           list.push({
-            id: `goal-${g.id}`,
+            id: `goal-done-${g.id}`,
             level: 'info',
+            title: `Goal Reached: ${g.name}`,
+            message: `Congratulations! You reached your ${formatCurrency(g.targetAmount, settings.currency)} target.`,
+          });
+          continue;
+        }
+        const daysLeft = g.deadline
+          ? Math.ceil((new Date(`${g.deadline}T00:00:00`).getTime() - todayMs) / 86400000)
+          : null;
+        if (pct >= 50 || (daysLeft !== null && daysLeft <= 14)) {
+          list.push({
+            id: `goal-${g.id}-${pct >= 50 ? '50' : 'due'}`,
+            level: daysLeft !== null && daysLeft < 0 ? 'warning' : 'info',
             title: `Savings Goal: ${g.name}`,
-            message: `${pct}% complete — ${formatCurrency(g.targetAmount - g.currentAmount, settings.currency)} left to reach your target.`,
+            message: `${pct}% complete • ${formatCurrency(g.targetAmount - g.currentAmount, settings.currency)} left to reach your target.`,
           });
         }
       }
     }
 
-    if (settings.notifications.monthlySummary && (monthIncome > 0 || monthExpense > 0)) {
-      list.push({
-        id: `summary-${monthKey}`,
-        level: 'info',
-        title: `${getMonthLabel(monthKey)} Summary`,
-        message: `Income: ${formatCurrency(monthIncome, settings.currency)} • Expenses: ${formatCurrency(monthExpense, settings.currency)} • Net: ${formatCurrency(monthIncome - monthExpense, settings.currency)}.`,
-      });
+    // Only notify completed past periods (finished week, finished month, finished year) — never ongoing today/this-month entries
+    if (settings.notifications.monthlySummary && transactions.length > 0) {
+      const now = new Date();
+      const dayOfWeek = (now.getDay() + 6) % 7; // Monday = 0 .. Sunday = 6
+      const thisMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek);
+      const prevWeekStart = new Date(thisMonday.getFullYear(), thisMonday.getMonth(), thisMonday.getDate() - 7);
+      const prevWeekEnd = new Date(thisMonday.getFullYear(), thisMonday.getMonth(), thisMonday.getDate() - 1);
+      const prevWeekStartISO = toISODate(prevWeekStart);
+      const prevWeekEndISO = toISODate(prevWeekEnd);
+
+      const prevMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const prevMonthKey = `${prevMonthDate.getFullYear()}-${String(prevMonthDate.getMonth() + 1).padStart(2, '0')}`;
+      const prevYearKey = String(now.getFullYear() - 1);
+
+      let weekInc = 0, weekExp = 0, hasWeek = false;
+      let prevMonthInc = 0, prevMonthExp = 0, hasPrevMonth = false;
+      let prevYearInc = 0, prevYearExp = 0, hasPrevYear = false;
+
+      for (const tx of transactions) {
+        if (tx.date >= prevWeekStartISO && tx.date <= prevWeekEndISO) {
+          hasWeek = true;
+          if (tx.type === 'income') weekInc += tx.amount;
+          else weekExp += tx.amount;
+        }
+        if (tx.date.startsWith(prevMonthKey)) {
+          hasPrevMonth = true;
+          if (tx.type === 'income') prevMonthInc += tx.amount;
+          else prevMonthExp += tx.amount;
+        }
+        if (tx.date.startsWith(`${prevYearKey}-`)) {
+          hasPrevYear = true;
+          if (tx.type === 'income') prevYearInc += tx.amount;
+          else prevYearExp += tx.amount;
+        }
+      }
+
+      if (hasWeek) {
+        list.push({
+          id: `week-summary-${prevWeekStartISO}`,
+          level: 'info',
+          title: `Weekly Summary (${formatDate(prevWeekStartISO, settings.dateFormat)} - ${formatDate(prevWeekEndISO, settings.dateFormat)})`,
+          message: `Income: ${formatCurrency(weekInc, settings.currency)} • Expenses: ${formatCurrency(weekExp, settings.currency)} • Net: ${formatCurrency(weekInc - weekExp, settings.currency)}.`,
+        });
+      }
+
+      if (hasPrevMonth) {
+        list.push({
+          id: `month-summary-${prevMonthKey}`,
+          level: 'info',
+          title: `${getMonthLabel(prevMonthKey)} Summary`,
+          message: `Income: ${formatCurrency(prevMonthInc, settings.currency)} • Expenses: ${formatCurrency(prevMonthExp, settings.currency)} • Net: ${formatCurrency(prevMonthInc - prevMonthExp, settings.currency)}.`,
+        });
+      }
+
+      if (hasPrevYear) {
+        list.push({
+          id: `year-summary-${prevYearKey}`,
+          level: 'info',
+          title: `${prevYearKey} Annual Summary`,
+          message: `Income: ${formatCurrency(prevYearInc, settings.currency)} • Expenses: ${formatCurrency(prevYearExp, settings.currency)} • Net: ${formatCurrency(prevYearInc - prevYearExp, settings.currency)}.`,
+        });
+      }
     }
 
     return list;
@@ -139,6 +213,52 @@ export function useNotificationCenter() {
     () => alerts.filter((a) => !readSet.has(a.id)).length,
     [alerts, readSet],
   );
+
+  // Trigger real OS notifications outside the app once per new alert
+  useEffect(() => {
+    if (alerts.length === 0) return;
+    const sentSet = new Set(state.sentNativeIds);
+    const pending = alerts.filter((a) => !sentSet.has(a.id) && !readSet.has(a.id));
+    if (pending.length === 0) return;
+
+    const showNative = (
+      window as unknown as {
+        Capacitor?: {
+          Plugins?: {
+            PockitryBars?: {
+              showNotification?: (opts: {
+                id: string;
+                title: string;
+                message: string;
+                level: string;
+              }) => Promise<{ shown: boolean }>;
+            };
+          };
+        };
+      }
+    ).Capacitor?.Plugins?.PockitryBars?.showNotification;
+
+    if (showNative) {
+      for (const a of pending) {
+        Promise.resolve(showNative({ id: a.id, title: a.title, message: a.message, level: a.level })).catch(
+          () => {},
+        );
+      }
+    } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      for (const a of pending) {
+        try {
+          new Notification(a.title, { body: a.message, tag: a.id });
+        } catch {
+          // Ignore web notification errors
+        }
+      }
+    }
+
+    setState((prev) => ({
+      ...prev,
+      sentNativeIds: Array.from(new Set([...prev.sentNativeIds, ...pending.map((a) => a.id)])),
+    }));
+  }, [alerts, state.sentNativeIds, readSet]);
 
   const markAsRead = useCallback((id: string) => {
     setState((prev) =>
