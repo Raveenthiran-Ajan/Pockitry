@@ -99,6 +99,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
       const nativeBridge = (window as unknown as { PockitryNative?: { setDarkBars?: (dark: boolean) => void } }).PockitryNative;
       nativeBridge?.setDarkBars?.(resolvedDark);
+      setTimeout(() => {
+        const b = (window as unknown as { PockitryNative?: { setDarkBars?: (dark: boolean) => void } }).PockitryNative;
+        b?.setDarkBars?.(resolvedDark);
+      }, 200);
     };
 
     applyTheme();
