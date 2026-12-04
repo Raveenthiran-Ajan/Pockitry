@@ -1,4 +1,4 @@
-import { ArrowRight, Monitor, Moon, Sun, Wallet } from 'lucide-react';
+import { Monitor, Moon, Sun, Wallet } from 'lucide-react';
 import { useSettings, type ThemeMode } from '../../hooks/useSettings';
 
 interface OnboardingViewProps {
@@ -16,9 +16,9 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
 
   return (
     <div className="min-h-svh w-full flex justify-center items-center bg-[var(--bg-canvas)] text-[var(--text-primary)] md:p-6">
-      <div className="w-full max-w-[430px] min-h-svh md:min-h-0 md:rounded-3xl md:border md:border-[var(--border-subtle)] md:shadow-2xl flex flex-col justify-between px-6 pt-8 pb-8 bg-[var(--bg-canvas)]">
+      <div className="w-full max-w-[430px] min-h-svh md:min-h-0 md:rounded-3xl md:border md:border-[var(--border-subtle)] md:shadow-2xl flex flex-col justify-center gap-8 px-6 py-8 bg-[var(--bg-canvas)]">
         {/* Welcome Header */}
-        <div className="space-y-4 text-center pt-4">
+        <div className="space-y-4 text-center">
           <div className="w-16 h-16 mx-auto rounded-2xl bg-[var(--brand-primary)] text-white flex items-center justify-center shadow-lg">
             <Wallet className="w-8 h-8" strokeWidth={2} />
           </div>
@@ -38,7 +38,7 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
         </div>
 
         {/* Quick Appearance Setup (3 standalone choose buttons) */}
-        <div className="my-6 space-y-3">
+        <div className="space-y-3">
           <p className="text-center text-xs font-semibold text-[var(--text-secondary)]">
             Choose Appearance
           </p>
@@ -51,9 +51,9 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
                   key={opt.id}
                   type="button"
                   onClick={() => updateSettings({ theme: opt.id })}
-                  className={`py-3.5 px-2 rounded-2xl border text-xs font-semibold flex flex-col items-center justify-center gap-1.5 transition active:scale-[0.97] cursor-pointer ${
+                  className={`py-3.5 px-2 rounded-2xl border text-xs font-semibold flex flex-col items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer ${
                     active
-                      ? 'bg-[var(--brand-primary)]/12 border-[var(--brand-primary)] text-[var(--brand-primary)] shadow-xs'
+                      ? 'bg-[var(--brand-primary)]/12 border-[var(--brand-primary)] text-[var(--brand-primary)]'
                       : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -72,10 +72,9 @@ export function OnboardingView({ onComplete }: OnboardingViewProps) {
         <button
           type="button"
           onClick={onComplete}
-          className="w-full py-4 rounded-2xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-display font-bold text-sm shadow-lg flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer"
+          className="w-full py-4 rounded-2xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-display font-bold text-sm shadow-lg flex items-center justify-center active:scale-[0.98] transition cursor-pointer"
         >
           <span>Get Started</span>
-          <ArrowRight className="w-4 h-4" />
         </button>
       </div>
     </div>

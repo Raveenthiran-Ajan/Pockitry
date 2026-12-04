@@ -113,8 +113,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       };
 
       syncNativeBars();
-      setTimeout(syncNativeBars, 150);
-      setTimeout(syncNativeBars, 500);
     };
 
     applyTheme();
