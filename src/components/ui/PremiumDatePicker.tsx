@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { BottomSheet } from './BottomSheet';
+import { AnchoredPopover } from './AnchoredPopover';
 import { formatDate, getTodayISO } from '../../utils/formatters';
 import { useSettings } from '../../hooks/useSettings';
 
@@ -39,6 +39,7 @@ export function PremiumDatePicker({
   const [viewMonth, setViewMonth] = useState(() => Number(todayISO.slice(5, 7)) - 1);
 
   const yearListRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
 
   const openPicker = () => {
     // Always open showing Today's month/year if no value, or selected date's month/year
@@ -101,7 +102,7 @@ export function PremiumDatePicker({
 
   return (
     <>
-      <div className="relative flex items-center">
+      <div ref={triggerRef} className="relative flex items-center">
         <button
           type="button"
           onClick={openPicker}
@@ -131,8 +132,17 @@ export function PremiumDatePicker({
         )}
       </div>
 
-      <BottomSheet open={open} onClose={() => setOpen(false)} title={label}>
-        <div className="space-y-4">
+      <AnchoredPopover
+        open={open}
+        onClose={() => setOpen(false)}
+        anchorRef={triggerRef}
+        title={label}
+        minWidth={310}
+        maxWidth={350}
+        maxPanelHeight={430}
+        preferBelowMin={310}
+      >
+        <div className="space-y-3">
           {/* Quick Select Chips */}
           <div className="flex items-center gap-2">
             <button
@@ -304,7 +314,7 @@ export function PremiumDatePicker({
             </div>
           )}
         </div>
-      </BottomSheet>
+      </AnchoredPopover>
     </>
   );
 }

@@ -1,6 +1,6 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Check, ChevronDown, Search } from 'lucide-react';
-import { BottomSheet } from './BottomSheet';
+import { AnchoredPopover } from './AnchoredPopover';
 
 export interface SelectOption<T extends string = string> {
   value: T;
@@ -35,6 +35,7 @@ export function PremiumSelect<T extends string = string>({
 }: PremiumSelectProps<T>) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const selected = options.find((o) => o.value === value);
 
   const filteredOptions = useMemo(() => {
@@ -58,6 +59,7 @@ export function PremiumSelect<T extends string = string>({
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         disabled={disabled}
         onClick={handleOpen}
@@ -74,10 +76,14 @@ export function PremiumSelect<T extends string = string>({
         <ChevronDown className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
       </button>
 
-      <BottomSheet
+      <AnchoredPopover
         open={open}
         onClose={() => setOpen(false)}
+        anchorRef={triggerRef}
         title={label || 'Select Option'}
+        minWidth={260}
+        maxWidth={400}
+        maxPanelHeight={380}
       >
         <div className="space-y-3">
           {searchable && (
@@ -94,7 +100,7 @@ export function PremiumSelect<T extends string = string>({
             </div>
           )}
 
-          <div className="space-y-1.5 max-h-[52dvh] overflow-y-auto pr-0.5">
+          <div className="space-y-1.5">
             {filteredOptions.length === 0 ? (
               <p className="text-xs text-[var(--text-muted)] text-center py-6">
                 No matching options found.
@@ -140,7 +146,7 @@ export function PremiumSelect<T extends string = string>({
             )}
           </div>
         </div>
-      </BottomSheet>
+      </AnchoredPopover>
     </>
   );
 }
