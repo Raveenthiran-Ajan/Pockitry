@@ -371,5 +371,72 @@
       <p class="mt-1">100% On-Device Personal Finance &amp; Budget Tracker</p>
       <p class="mt-2 text-slate-400">&copy; 2026 Pockitry. All rights reserved.</p>
     </footer>
+
+    <!-- Action Feedback Toast -->
+    <div
+      id="action-toast"
+      role="status"
+      aria-live="polite"
+      class="fixed bottom-5 right-5 left-5 sm:left-auto sm:max-w-sm z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300"
+    >
+      <div class="rounded-2xl bg-slate-900 text-white px-4 py-3.5 shadow-2xl border border-teal-500/40 flex items-start gap-3">
+        <span class="w-6 h-6 rounded-full bg-[#14B8A6] text-slate-950 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
+          ✓
+        </span>
+        <div class="text-xs leading-relaxed">
+          <p id="action-toast-title" class="font-display font-bold text-sm text-white"></p>
+          <p id="action-toast-desc" class="text-slate-300 mt-0.5"></p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const toast = document.getElementById('action-toast');
+        const titleEl = document.getElementById('action-toast-title');
+        const descEl = document.getElementById('action-toast-desc');
+        let timer = null;
+
+        function showToast(title, desc) {
+          if (!toast || !titleEl || !descEl) return;
+          titleEl.textContent = title;
+          descEl.textContent = desc;
+          toast.classList.remove('opacity-0', 'translate-y-3');
+          toast.classList.add('opacity-100', 'translate-y-0');
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            toast.classList.add('opacity-0', 'translate-y-3');
+            toast.classList.remove('opacity-100', 'translate-y-0');
+          }, 4200);
+        }
+
+        document.querySelectorAll('a[download]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            btn.classList.add('ring-4', 'ring-teal-400/50', 'scale-[0.98]');
+            setTimeout(() => {
+              btn.classList.remove('ring-4', 'ring-teal-400/50', 'scale-[0.98]');
+            }, 900);
+            showToast(
+              'Downloading Pockitry Android APK...',
+              'Once downloaded, open the file and tap "Install anyway" if Play Protect prompts.'
+            );
+          });
+        });
+
+        document.querySelectorAll('a[href="./app/"]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            btn.classList.add('ring-4', 'ring-teal-400/50', 'scale-[0.98]');
+            showToast(
+              'Opening Pockitry in Browser...',
+              'Launching your private, on-device finance workspace.'
+            );
+            setTimeout(() => {
+              window.location.href = btn.getAttribute('href') || './app/';
+            }, 350);
+          });
+        });
+      })();
+    </script>
   </body>
 </html>
