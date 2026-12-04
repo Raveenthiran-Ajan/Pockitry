@@ -184,7 +184,7 @@ export function App() {
       {/* Main App Container (Mobile full-bleed / Desktop full webview) */}
       <div className="relative flex-1 min-h-dvh flex flex-col bg-[var(--bg-canvas)]">
         {/* Top App Bar */}
-        <header className="sticky top-0 z-20 px-4 md:px-8 pt-[calc(1rem+var(--safe-area-inset-top,env(safe-area-inset-top,0px)))] pb-3 bg-[var(--bg-canvas)]/90 backdrop-blur-md flex items-center justify-between">
+        <header className="sticky top-0 z-20 px-4 md:px-8 pt-[max(0.75rem,calc(0.15rem+var(--safe-area-inset-top,env(safe-area-inset-top,0px))))] md:pt-4 pb-2.5 bg-[var(--bg-canvas)]/90 backdrop-blur-md flex items-center justify-between">
           <div className="w-full max-w-6xl mx-auto flex items-center justify-between">
             {activeTab === 'home' && !showNotifications ? (
               <>
@@ -261,7 +261,7 @@ export function App() {
         </header>
 
         {/* Main Screen Content */}
-        <main className="flex-1 px-4 md:px-8 pt-4 pb-[calc(9.5rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] md:pb-12 overflow-y-auto">
+        <main className="flex-1 px-4 md:px-8 pt-2 md:pt-4 pb-[calc(9.5rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] md:pb-12 overflow-y-auto">
           <div className="w-full max-w-6xl mx-auto">
             {showNotifications ? (
               <div key="notifications" className="animate-screen-in">
