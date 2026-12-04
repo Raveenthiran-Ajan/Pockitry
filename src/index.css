@@ -37,6 +37,16 @@
 }
 
 @layer base {
+  html {
+    font-size: 14px;
+  }
+
+  @media (min-width: 768px) {
+    html {
+      font-size: 15px;
+    }
+  }
+
   html,
   body {
     background-color: var(--bg-canvas);

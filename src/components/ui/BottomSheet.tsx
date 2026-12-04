@@ -28,41 +28,41 @@ export function BottomSheet({ open, onClose, title, subtitle, children }: Bottom
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 backdrop-blur-[2px] animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 backdrop-blur-[2px] animate-fadeIn px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
       <div
-        className="w-full max-w-[430px] sm:max-w-[520px] max-h-[90dvh] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[var(--border-subtle)] flex flex-col overflow-hidden"
+        className="w-full max-w-[380px] sm:max-w-[460px] max-h-[80dvh] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-3xl shadow-2xl border border-[var(--border-subtle)] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drag handle */}
-        <div className="pt-3 pb-1 flex justify-center sm:hidden">
-          <div className="w-10 h-1 rounded-full bg-[var(--border-subtle)]" />
+        <div className="pt-2.5 pb-0.5 flex justify-center sm:hidden">
+          <div className="w-9 h-1 rounded-full bg-[var(--border-subtle)]" />
         </div>
 
         {/* Header */}
-        <div className="px-5 pt-3 pb-3 border-b border-[var(--border-subtle)] flex items-center justify-between">
+        <div className="px-4 pt-2.5 pb-2.5 border-b border-[var(--border-subtle)] flex items-center justify-between">
           <div>
-            <h2 className="font-display text-lg font-bold tracking-tight">{title}</h2>
+            <h2 className="font-display text-base font-bold tracking-tight">{title}</h2>
             {subtitle && (
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">{subtitle}</p>
+              <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="w-10 h-10 rounded-xl bg-[var(--bg-surface-muted)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition cursor-pointer"
+            className="w-9 h-9 rounded-xl bg-[var(--bg-surface-muted)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="px-5 py-4 overflow-y-auto overscroll-contain pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div className="px-4 py-3.5 overflow-y-auto overscroll-contain">
           {children}
         </div>
       </div>
