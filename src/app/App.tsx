@@ -88,8 +88,6 @@ export function App() {
     settings: { title: 'Settings', subtitle: 'Preferences, categories & backup' },
   };
 
-  const activeNavIndex = navItems.findIndex((item) => item.id === activeTab);
-
   const completeOnboarding = () => {
     localStorage.setItem('pockitry_onboarded_v1', 'true');
     setOnboarded(true);
@@ -324,20 +322,9 @@ export function App() {
         {/* Mobile-only Standard Bottom Navigation Bar */}
         <nav
           aria-label="Primary navigation"
-          className="md:hidden fixed bottom-0 inset-x-0 w-full z-20 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)]"
+          className="md:hidden fixed -bottom-px inset-x-0 w-full z-20 bg-[var(--bg-canvas)] pb-px border-t border-slate-200/80 dark:border-transparent"
         >
           <div className="relative grid grid-cols-5 items-center h-[54px] px-1">
-            {/* Sliding Active Top Indicator */}
-            {!showNotifications && activeNavIndex >= 0 && (
-              <div
-                aria-hidden="true"
-                className="absolute top-0 left-0 w-1/5 flex justify-center pointer-events-none transition-transform duration-200 ease-out"
-                style={{ transform: `translateX(${activeNavIndex * 100}%)` }}
-              >
-                <div className="w-9 h-[2.5px] rounded-b-full bg-[var(--brand-primary)]" />
-              </div>
-            )}
-
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = !showNotifications && activeTab === item.id;
