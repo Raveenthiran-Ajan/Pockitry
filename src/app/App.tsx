@@ -95,10 +95,6 @@ export function App() {
     setOnboarded(true);
   };
 
-  const replayOnboarding = () => {
-    setOnboarded(false);
-  };
-
   if (!onboarded) {
     return <OnboardingView onComplete={completeOnboarding} />;
   }
@@ -284,10 +280,7 @@ export function App() {
                 {activeTab === 'insights' && <InsightsView monthKey={monthKey} />}
 
                 {activeTab === 'settings' && (
-                  <SettingsView
-                    onOpenCategories={() => setCategoriesOpen(true)}
-                    onReplayOnboarding={replayOnboarding}
-                  />
+                  <SettingsView onOpenCategories={() => setCategoriesOpen(true)} />
                 )}
               </div>
             )}

@@ -7,7 +7,6 @@ import {
   Info,
   Monitor,
   Moon,
-  Sparkles,
   Sun,
   Tag,
   Trash2,
@@ -31,10 +30,9 @@ import { BottomSheet } from '../../components/ui/BottomSheet';
 
 interface SettingsViewProps {
   onOpenCategories: () => void;
-  onReplayOnboarding: () => void;
 }
 
-export function SettingsView({ onOpenCategories, onReplayOnboarding }: SettingsViewProps) {
+export function SettingsView({ onOpenCategories }: SettingsViewProps) {
   const { settings, updateSettings, updateNotifications, resetSettings } = useSettings();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [statusMsg, setStatusMsg] = useState('');
@@ -317,20 +315,6 @@ export function SettingsView({ onOpenCategories, onReplayOnboarding }: SettingsV
                 <BookOpen className="w-4 h-4" />
               </span>
               User Guide &amp; FAQs
-            </span>
-            <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />
-          </button>
-
-          <button
-            type="button"
-            onClick={onReplayOnboarding}
-            className="w-full p-3.5 flex items-center justify-between text-sm font-semibold cursor-pointer hover:bg-[var(--bg-surface-muted)]/40 transition"
-          >
-            <span className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-[var(--bg-surface-muted)] flex items-center justify-center text-[var(--brand-primary)]">
-                <Sparkles className="w-4 h-4" />
-              </span>
-              Replay Welcome Screens
             </span>
             <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />
           </button>
