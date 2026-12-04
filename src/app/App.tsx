@@ -88,6 +88,8 @@ export function App() {
     settings: { title: 'Settings', subtitle: 'Preferences, categories & backup' },
   };
 
+  const activeNavIndex = navItems.findIndex((item) => item.id === activeTab);
+
   const completeOnboarding = () => {
     localStorage.setItem('pockitry_onboarded_v1', 'true');
     setOnboarded(true);
@@ -322,9 +324,24 @@ export function App() {
         {/* Mobile-only Standard Bottom Navigation Bar */}
         <nav
           aria-label="Primary navigation"
-          className="md:hidden fixed -bottom-px inset-x-0 w-full z-20 bg-[var(--bg-canvas)] pb-px border-t border-slate-200/80 dark:border-transparent"
+          className="md:hidden fixed -bottom-px inset-x-0 w-full z-20 bg-[var(--bg-canvas)] pb-px"
         >
-          <div className="relative grid grid-cols-5 items-center h-[54px] px-1">
+          <div className="relative grid grid-cols-5 items-center h-[54px] px-1.5">
+            {/* Sliding One-to-One Active Pill */}
+            {!showNotifications && activeNavIndex >= 0 && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-y-1 left-1.5 right-1.5 pointer-events-none"
+              >
+                <div
+                  className="h-full w-1/5 px-1 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  style={{ transform: `translateX(${activeNavIndex * 100}%)` }}
+                >
+                  <div className="w-full h-full rounded-2xl bg-[var(--brand-primary)]/12 dark:bg-[var(--brand-primary)]/18" />
+                </div>
+              </div>
+            )}
+
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = !showNotifications && activeTab === item.id;
