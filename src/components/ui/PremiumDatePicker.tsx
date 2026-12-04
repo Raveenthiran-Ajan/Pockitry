@@ -20,7 +20,8 @@ const MONTHS_LONG = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
-const YEAR_RANGE = Array.from({ length: 26 }, (_, i) => 2015 + i);
+const CURRENT_YEAR = new Date().getFullYear();
+const YEAR_RANGE = Array.from({ length: CURRENT_YEAR - 2015 + 1 }, (_, i) => 2015 + i);
 
 export function PremiumDatePicker({
   label = 'Select Date',
@@ -189,30 +190,32 @@ export function PremiumDatePicker({
                 </button>
               </div>
 
-              <div className="grid grid-cols-[96px_1fr] gap-3 items-start">
-                {/* 1 Column Rolling Years */}
-                <div
-                  ref={yearListRef}
-                  className="h-56 overflow-y-auto snap-y snap-mandatory rounded-2xl bg-[var(--bg-surface-muted)] p-1.5 space-y-1"
-                >
-                  {YEAR_RANGE.map((yr) => {
-                    const active = yr === viewYear;
-                    return (
-                      <button
-                        key={yr}
-                        type="button"
-                        data-active={active}
-                        onClick={() => setViewYear(yr)}
-                        className={`w-full py-2 rounded-xl text-sm font-bold tabular-nums snap-center transition cursor-pointer ${
-                          active
-                            ? 'bg-[var(--brand-primary)] text-white shadow-xs'
-                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]'
-                        }`}
-                      >
-                        {yr}
-                      </button>
-                    );
-                  })}
+              <div className="grid grid-cols-[96px_1fr] gap-3 items-stretch">
+                {/* 1 Column Rolling Years (matches Month grid height) */}
+                <div className="relative">
+                  <div
+                    ref={yearListRef}
+                    className="absolute inset-0 overflow-y-auto snap-y snap-mandatory rounded-2xl bg-[var(--bg-surface-muted)] p-1.5 space-y-1"
+                  >
+                    {YEAR_RANGE.map((yr) => {
+                      const active = yr === viewYear;
+                      return (
+                        <button
+                          key={yr}
+                          type="button"
+                          data-active={active}
+                          onClick={() => setViewYear(yr)}
+                          className={`w-full py-2 rounded-xl text-sm font-bold tabular-nums snap-center transition cursor-pointer ${
+                            active
+                              ? 'bg-[var(--brand-primary)] text-white shadow-xs'
+                              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]'
+                          }`}
+                        >
+                          {yr}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {/* 2 Columns Months */}
