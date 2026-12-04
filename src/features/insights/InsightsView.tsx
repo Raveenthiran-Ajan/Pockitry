@@ -161,7 +161,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
             key={p}
             type="button"
             onClick={() => setPeriod(p)}
-            className={`py-2 rounded-xl text-[11px] font-semibold capitalize transition cursor-pointer ${
+            className={`py-2 rounded-xl text-[10px] sm:text-xs font-semibold capitalize transition cursor-pointer ${
               period === p
                 ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
                 : 'text-[var(--text-secondary)]'
