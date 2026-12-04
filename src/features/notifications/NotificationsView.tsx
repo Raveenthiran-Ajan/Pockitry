@@ -243,15 +243,17 @@ function SwipeableNotificationCard({
         removing ? 'max-h-0 opacity-0 mb-0' : 'max-h-48 opacity-100'
       }`}
     >
-      {/* Red Delete Background Layer */}
-      <div className="absolute inset-0 bg-[var(--status-expense)] rounded-2xl flex items-center justify-end px-5 text-white">
-        <div className="flex items-center gap-1.5 text-xs font-semibold">
-          <Trash2 className="w-4 h-4" />
-          <span>Delete</span>
+      {/* Red Delete Background Layer (visible only while swiping) */}
+      {(offsetX < -2 || removing) && (
+        <div className="absolute inset-0 bg-[var(--status-expense)] rounded-2xl flex items-center justify-end px-5 text-white">
+          <div className="flex items-center gap-1.5 text-xs font-semibold">
+            <Trash2 className="w-4 h-4" />
+            <span>Delete</span>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Foreground Swipeable Card */}
+      {/* Foreground Swipeable Card (always 100% opaque background) */}
       <div
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -261,17 +263,17 @@ function SwipeableNotificationCard({
           transform: `translateX(${offsetX}px)`,
           transition: dragging ? 'none' : 'transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)',
         }}
-        className={`relative touch-pan-y select-none rounded-2xl p-3.5 border flex items-start gap-3 ${
+        className={`relative touch-pan-y select-none rounded-2xl p-3.5 border flex items-start gap-3 bg-[var(--bg-surface)] ${
           isRead
-            ? 'bg-[var(--bg-surface)] border-[var(--border-subtle)] opacity-80'
-            : 'bg-[var(--bg-surface)] border-[var(--brand-primary)]/40 shadow-xs'
+            ? 'border-[var(--border-subtle)]'
+            : 'border-[var(--brand-primary)]/40 shadow-xs'
         }`}
       >
-        <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${tone}`}>
+        <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${tone} ${isRead ? 'opacity-65' : ''}`}>
           <Icon className="w-4 h-4" />
         </span>
 
-        <div className="flex-1 min-w-0">
+        <div className={`flex-1 min-w-0 ${isRead ? 'opacity-70' : ''}`}>
           <div className="flex items-center gap-2">
             {!isRead && (
               <span className="w-2 h-2 rounded-full bg-[var(--brand-primary)] shrink-0" />
