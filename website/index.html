@@ -49,56 +49,47 @@
           <a href="#faq" class="hover:text-[#0F766E] transition">FAQs</a>
         </nav>
 
-        <div class="flex items-center gap-2.5">
-          <a
-            href="./app/"
-            class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-800 text-xs sm:text-sm font-semibold transition"
-          >
-            Continue in Browser
-          </a>
-          <a
-            href="./downloads/pockitry-v1.0.0.apk"
-            download
-            class="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D9488] text-white text-xs sm:text-sm font-semibold shadow-sm transition"
-          >
-            Download APK
-          </a>
-        </div>
+        <a
+          href="#setup"
+          class="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D9488] text-white text-xs sm:text-sm font-semibold shadow-sm transition"
+        >
+          Get Started
+        </a>
       </div>
     </header>
 
-    <!-- Hero with Emerald Half-Circle Backdrop & 3-Phone Mockup -->
-    <section class="relative overflow-hidden pt-10 pb-20 lg:pt-14 lg:pb-28">
+    <!-- Hero with Emerald Half-Circle Backdrop & 5-Phone Mockup -->
+    <section class="relative overflow-hidden pt-8 pb-16 lg:pt-14 lg:pb-28">
       <!-- Emerald Half-Circle / Curved Sweep Backdrop -->
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute -right-32 top-8 w-[640px] h-[640px] lg:w-[820px] lg:h-[820px] rounded-full bg-gradient-to-br from-emerald-200/70 via-teal-400/35 to-[#0F766E]/80 blur-[1px]"
+        class="pointer-events-none absolute -right-40 sm:-right-32 bottom-[-120px] lg:top-8 w-[500px] h-[500px] sm:w-[640px] sm:h-[640px] lg:w-[820px] lg:h-[820px] rounded-full bg-gradient-to-br from-emerald-200/70 via-teal-400/35 to-[#0F766E]/80 blur-[1px]"
       ></div>
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute right-[-120px] bottom-[-180px] w-[520px] h-[520px] rounded-full bg-gradient-to-tr from-[#0F766E]/90 to-teal-300/40"
+        class="pointer-events-none absolute right-[-140px] bottom-[-200px] w-[420px] h-[420px] sm:w-[520px] sm:h-[520px] rounded-full bg-gradient-to-tr from-[#0F766E]/90 to-teal-300/40"
       ></div>
 
-      <div class="relative max-w-7xl mx-auto px-5 grid lg:grid-cols-12 gap-12 items-center">
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-5 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         <!-- Left Content -->
-        <div class="lg:col-span-5 space-y-6">
+        <div class="lg:col-span-5 space-y-6 text-center lg:text-left">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-[#0F766E] text-xs font-semibold">
             <span>v1.0.0</span>
             <span>•</span>
             <span>Track Smart. Spend Better.</span>
           </div>
 
-          <h1 class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-slate-900">
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-slate-900">
             Track Smart,<br />
             <span class="text-[#0F766E]">Spend Better</span> Every Day
           </h1>
 
-          <p class="text-base text-slate-600 leading-relaxed">
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-md mx-auto lg:mx-0">
             Log income and expenses in seconds, set smart monthly budgets, hit your savings goals, and export auditor-grade PDF statements — 100% stored on your phone.
           </p>
 
-          <!-- 4 Feature Highlights (Reference Style) -->
-          <div class="space-y-3 pt-1">
+          <!-- 4 Feature Highlights -->
+          <div class="space-y-3 pt-1 max-w-md mx-auto lg:mx-0 text-left">
             <div class="flex items-center gap-3.5">
               <span class="w-10 h-10 rounded-xl bg-teal-100/80 text-[#0F766E] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
@@ -141,11 +132,11 @@
           </div>
 
           <!-- CTAs -->
-          <div class="flex flex-wrap items-center gap-3.5 pt-3">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 pt-3 max-w-md mx-auto lg:mx-0">
             <a
               href="./downloads/pockitry-v1.0.0.apk"
               download
-              class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white shadow-xl flex items-center gap-3 transition"
+              class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white shadow-xl flex items-center justify-center gap-3 transition"
             >
               <svg class="w-7 h-7 text-[#14B8A6]" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.463 11.463 0 00-8.94 0L5.65 5.67c-.19-.29-.55-.38-.84-.22-.3.16-.42.54-.26.85l1.84 3.18C2.92 11.33 1 14.5 1 18h22c0-3.5-1.92-6.67-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/>
@@ -158,47 +149,47 @@
 
             <a
               href="./app/"
-              class="px-5 py-3.5 rounded-2xl bg-white border border-slate-200 hover:border-[#0F766E] text-slate-900 font-display font-bold text-sm shadow-sm transition"
+              class="px-5 py-3.5 rounded-2xl bg-white border border-slate-200 hover:border-[#0F766E] text-slate-900 font-display font-bold text-sm text-center shadow-sm transition"
             >
               Continue in Browser →
             </a>
           </div>
         </div>
 
-        <!-- Right: 5 Uniform Same-Shape Real App Screenshot Mockups -->
-        <div class="lg:col-span-7 flex items-center justify-center relative py-6">
-          <div class="flex items-center justify-center -space-x-20 sm:-space-x-24">
+        <!-- Right: 5 Uniform Same-Shape Real App Screenshot Mockups (Centered on Mobile & Desktop) -->
+        <div class="lg:col-span-7 flex items-center justify-center relative py-4 sm:py-6 overflow-visible">
+          <div class="flex items-center justify-center -space-x-12 sm:-space-x-20 lg:-space-x-24">
             <!-- 1. Ledger -->
-            <div class="hidden sm:block relative z-10 w-[165px] sm:w-[185px] rounded-[28px] bg-slate-950 p-1.5 shadow-2xl border-2 border-slate-700/90 -rotate-6 translate-y-4 scale-90 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
-              <div class="rounded-[22px] overflow-hidden bg-[#090D16] aspect-[390/844]">
+            <div class="relative z-10 w-[106px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[18px] sm:rounded-[28px] bg-slate-950 p-1 sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 -rotate-6 translate-y-3 sm:translate-y-4 scale-90 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
+              <div class="rounded-[14px] sm:rounded-[22px] overflow-hidden bg-[#090D16] aspect-[390/844]">
                 <img src="./mockups/ledger.webp" alt="Pockitry Ledger screen" class="w-full h-full object-cover" />
               </div>
             </div>
 
             <!-- 2. Budgets -->
-            <div class="relative z-20 w-[165px] sm:w-[185px] rounded-[28px] bg-slate-950 p-1.5 shadow-2xl border-2 border-slate-700/90 -rotate-3 translate-y-2 scale-95 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
-              <div class="rounded-[22px] overflow-hidden bg-[#090D16] aspect-[390/844]">
+            <div class="relative z-20 w-[106px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[18px] sm:rounded-[28px] bg-slate-950 p-1 sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 -rotate-3 translate-y-1.5 sm:translate-y-2 scale-95 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
+              <div class="rounded-[14px] sm:rounded-[22px] overflow-hidden bg-[#090D16] aspect-[390/844]">
                 <img src="./mockups/budgets.webp" alt="Pockitry Budgets screen" class="w-full h-full object-cover" />
               </div>
             </div>
 
             <!-- 3. Home (Center Front) -->
-            <div class="relative z-30 w-[165px] sm:w-[185px] rounded-[28px] bg-slate-950 p-1.5 shadow-[0_25px_60px_-15px_rgba(15,23,42,0.6)] border-2 border-slate-600 scale-100 hover:z-40 hover:scale-105 transition-all duration-300">
-              <div class="rounded-[22px] overflow-hidden bg-[#090D16] aspect-[390/844]">
+            <div class="relative z-30 w-[106px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[18px] sm:rounded-[28px] bg-slate-950 p-1 sm:p-1.5 shadow-[0_25px_60px_-15px_rgba(15,23,42,0.6)] border border-slate-600 sm:border-2 scale-100 hover:z-40 hover:scale-105 transition-all duration-300">
+              <div class="rounded-[14px] sm:rounded-[22px] overflow-hidden bg-[#090D16] aspect-[390/844]">
                 <img src="./mockups/home.webp" alt="Pockitry Home Dashboard screen" class="w-full h-full object-cover" />
               </div>
             </div>
 
             <!-- 4. Insights -->
-            <div class="relative z-20 w-[165px] sm:w-[185px] rounded-[28px] bg-slate-950 p-1.5 shadow-2xl border-2 border-slate-700/90 rotate-3 translate-y-2 scale-95 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
-              <div class="rounded-[22px] overflow-hidden bg-[#090D16] aspect-[390/844]">
+            <div class="relative z-20 w-[106px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[18px] sm:rounded-[28px] bg-slate-950 p-1 sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 rotate-3 translate-y-1.5 sm:translate-y-2 scale-95 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
+              <div class="rounded-[14px] sm:rounded-[22px] overflow-hidden bg-[#090D16] aspect-[390/844]">
                 <img src="./mockups/insights.webp" alt="Pockitry Insights screen" class="w-full h-full object-cover" />
               </div>
             </div>
 
             <!-- 5. Settings -->
-            <div class="hidden sm:block relative z-10 w-[165px] sm:w-[185px] rounded-[28px] bg-slate-950 p-1.5 shadow-2xl border-2 border-slate-700/90 rotate-6 translate-y-4 scale-90 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
-              <div class="rounded-[22px] overflow-hidden bg-[#090D16] aspect-[390/844]">
+            <div class="relative z-10 w-[106px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[18px] sm:rounded-[28px] bg-slate-950 p-1 sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 rotate-6 translate-y-3 sm:translate-y-4 scale-90 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
+              <div class="rounded-[14px] sm:rounded-[22px] overflow-hidden bg-[#090D16] aspect-[390/844]">
                 <img src="./mockups/settings.webp" alt="Pockitry Settings screen" class="w-full h-full object-cover" />
               </div>
             </div>
