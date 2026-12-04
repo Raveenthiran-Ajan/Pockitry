@@ -84,7 +84,9 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
         </div>
       )}
 
-      {/* General Preferences */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+        <div className="space-y-5">
+          {/* General Preferences */}
       <section className="space-y-2.5">
         <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] px-1">
           Preferences
@@ -201,7 +203,9 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
           </button>
         </div>
       </section>
+        </div>
 
+        <div className="space-y-5">
       {/* Notifications */}
       <section className="space-y-2.5">
         <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] px-1 flex items-center gap-1.5">
@@ -331,6 +335,8 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
           Track Smart. Spend Better.
         </p>
       </section>
+        </div>
+      </div>
 
       {/* User Guide & FAQs Sheet */}
       <BottomSheet

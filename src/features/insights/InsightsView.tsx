@@ -204,8 +204,10 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
         </div>
       )}
 
-      {/* Period Summary */}
-      <section className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
+      {/* Top 2-Column Analytics Grid on Desktop */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Period Summary */}
+        <section className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-sm font-bold">{periodLabel} Summary</h2>
           <span className="text-[11px] font-medium text-[var(--text-muted)]">
@@ -307,9 +309,12 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
           </div>
         )}
       </section>
+      </div>
 
-      {/* Monthly Spending Trends */}
-      <section className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
+      {/* Bottom 2-Column Analytics Grid on Desktop */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Monthly Spending Trends */}
+        <section className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
         <div className="flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-[var(--brand-primary)]" />
           <h2 className="font-display text-sm font-bold">Monthly Spending Trend</h2>
@@ -344,6 +349,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
           </p>
         </div>
       </section>
+      </div>
 
       {/* Quick Export Actions */}
       <section className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2.5">

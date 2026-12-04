@@ -142,74 +142,81 @@ export function DashboardView({
         </button>
       </div>
 
-      {/* Hero Balance Card */}
-      <section className="rounded-3xl p-5 bg-gradient-to-br from-[#0F766E] via-[#0D6B63] to-[#0B4F4A] text-white shadow-lg">
-        <span className="block text-xs font-medium uppercase tracking-wider text-white/80 mb-2">
-          Total Available Balance
-        </span>
+      {/* Top Desktop Grid: Hero Balance (8 cols) + Quick Actions (4 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        {/* Hero Balance Card */}
+        <section className="lg:col-span-8 rounded-3xl p-5 md:p-6 bg-gradient-to-br from-[#0F766E] via-[#0D6B63] to-[#0B4F4A] text-white shadow-lg flex flex-col justify-between">
+          <div>
+            <span className="block text-xs font-medium uppercase tracking-wider text-white/80 mb-2">
+              Total Available Balance
+            </span>
 
-        <p className="font-display text-3xl font-extrabold tabular-nums tracking-tight">
-          {formatCurrency(totalBalance, settings.currency)}
-        </p>
+            <p className="font-display text-3xl md:text-4xl font-extrabold tabular-nums tracking-tight">
+              {formatCurrency(totalBalance, settings.currency)}
+            </p>
+          </div>
 
-        <div className="mt-4 pt-4 border-t border-white/15 grid grid-cols-3 gap-2">
           <div>
-            <p className="text-[11px] text-white/75 flex items-center gap-1">
-              <ArrowDownLeft className="w-3 h-3 text-emerald-300" /> Income
-            </p>
-            <p className="font-semibold text-sm tabular-nums mt-0.5">
-              {formatCurrency(monthIncome, settings.currency, true)}
-            </p>
+            <div className="mt-4 pt-4 border-t border-white/15 grid grid-cols-3 gap-2">
+              <div>
+                <p className="text-[11px] text-white/75 flex items-center gap-1">
+                  <ArrowDownLeft className="w-3 h-3 text-emerald-300" /> Income
+                </p>
+                <p className="font-semibold text-sm md:text-base tabular-nums mt-0.5">
+                  {formatCurrency(monthIncome, settings.currency, true)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] text-white/75 flex items-center gap-1">
+                  <ArrowUpRight className="w-3 h-3 text-rose-300" /> Expenses
+                </p>
+                <p className="font-semibold text-sm md:text-base tabular-nums mt-0.5">
+                  {formatCurrency(monthExpense, settings.currency, true)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] text-white/75 flex items-center gap-1">
+                  <TrendingUp className="w-3 h-3 text-amber-300" /> Savings
+                </p>
+                <p className="font-semibold text-sm md:text-base tabular-nums mt-0.5">
+                  {formatCurrency(monthlySavings, settings.currency, true)}
+                </p>
+              </div>
+            </div>
+
+            {monthIncome > 0 && (
+              <div className="mt-3 text-[11px] text-white/80">
+                Monthly savings rate:{' '}
+                <span className="font-bold text-white">{savingsRate}%</span>
+              </div>
+            )}
           </div>
-          <div>
-            <p className="text-[11px] text-white/75 flex items-center gap-1">
-              <ArrowUpRight className="w-3 h-3 text-rose-300" /> Expenses
-            </p>
-            <p className="font-semibold text-sm tabular-nums mt-0.5">
-              {formatCurrency(monthExpense, settings.currency, true)}
-            </p>
-          </div>
-          <div>
-            <p className="text-[11px] text-white/75 flex items-center gap-1">
-              <TrendingUp className="w-3 h-3 text-amber-300" /> Savings
-            </p>
-            <p className="font-semibold text-sm tabular-nums mt-0.5">
-              {formatCurrency(monthlySavings, settings.currency, true)}
-            </p>
-          </div>
+        </section>
+
+        {/* Quick Actions */}
+        <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3">
+          <button
+            type="button"
+            onClick={() => onQuickAdd('expense')}
+            className="py-3 px-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center gap-2 text-sm font-semibold text-[var(--status-expense)] hover:bg-[var(--bg-surface-muted)] active:scale-[0.98] transition cursor-pointer shadow-xs"
+          >
+            <span className="w-7 h-7 rounded-lg bg-[var(--status-expense)]/10 flex items-center justify-center">
+              <Plus className="w-4 h-4" />
+            </span>
+            Add Expense
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onQuickAdd('income')}
+            className="py-3 px-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center gap-2 text-sm font-semibold text-[var(--status-income)] hover:bg-[var(--bg-surface-muted)] active:scale-[0.98] transition cursor-pointer shadow-xs"
+          >
+            <span className="w-7 h-7 rounded-lg bg-[var(--status-income)]/10 flex items-center justify-center">
+              <Plus className="w-4 h-4" />
+            </span>
+            Add Income
+          </button>
         </div>
-
-        {monthIncome > 0 && (
-          <div className="mt-3 text-[11px] text-white/80">
-            Monthly savings rate:{' '}
-            <span className="font-bold text-white">{savingsRate}%</span>
-          </div>
-        )}
-      </section>
-
-      {/* Quick Actions */}
-      <div className="grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={() => onQuickAdd('expense')}
-          className="py-3 px-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center gap-2 text-sm font-semibold text-[var(--status-expense)] hover:bg-[var(--bg-surface-muted)] active:scale-[0.98] transition cursor-pointer shadow-xs"
-        >
-          <span className="w-7 h-7 rounded-lg bg-[var(--status-expense)]/10 flex items-center justify-center">
-            <Plus className="w-4 h-4" />
-          </span>
-          Add Expense
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onQuickAdd('income')}
-          className="py-3 px-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center gap-2 text-sm font-semibold text-[var(--status-income)] hover:bg-[var(--bg-surface-muted)] active:scale-[0.98] transition cursor-pointer shadow-xs"
-        >
-          <span className="w-7 h-7 rounded-lg bg-[var(--status-income)]/10 flex items-center justify-center">
-            <Plus className="w-4 h-4" />
-          </span>
-          Add Income
-        </button>
       </div>
 
       {/* Charts 2-Column Grid on Desktop */}
