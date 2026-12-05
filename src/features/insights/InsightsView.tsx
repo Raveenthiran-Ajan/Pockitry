@@ -23,6 +23,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
   const { settings } = useSettings();
   const [period, setPeriod] = useState<Period>('monthly');
   const [exporting, setExporting] = useState(false);
+  const [exportStatus, setExportStatus] = useState('');
 
   const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
   const categories = useLiveQuery(() => db.categories.toArray(), []) ?? [];
@@ -137,16 +138,38 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
             ? `${customStart ? formatDate(customStart, settings.dateFormat) : 'Start'} – ${customEnd ? formatDate(customEnd, settings.dateFormat) : 'Today'}`
             : `Year ${currentYear}`;
 
+  const handleExportCSV = async () => {
+    setExporting(true);
+    setExportStatus('');
+    try {
+      const filename = await exportTransactionsCSV(
+        settings.currency,
+        settings.dateFormat,
+        period === 'custom' ? customStart : undefined,
+        period === 'custom' ? customEnd : undefined,
+      );
+      setExportStatus(`Saved to Downloads: ${filename}`);
+    } catch {
+      setExportStatus('Could not export CSV file.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const handleExportPDF = async () => {
     setExporting(true);
+    setExportStatus('');
     try {
-      await exportFinancialReportPDF(
+      const filename = await exportFinancialReportPDF(
         settings.currency,
         settings.dateFormat,
         monthKey,
         period === 'custom' ? customStart : undefined,
         period === 'custom' ? customEnd : undefined,
       );
+      setExportStatus(`Saved to Downloads: ${filename}`);
+    } catch {
+      setExportStatus('Could not export PDF statement.');
     } finally {
       setExporting(false);
     }
@@ -360,15 +383,9 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
         <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
-            onClick={() =>
-              exportTransactionsCSV(
-                settings.currency,
-                settings.dateFormat,
-                period === 'custom' ? customStart : undefined,
-                period === 'custom' ? customEnd : undefined,
-              )
-            }
-            className="py-2.5 px-3 rounded-xl bg-[var(--bg-surface-muted)] text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90 cursor-pointer"
+            disabled={exporting}
+            onClick={handleExportCSV}
+            className="py-2.5 px-3 rounded-xl bg-[var(--bg-surface-muted)] text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-60 cursor-pointer"
           >
             <FileSpreadsheet className="w-4 h-4 text-[var(--brand-primary)]" />
             Export CSV
@@ -383,6 +400,11 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
             {exporting ? 'Generating...' : 'Export PDF'}
           </button>
         </div>
+        {exportStatus && (
+          <p className="text-xs font-semibold text-[var(--brand-primary)] pt-0.5">
+            {exportStatus}
+          </p>
+        )}
       </section>
     </div>
   );

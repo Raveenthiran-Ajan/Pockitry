@@ -198,13 +198,20 @@ public class PockitryBarsPlugin extends Plugin {
 
         try {
             byte[] bytes = Base64.decode(base64Data, Base64.DEFAULT);
+            Uri savedUri = null;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ContentResolver resolver = getContext().getContentResolver();
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.Downloads.DISPLAY_NAME, filename);
                 values.put(MediaStore.Downloads.MIME_TYPE, mimeType);
                 values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                values.put(MediaStore.Downloads.IS_PENDING, 1);
                 Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) {
+                    // Fallback with generic MIME type in case device rejects custom MIME like text/csv
+                    values.put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream");
+                    uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                }
                 if (uri == null) {
                     call.reject("Could not create file in Downloads");
                     return;
@@ -216,6 +223,10 @@ public class PockitryBarsPlugin extends Plugin {
                     }
                     out.write(bytes);
                 }
+                ContentValues doneValues = new ContentValues();
+                doneValues.put(MediaStore.Downloads.IS_PENDING, 0);
+                resolver.update(uri, doneValues, null, null);
+                savedUri = uri;
             } else {
                 File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
                 if (!dir.exists()) {
@@ -224,6 +235,32 @@ public class PockitryBarsPlugin extends Plugin {
                 File target = new File(dir, filename);
                 try (FileOutputStream fos = new FileOutputStream(target)) {
                     fos.write(bytes);
+                }
+            }
+
+            if (savedUri != null && hasNotificationPermission()) {
+                ensureNotificationChannel();
+                Context ctx = getContext();
+                Intent viewIntent = new Intent(Intent.ACTION_VIEW);
+                viewIntent.setDataAndType(savedUri, mimeType);
+                viewIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                PendingIntent pi = PendingIntent.getActivity(
+                    ctx,
+                    filename.hashCode(),
+                    Intent.createChooser(viewIntent, "Open " + filename),
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                );
+                NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_notification_wallet)
+                    .setColor(Color.parseColor("#0F766E"))
+                    .setContentTitle("Saved to Downloads")
+                    .setContentText(filename)
+                    .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                    .setAutoCancel(true)
+                    .setContentIntent(pi);
+                NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) {
+                    nm.notify(filename.hashCode(), builder.build());
                 }
             }
 

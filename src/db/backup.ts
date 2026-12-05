@@ -55,7 +55,7 @@ export async function exportTransactionsCSV(
   dateFormat: DateFormatOption,
   startDate?: string,
   endDate?: string,
-): Promise<void> {
+): Promise<string> {
   const [transactions, categories] = await Promise.all([
     db.transactions.toArray(),
     db.categories.toArray(),
@@ -82,7 +82,7 @@ export async function exportTransactionsCSV(
   const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const suffix = startDate || endDate ? `${startDate || 'start'}_to_${endDate || 'end'}` : getTodayISO();
-  await saveExportedBlob(blob, `pockitry-transactions-${suffix}.csv`, 'text/csv');
+  return saveExportedBlob(blob, `pockitry-transactions-${suffix}.csv`, 'text/csv');
 }
 
 const WINANSI_SAFE_SYMBOLS: Partial<Record<CurrencyCode, string>> = {
@@ -191,7 +191,7 @@ export async function exportFinancialReportPDF(
   monthKey: string,
   startDate?: string,
   endDate?: string,
-): Promise<void> {
+): Promise<string> {
   const { jsPDF } = await import('jspdf');
   const [transactions, categories, budgets, goals] = await Promise.all([
     db.transactions.toArray(),
@@ -527,7 +527,7 @@ export async function exportFinancialReportPDF(
 
   const pdfFilename = `pockitry-statement-${isCustomRange ? `${startDate || 'start'}_to_${endDate || 'end'}` : monthKey}.pdf`;
   const pdfBlob = doc.output('blob');
-  await saveExportedBlob(pdfBlob, pdfFilename, 'application/pdf');
+  return saveExportedBlob(pdfBlob, pdfFilename, 'application/pdf');
 }
 
 interface BackupPayload {
