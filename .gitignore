@@ -4,6 +4,7 @@ node_modules/
 # Build outputs
 dist/
 website/app/
+*.tsbuildinfo
 
 # Android / Gradle build artifacts
 android/.gradle/
