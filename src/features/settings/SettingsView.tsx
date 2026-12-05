@@ -36,21 +36,28 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
   const { settings, updateSettings, updateNotifications, resetSettings } = useSettings();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [statusMsg, setStatusMsg] = useState('');
+  const [activeBackupAction, setActiveBackupAction] = useState<'backup' | 'restore' | null>(null);
+  const [backingUp, setBackingUp] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
 
   const handleBackup = async () => {
+    setActiveBackupAction('backup');
+    setBackingUp(true);
     try {
       const filename = await exportBackupJSON();
       setStatusMsg(`Backup saved to Downloads: ${filename}`);
     } catch {
       setStatusMsg('Could not save backup file.');
+    } finally {
+      setBackingUp(false);
     }
   };
 
   const handleRestore = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setActiveBackupAction('restore');
     try {
       const res = await importBackupJSON(file);
       setStatusMsg(`Restored ${res.count} transactions from backup.`);
@@ -253,18 +260,35 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
+              disabled={backingUp}
               onClick={handleBackup}
-              className="p-3 rounded-xl bg-[var(--bg-surface-muted)] text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90 cursor-pointer"
+              className={`p-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 disabled:opacity-60 cursor-pointer ${
+                activeBackupAction === 'backup'
+                  ? 'bg-[var(--brand-primary)] text-white'
+                  : 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)] hover:opacity-90'
+              }`}
             >
-              <Download className="w-4 h-4 text-[var(--brand-primary)]" />
-              Backup Data
+              <Download
+                className={`w-4 h-4 ${
+                  activeBackupAction === 'backup' ? 'text-white' : 'text-[var(--brand-primary)]'
+                }`}
+              />
+              {backingUp ? 'Saving...' : activeBackupAction === 'backup' ? 'Backup Saved' : 'Backup Data'}
             </button>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="p-3 rounded-xl bg-[var(--bg-surface-muted)] text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90 cursor-pointer"
+              className={`p-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer ${
+                activeBackupAction === 'restore'
+                  ? 'bg-[var(--brand-primary)] text-white'
+                  : 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)] hover:opacity-90'
+              }`}
             >
-              <Upload className="w-4 h-4 text-[var(--brand-primary)]" />
+              <Upload
+                className={`w-4 h-4 ${
+                  activeBackupAction === 'restore' ? 'text-white' : 'text-[var(--brand-primary)]'
+                }`}
+              />
               Restore Data
             </button>
             <input
@@ -275,6 +299,12 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
               className="hidden"
             />
           </div>
+
+          {statusMsg && (
+            <p className="text-xs font-semibold text-[var(--brand-primary)] px-0.5">
+              {statusMsg}
+            </p>
+          )}
 
           {!confirmClear ? (
             <button
