@@ -404,10 +404,11 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
 
           <div className="rounded-2xl p-3.5 bg-[var(--bg-surface-muted)] space-y-1">
             <p className="font-display text-sm font-bold text-[var(--text-primary)]">
-              5. How to Install on iPhone (iOS)
+              5. How to Add to Home Screen (iOS &amp; Android)
             </p>
             <p>
-              Open Pockitry in <strong>Safari</strong>, tap the <strong>Share</strong> icon at the bottom, and choose <strong>Add to Home Screen</strong>. It installs as a standalone offline app with zero App Store login needed.
+              <strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> icon at the bottom, scroll down, and tap <strong>Add to Home Screen</strong>.<br />
+              <strong>Android (Chrome):</strong> Tap the <strong>⋮ Menu</strong> icon at the top right and choose <strong>Add to Home screen</strong> or <strong>Install app</strong>. It runs full-screen offline like a native app.
             </p>
           </div>
         </div>
