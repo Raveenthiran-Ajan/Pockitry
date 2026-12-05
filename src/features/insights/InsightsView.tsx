@@ -104,8 +104,6 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
     return Array.from(map.values());
   }, [transactions, monthKey]);
 
-  const maxTrend = useMemo(() => Math.max(...trendSeries.map((d) => d.expense), 1), [trendSeries]);
-
   const totalGoalSaved = useMemo(
     () => goals.reduce((acc, g) => acc + g.currentAmount, 0),
     [goals],
