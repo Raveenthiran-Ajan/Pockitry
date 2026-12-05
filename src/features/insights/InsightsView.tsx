@@ -23,6 +23,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
   const { settings } = useSettings();
   const [period, setPeriod] = useState<Period>('monthly');
   const [exporting, setExporting] = useState(false);
+  const [activeExport, setActiveExport] = useState<'csv' | 'pdf' | null>(null);
   const [exportStatus, setExportStatus] = useState('');
 
   const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
@@ -139,6 +140,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
             : `Year ${currentYear}`;
 
   const handleExportCSV = async () => {
+    setActiveExport('csv');
     setExporting(true);
     setExportStatus('');
     try {
@@ -157,6 +159,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
   };
 
   const handleExportPDF = async () => {
+    setActiveExport('pdf');
     setExporting(true);
     setExportStatus('');
     try {
@@ -385,19 +388,35 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
             type="button"
             disabled={exporting}
             onClick={handleExportCSV}
-            className="py-2.5 px-3 rounded-xl bg-[var(--bg-surface-muted)] text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-60 cursor-pointer"
+            className={`py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 disabled:opacity-60 cursor-pointer ${
+              activeExport === 'csv'
+                ? 'bg-[var(--brand-primary)] text-white'
+                : 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)] hover:opacity-90'
+            }`}
           >
-            <FileSpreadsheet className="w-4 h-4 text-[var(--brand-primary)]" />
-            Export CSV
+            <FileSpreadsheet
+              className={`w-4 h-4 ${
+                activeExport === 'csv' ? 'text-white' : 'text-[var(--brand-primary)]'
+              }`}
+            />
+            {exporting && activeExport === 'csv' ? 'Exporting...' : 'Export CSV'}
           </button>
           <button
             type="button"
             disabled={exporting}
             onClick={handleExportPDF}
-            className="py-2.5 px-3 rounded-xl bg-[var(--brand-primary)] text-white text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-95 disabled:opacity-60 cursor-pointer"
+            className={`py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 disabled:opacity-60 cursor-pointer ${
+              activeExport === 'pdf'
+                ? 'bg-[var(--brand-primary)] text-white'
+                : 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)] hover:opacity-90'
+            }`}
           >
-            <FileText className="w-4 h-4" />
-            {exporting ? 'Generating...' : 'Export PDF'}
+            <FileText
+              className={`w-4 h-4 ${
+                activeExport === 'pdf' ? 'text-white' : 'text-[var(--brand-primary)]'
+              }`}
+            />
+            {exporting && activeExport === 'pdf' ? 'Generating...' : 'Export PDF'}
           </button>
         </div>
         {exportStatus && (
