@@ -48,9 +48,22 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
   const [goalDeadline, setGoalDeadline] = useState('');
   const [goalColor, setGoalColor] = useState(CATEGORY_COLORS[0]);
 
-  // Add Money Modal State
+  // Add/Withdraw Goal Money Modal State
   const [depositGoal, setDepositGoal] = useState<SavingsGoal | null>(null);
+  const [depositMode, setDepositMode] = useState<'add' | 'withdraw'>('add');
   const [depositAmount, setDepositAmount] = useState('');
+  const [depositError, setDepositError] = useState('');
+
+  const availableBalance = useMemo(() => {
+    let inc = 0;
+    let exp = 0;
+    for (const tx of transactions) {
+      if (tx.type === 'income') inc += tx.amount;
+      else exp += tx.amount;
+    }
+    const goalSaved = goals.reduce((sum, g) => sum + g.currentAmount, 0);
+    return Math.round((inc - exp - goalSaved) * 100) / 100;
+  }, [transactions, goals]);
 
   const expenseCategories = useMemo(
     () => categories.filter((c) => c.type === 'expense'),
@@ -141,14 +154,30 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
   const handleAddMoney = async (e: FormEvent) => {
     e.preventDefault();
     if (!depositGoal?.id) return;
-    const add = parseFloat(depositAmount);
-    if (Number.isNaN(add) || add <= 0) return;
+    const amt = parseFloat(depositAmount);
+    if (Number.isNaN(amt) || amt <= 0) return;
 
-    await db.goals.update(depositGoal.id, {
-      currentAmount: Math.round((depositGoal.currentAmount + add) * 100) / 100,
-    });
+    if (depositMode === 'add') {
+      if (amt > availableBalance) {
+        setDepositError(`Not enough available balance (${formatCurrency(Math.max(0, availableBalance), settings.currency)}).`);
+        return;
+      }
+      await db.goals.update(depositGoal.id, {
+        currentAmount: Math.round((depositGoal.currentAmount + amt) * 100) / 100,
+      });
+    } else {
+      if (amt > depositGoal.currentAmount) {
+        setDepositError(`Cannot withdraw more than saved (${formatCurrency(depositGoal.currentAmount, settings.currency)}).`);
+        return;
+      }
+      await db.goals.update(depositGoal.id, {
+        currentAmount: Math.round(Math.max(0, depositGoal.currentAmount - amt) * 100) / 100,
+      });
+    }
+
     setDepositGoal(null);
     setDepositAmount('');
+    setDepositError('');
   };
 
   const renderBudgetStatus = (spent: number, limit: number) => {
@@ -503,7 +532,9 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
                         type="button"
                         onClick={() => {
                           setDepositGoal(goal);
+                          setDepositMode('add');
                           setDepositAmount('');
+                          setDepositError('');
                         }}
                         className="px-3 py-1.5 rounded-xl bg-[var(--brand-primary)] text-white text-xs font-semibold cursor-pointer"
                       >
@@ -671,16 +702,61 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
         </form>
       </BottomSheet>
 
-      {/* Add Money to Goal Modal */}
+      {/* Add / Withdraw Goal Money Modal */}
       <BottomSheet
         open={Boolean(depositGoal)}
         onClose={() => setDepositGoal(null)}
-        title={`Add to ${depositGoal?.name ?? 'Goal'}`}
+        title={depositMode === 'add' ? `Add to ${depositGoal?.name ?? 'Goal'}` : `Withdraw from ${depositGoal?.name ?? 'Goal'}`}
       >
         <form onSubmit={handleAddMoney} className="space-y-4">
+          {depositGoal && depositGoal.currentAmount > 0 && (
+            <div className="grid grid-cols-2 p-1 rounded-xl bg-[var(--bg-surface-muted)]">
+              <button
+                type="button"
+                onClick={() => {
+                  setDepositMode('add');
+                  setDepositError('');
+                }}
+                className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  depositMode === 'add'
+                    ? 'bg-[var(--bg-surface)] text-[var(--brand-primary)] shadow-xs'
+                    : 'text-[var(--text-secondary)]'
+                }`}
+              >
+                Add to Goal
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDepositMode('withdraw');
+                  setDepositError('');
+                }}
+                className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  depositMode === 'withdraw'
+                    ? 'bg-[var(--bg-surface)] text-[var(--status-expense)] shadow-xs'
+                    : 'text-[var(--text-secondary)]'
+                }`}
+              >
+                Withdraw
+              </button>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[var(--bg-surface-muted)] text-xs tabular-nums">
+            <span className="text-[var(--text-secondary)]">
+              {depositMode === 'add' ? 'Available Balance' : 'Saved in Goal'}
+            </span>
+            <span className="font-bold text-[var(--text-primary)]">
+              {formatCurrency(
+                depositMode === 'add' ? Math.max(0, availableBalance) : (depositGoal?.currentAmount ?? 0),
+                settings.currency,
+              )}
+            </span>
+          </div>
+
           <div>
             <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-              Amount to Add ({settings.currency})
+              {depositMode === 'add' ? `Amount to Add (${settings.currency})` : `Amount to Withdraw (${settings.currency})`}
             </label>
             <input
               type="number"
@@ -690,17 +766,26 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
               required
               placeholder="0.00"
               value={depositAmount}
-              onChange={(e) => setDepositAmount(e.target.value)}
+              onChange={(e) => {
+                setDepositAmount(e.target.value);
+                setDepositError('');
+              }}
               autoFocus
               className="w-full px-3.5 py-3 rounded-xl bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] font-display text-2xl font-bold tabular-nums outline-none"
             />
           </div>
 
+          {depositError && (
+            <p className="text-xs font-semibold text-[var(--status-expense)]">
+              {depositError}
+            </p>
+          )}
+
           <button
             type="submit"
             className="w-full py-3.5 rounded-xl bg-[var(--brand-primary)] text-white font-display text-sm font-semibold cursor-pointer"
           >
-            Add Savings
+            {depositMode === 'add' ? 'Add to Goal' : 'Return to Available Balance'}
           </button>
         </form>
       </BottomSheet>

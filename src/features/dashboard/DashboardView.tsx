@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
+  PiggyBank,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
@@ -38,10 +39,17 @@ export function DashboardView({
   const { settings } = useSettings();
   const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
   const categories = useLiveQuery(() => db.categories.toArray(), []) ?? [];
+  const goals = useLiveQuery(() => db.goals.toArray(), []) ?? [];
 
   const categoryMap = useMemo(() => {
     return new Map(categories.map((c) => [c.id, c]));
   }, [categories]);
+
+  const { totalGoalSaved, fundedGoals } = useMemo(() => {
+    const funded = goals.filter((g) => g.currentAmount > 0);
+    const total = funded.reduce((sum, g) => sum + g.currentAmount, 0);
+    return { totalGoalSaved: total, fundedGoals: funded };
+  }, [goals]);
 
   const { totalBalance, monthIncome, monthExpense, monthlySavings, savingsRate } = useMemo(() => {
     let allIncome = 0;
@@ -63,13 +71,13 @@ export function DashboardView({
     const rate = mInc > 0 ? Math.round((mSav / mInc) * 100) : 0;
 
     return {
-      totalBalance: allIncome - allExpense,
+      totalBalance: allIncome - allExpense - totalGoalSaved,
       monthIncome: mInc,
       monthExpense: mExp,
       monthlySavings: mSav,
       savingsRate: rate,
     };
-  }, [transactions, monthKey]);
+  }, [transactions, monthKey, totalGoalSaved]);
 
   const recentTransactions = useMemo(() => {
     return [...transactions]
@@ -188,6 +196,37 @@ export function DashboardView({
               <div className="mt-3 text-[12.5px] text-white/80">
                 Monthly savings rate:{' '}
                 <span className="font-bold text-white">{savingsRate}%</span>
+              </div>
+            )}
+
+            {totalGoalSaved > 0 && (
+              <div className="mt-3 pt-3 border-t border-white/15 space-y-1.5">
+                <div className="flex items-center justify-between text-[12.5px] text-white/85">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <PiggyBank className="w-3.5 h-3.5 text-teal-200" />
+                    Added to Goals
+                  </span>
+                  <span className="font-bold text-white tabular-nums">
+                    {formatCurrency(totalGoalSaved, settings.currency, true)}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {fundedGoals.map((g) => (
+                    <span
+                      key={g.id}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/12 text-[11.5px] text-white/95 tabular-nums"
+                    >
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: g.color }}
+                      />
+                      <span>{g.name}:</span>
+                      <span className="font-semibold">
+                        {formatCurrency(g.currentAmount, settings.currency, true)}
+                      </span>
+                    </span>
+                  ))}
+                </div>
               </div>
             )}
           </div>
