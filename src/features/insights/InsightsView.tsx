@@ -12,6 +12,7 @@ import {
 } from '../../utils/formatters';
 import { exportFinancialReportPDF, exportTransactionsCSV } from '../../db/backup';
 import { PremiumDatePicker } from '../../components/ui/PremiumDatePicker';
+import { SpendingAreaChart } from '../../components/ui/TrendCharts';
 
 type Period = 'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom';
 
@@ -346,21 +347,10 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
           <h2 className="font-display text-sm font-bold">Monthly Spending Trend</h2>
         </div>
 
-        <div className="grid grid-cols-6 gap-2 items-end h-24 pt-2">
-          {trendSeries.map((item) => {
-            const h = Math.max(4, Math.round((item.expense / maxTrend) * 68));
-            return (
-              <div key={item.key} className="flex flex-col items-center gap-1.5">
-                <div
-                  className="w-5 rounded-t-lg bg-[var(--brand-primary)] transition-all"
-                  style={{ height: `${item.expense === 0 ? 4 : h}px`, opacity: item.expense === 0 ? 0.2 : 0.9 }}
-                  title={formatCurrency(item.expense, settings.currency)}
-                />
-                <span className="text-[12.5px] text-[var(--text-muted)]">{item.label}</span>
-              </div>
-            );
-          })}
-        </div>
+        <SpendingAreaChart
+          data={trendSeries}
+          formatValue={(v) => formatCurrency(v, settings.currency, true)}
+        />
       </section>
 
       {/* Savings Summary */}

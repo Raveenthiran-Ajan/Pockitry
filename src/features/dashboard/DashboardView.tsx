@@ -20,6 +20,7 @@ import {
 } from '../../utils/formatters';
 import { CategoryIcon } from '../../utils/icons';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { DualLineAreaChart } from '../../components/ui/TrendCharts';
 
 interface DashboardViewProps {
   monthKey: string;
@@ -100,11 +101,6 @@ export function DashboardView({
 
     return Array.from(map.values());
   }, [transactions, monthKey]);
-
-  const maxChartVal = useMemo(() => {
-    const m = Math.max(...sixMonthSeries.flatMap((d) => [d.income, d.expense]), 1);
-    return m;
-  }, [sixMonthSeries]);
 
   // Expense category breakdown for selected month
   const categoryBreakdown = useMemo(() => {
@@ -274,38 +270,11 @@ export function DashboardView({
           </div>
         </div>
 
-        <div className="grid grid-cols-6 gap-2 items-end h-28 pt-2">
-          {sixMonthSeries.map((item) => {
-            const incH = Math.max(4, Math.round((item.income / maxChartVal) * 84));
-            const expH = Math.max(4, Math.round((item.expense / maxChartVal) * 84));
-            const isCurrent = item.key === monthKey;
-            return (
-              <div key={item.key} className="flex flex-col items-center gap-1.5">
-                <div className="flex items-end gap-1 h-[84px]">
-                  <div
-                    className="w-2.5 rounded-t-md bg-[var(--status-income)] transition-all"
-                    style={{ height: `${item.income === 0 ? 3 : incH}px`, opacity: item.income === 0 ? 0.25 : 1 }}
-                    title={`Income: ${formatCurrency(item.income, settings.currency)}`}
-                  />
-                  <div
-                    className="w-2.5 rounded-t-md bg-[var(--status-expense)] transition-all"
-                    style={{ height: `${item.expense === 0 ? 3 : expH}px`, opacity: item.expense === 0 ? 0.25 : 1 }}
-                    title={`Expense: ${formatCurrency(item.expense, settings.currency)}`}
-                  />
-                </div>
-                <span
-                  className={`text-[12.5px] ${
-                    isCurrent
-                      ? 'font-bold text-[var(--brand-primary)]'
-                      : 'text-[var(--text-muted)]'
-                  }`}
-                >
-                  {item.label}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+        <DualLineAreaChart
+          data={sixMonthSeries}
+          activeKey={monthKey}
+          formatValue={(v) => formatCurrency(v, settings.currency, true)}
+        />
       </section>
 
       {/* Expense Category Breakdown */}
