@@ -39,6 +39,25 @@ async function saveExportedBlob(blob: Blob, filename: string, mimeType: string):
     return filename;
   }
 
+  // On iOS Safari / iOS Home-Screen PWA, native Share Sheet ("Save to Files") is more reliable than <a download>
+  const isIOS =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS && typeof navigator.share === 'function' && typeof File !== 'undefined') {
+    try {
+      const file = new File([blob], filename, { type: mimeType });
+      if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: filename });
+        return filename;
+      }
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') {
+        return filename;
+      }
+      // Fall through to standard anchor download if share fails
+    }
+  }
+
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -46,7 +65,7 @@ async function saveExportedBlob(blob: Blob, filename: string, mimeType: string):
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
   return filename;
 }
 
