@@ -13,6 +13,12 @@ import {
 } from 'lucide-react';
 import { db, type Transaction } from '../db/database';
 import { seedDefaultCategories } from '../db/seed';
+import {
+  applyBrowserSyncPayload,
+  hasExistingLocalData,
+  parseBrowserSyncHash,
+  type BackupPayload,
+} from '../db/backup';
 import { getCurrentMonthKey } from '../utils/formatters';
 import { DashboardView } from '../features/dashboard/DashboardView';
 import { TransactionsView } from '../features/transactions/TransactionsView';
@@ -24,6 +30,7 @@ import { TransactionModal } from '../features/transactions/TransactionModal';
 import { TransactionDetailModal } from '../features/transactions/TransactionDetailModal';
 import { CategoryManagerModal } from '../features/categories/CategoryManagerModal';
 import { OnboardingView } from '../features/onboarding/OnboardingView';
+import { BottomSheet } from '../components/ui/BottomSheet';
 
 type Tab = 'home' | 'transactions' | 'budgets' | 'insights' | 'settings';
 
@@ -41,6 +48,16 @@ export function App() {
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
   const [detailTx, setDetailTx] = useState<Transaction | null>(null);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [pendingSyncPayload, setPendingSyncPayload] = useState<BackupPayload | null>(null);
+  const [syncNotice, setSyncNotice] = useState<string>(() => {
+    try {
+      const msg = sessionStorage.getItem('pockitry_sync_flash') ?? '';
+      if (msg) sessionStorage.removeItem('pockitry_sync_flash');
+      return msg;
+    } catch {
+      return '';
+    }
+  });
 
   const categories = useLiveQuery(() => db.categories.toArray(), []) ?? [];
   const categoryMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
@@ -56,6 +73,62 @@ export function App() {
   useEffect(() => {
     seedDefaultCategories();
   }, []);
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash.startsWith('#sync=')) return;
+
+    // Strip the payload from the URL immediately so it stays out of history/reloads
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const payload = await parseBrowserSyncHash(hash);
+        if (!payload || cancelled) return;
+
+        const hasData = await hasExistingLocalData();
+        if (hasData) {
+          setPendingSyncPayload(payload);
+          return;
+        }
+
+        const res = await applyBrowserSyncPayload(payload);
+        try {
+          sessionStorage.setItem(
+            'pockitry_sync_flash',
+            `Synced ${res.count} transactions from your Pockitry app.`,
+          );
+        } catch {
+          // Ignore sessionStorage errors
+        }
+        window.location.reload();
+      } catch {
+        if (!cancelled) {
+          setSyncNotice('Could not read sync link. Please generate a new one from the app.');
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const confirmReplaceWithSync = async () => {
+    if (!pendingSyncPayload) return;
+    const res = await applyBrowserSyncPayload(pendingSyncPayload);
+    setPendingSyncPayload(null);
+    try {
+      sessionStorage.setItem(
+        'pockitry_sync_flash',
+        `Synced ${res.count} transactions from your Pockitry app.`,
+      );
+    } catch {
+      // Ignore sessionStorage errors
+    }
+    window.location.reload();
+  };
 
   const openQuickAdd = (type: 'expense' | 'income' = 'expense') => {
     setEditingTx(null);
@@ -404,6 +477,51 @@ export function App() {
           open={categoriesOpen}
           onClose={() => setCategoriesOpen(false)}
         />
+
+        <BottomSheet
+          open={pendingSyncPayload !== null}
+          onClose={() => setPendingSyncPayload(null)}
+          title="Replace Browser Data?"
+          subtitle="This browser already has local Pockitry data"
+        >
+          <div className="space-y-4">
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              Importing this sync link will replace your current browser data with{' '}
+              <strong>{pendingSyncPayload?.transactions.length ?? 0}</strong> transactions,{' '}
+              <strong>{pendingSyncPayload?.budgets.length ?? 0}</strong> budgets, and{' '}
+              <strong>{pendingSyncPayload?.goals.length ?? 0}</strong> savings goals from your Pockitry app.
+            </p>
+            <div className="flex gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingSyncPayload(null)}
+                className="flex-1 py-2.5 rounded-xl bg-[var(--bg-surface-muted)] text-xs font-semibold cursor-pointer"
+              >
+                Keep Browser Data
+              </button>
+              <button
+                type="button"
+                onClick={confirmReplaceWithSync}
+                className="flex-1 py-2.5 rounded-xl bg-[var(--brand-primary)] text-white text-xs font-semibold cursor-pointer"
+              >
+                Replace &amp; Sync
+              </button>
+            </div>
+          </div>
+        </BottomSheet>
+
+        {syncNotice && (
+          <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[calc(100%-2rem)] rounded-2xl px-4 py-3 bg-[var(--bg-surface)] border border-[var(--brand-primary)]/40 shadow-lg flex items-center justify-between gap-3">
+            <p className="text-xs font-semibold text-[var(--brand-primary)]">{syncNotice}</p>
+            <button
+              type="button"
+              onClick={() => setSyncNotice('')}
+              className="text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

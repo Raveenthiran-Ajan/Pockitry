@@ -1,6 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Download, FileSpreadsheet, FileText, PieChart as PieIcon, TrendingUp } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  PieChart as PieIcon,
+  TrendingUp,
+} from 'lucide-react';
 import { db } from '../../db/database';
 import { useSettings } from '../../hooks/useSettings';
 import {
@@ -25,7 +33,33 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
   const [period, setPeriod] = useState<Period>('monthly');
   const [exporting, setExporting] = useState(false);
   const [activeExport, setActiveExport] = useState<'csv' | 'pdf' | null>(null);
+  const [exportDone, setExportDone] = useState<'csv' | 'pdf' | null>(null);
+  const [exportError, setExportError] = useState(false);
   const [exportStatus, setExportStatus] = useState('');
+  const [toastVisible, setToastVisible] = useState(false);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerDownloadFeedback = (kind: 'csv' | 'pdf', message: string, isError = false) => {
+    setExportError(isError);
+    setExportStatus(message);
+    setExportDone(isError ? null : kind);
+    setToastVisible(true);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastVisible(false);
+      setExportDone(null);
+    }, 3800);
+  };
 
   const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
   const categories = useLiveQuery(() => db.categories.toArray(), []) ?? [];
@@ -142,6 +176,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
     setActiveExport('csv');
     setExporting(true);
     setExportStatus('');
+    setExportDone(null);
     try {
       const filename = await exportTransactionsCSV(
         settings.currency,
@@ -149,9 +184,9 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
         period === 'custom' ? customStart : undefined,
         period === 'custom' ? customEnd : undefined,
       );
-      setExportStatus(`Saved to Downloads: ${filename}`);
+      triggerDownloadFeedback('csv', `CSV downloaded: ${filename}`);
     } catch {
-      setExportStatus('Could not export CSV file.');
+      triggerDownloadFeedback('csv', 'Could not export CSV file.', true);
     } finally {
       setExporting(false);
     }
@@ -161,6 +196,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
     setActiveExport('pdf');
     setExporting(true);
     setExportStatus('');
+    setExportDone(null);
     try {
       const filename = await exportFinancialReportPDF(
         settings.currency,
@@ -169,9 +205,9 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
         period === 'custom' ? customStart : undefined,
         period === 'custom' ? customEnd : undefined,
       );
-      setExportStatus(`Saved to Downloads: ${filename}`);
+      triggerDownloadFeedback('pdf', `PDF downloaded: ${filename}`);
     } catch {
-      setExportStatus('Could not export PDF statement.');
+      triggerDownloadFeedback('pdf', 'Could not export PDF statement.', true);
     } finally {
       setExporting(false);
     }
@@ -366,53 +402,120 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
       </div>
 
       {/* Quick Export Actions */}
-      <section className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2.5">
-        <div className="flex items-center gap-2">
-          <Download className="w-4 h-4 text-[var(--brand-primary)]" />
-          <h2 className="font-display text-sm font-bold">Export Reports</h2>
+      <section
+        className={`rounded-2xl p-4 bg-[var(--bg-surface)] border space-y-2.5 transition-all duration-300 ${
+          exportDone
+            ? 'border-[var(--brand-primary)] ring-2 ring-[var(--brand-primary)]/25 shadow-md'
+            : 'border-[var(--border-subtle)]'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Download className="w-4 h-4 text-[var(--brand-primary)]" />
+            <h2 className="font-display text-sm font-bold">Export Reports</h2>
+          </div>
+          {exportDone && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--brand-soft)] text-[var(--brand-primary)] text-[11px] font-bold">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              {exportDone.toUpperCase()} Ready
+            </span>
+          )}
         </div>
         <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
             disabled={exporting}
             onClick={handleExportCSV}
-            className={`py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 disabled:opacity-60 cursor-pointer ${
+            className={`py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 disabled:opacity-60 cursor-pointer ${
               activeExport === 'csv'
-                ? 'bg-[var(--brand-primary)] text-white'
+                ? 'bg-[var(--brand-primary)] text-white shadow-sm'
                 : 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)] hover:opacity-90'
-            }`}
+            } ${exportDone === 'csv' ? 'ring-2 ring-[var(--brand-primary)]/40 scale-[1.01]' : ''}`}
           >
-            <FileSpreadsheet
-              className={`w-4 h-4 ${
-                activeExport === 'csv' ? 'text-white' : 'text-[var(--brand-primary)]'
-              }`}
-            />
-            {exporting && activeExport === 'csv' ? 'Exporting...' : 'Export CSV'}
+            {exportDone === 'csv' ? (
+              <CheckCircle2 className="w-4 h-4 text-white" />
+            ) : (
+              <FileSpreadsheet
+                className={`w-4 h-4 ${
+                  activeExport === 'csv' ? 'text-white' : 'text-[var(--brand-primary)]'
+                }`}
+              />
+            )}
+            {exporting && activeExport === 'csv'
+              ? 'Exporting...'
+              : exportDone === 'csv'
+                ? 'CSV Downloaded!'
+                : 'Export CSV'}
           </button>
           <button
             type="button"
             disabled={exporting}
             onClick={handleExportPDF}
-            className={`py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 disabled:opacity-60 cursor-pointer ${
+            className={`py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 disabled:opacity-60 cursor-pointer ${
               activeExport === 'pdf'
-                ? 'bg-[var(--brand-primary)] text-white'
+                ? 'bg-[var(--brand-primary)] text-white shadow-sm'
                 : 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)] hover:opacity-90'
-            }`}
+            } ${exportDone === 'pdf' ? 'ring-2 ring-[var(--brand-primary)]/40 scale-[1.01]' : ''}`}
           >
-            <FileText
-              className={`w-4 h-4 ${
-                activeExport === 'pdf' ? 'text-white' : 'text-[var(--brand-primary)]'
-              }`}
-            />
-            {exporting && activeExport === 'pdf' ? 'Generating...' : 'Export PDF'}
+            {exportDone === 'pdf' ? (
+              <CheckCircle2 className="w-4 h-4 text-white" />
+            ) : (
+              <FileText
+                className={`w-4 h-4 ${
+                  activeExport === 'pdf' ? 'text-white' : 'text-[var(--brand-primary)]'
+                }`}
+              />
+            )}
+            {exporting && activeExport === 'pdf'
+              ? 'Generating...'
+              : exportDone === 'pdf'
+                ? 'PDF Downloaded!'
+                : 'Export PDF'}
           </button>
         </div>
         {exportStatus && (
-          <p className="text-xs font-semibold text-[var(--brand-primary)] pt-0.5">
-            {exportStatus}
-          </p>
+          <div
+            className={`rounded-xl px-3 py-2 flex items-center gap-2 text-xs font-semibold transition-all duration-200 ${
+              exportError
+                ? 'bg-[var(--status-expense)]/10 border border-[var(--status-expense)]/30 text-[var(--status-expense)]'
+                : 'bg-[var(--brand-soft)]/70 border border-[var(--brand-primary)]/35 text-[var(--brand-primary)]'
+            }`}
+          >
+            {exportError ? (
+              <AlertCircle className="w-4 h-4 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            )}
+            <span className="truncate">{exportStatus}</span>
+          </div>
         )}
       </section>
+
+      {toastVisible && exportStatus && (
+        <div
+          className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[calc(100%-2rem)] rounded-2xl px-4 py-3 bg-[var(--bg-surface)] shadow-lg border flex items-center justify-between gap-3 ${
+            exportError
+              ? 'border-[var(--status-expense)]/40 text-[var(--status-expense)]'
+              : 'border-[var(--brand-primary)]/50 text-[var(--brand-primary)]'
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            {exportError ? (
+              <AlertCircle className="w-4 h-4 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            )}
+            <p className="text-xs font-semibold truncate">{exportStatus}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setToastVisible(false)}
+            className="text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+          >
+            OK
+          </button>
+        </div>
+      )}
     </div>
   );
 }

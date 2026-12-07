@@ -2,8 +2,12 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import {
   Bell,
   BookOpen,
+  Check,
   ChevronRight,
+  Copy,
   Download,
+  ExternalLink,
+  Globe,
   Info,
   Monitor,
   Moon,
@@ -20,6 +24,7 @@ import {
 } from '../../hooks/useSettings';
 import { CURRENCIES } from '../../utils/formatters';
 import {
+  buildBrowserSyncUrl,
   clearAllLocalData,
   exportBackupJSON,
   importBackupJSON,
@@ -32,6 +37,28 @@ interface SettingsViewProps {
   onOpenCategories: () => void;
 }
 
+const WEB_URL_STORAGE_KEY = 'pockitry_web_url_v1';
+
+function getDefaultWebAppUrl(): string {
+  try {
+    const saved = localStorage.getItem(WEB_URL_STORAGE_KEY);
+    if (saved) return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  const envUrl = (import.meta.env.VITE_WEB_APP_URL as string | undefined)?.trim();
+  if (envUrl) return envUrl;
+  if (
+    typeof window !== 'undefined' &&
+    window.location.protocol.startsWith('http') &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1'
+  ) {
+    return `${window.location.origin}${window.location.pathname}`;
+  }
+  return '';
+}
+
 export function SettingsView({ onOpenCategories }: SettingsViewProps) {
   const { settings, updateSettings, updateNotifications, resetSettings } = useSettings();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -40,6 +67,9 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
   const [backingUp, setBackingUp] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [webAppUrl, setWebAppUrl] = useState<string>(getDefaultWebAppUrl);
+  const [syncingBrowser, setSyncingBrowser] = useState(false);
+  const [copiedSyncLink, setCopiedSyncLink] = useState(false);
 
   const handleBackup = async () => {
     setActiveBackupAction('backup');
@@ -72,6 +102,43 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
     resetSettings();
     setConfirmClear(false);
     setStatusMsg('All local data has been cleared.');
+  };
+
+  const handleWebUrlChange = (value: string) => {
+    setWebAppUrl(value);
+    try {
+      localStorage.setItem(WEB_URL_STORAGE_KEY, value.trim());
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const handleOpenInBrowser = async () => {
+    setSyncingBrowser(true);
+    try {
+      const syncUrl = await buildBrowserSyncUrl(webAppUrl);
+      window.open(syncUrl, '_blank', 'noopener,noreferrer');
+      setStatusMsg('Opened browser with your encrypted-local #sync link.');
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : 'Could not build browser sync link.');
+    } finally {
+      setSyncingBrowser(false);
+    }
+  };
+
+  const handleCopySyncLink = async () => {
+    setSyncingBrowser(true);
+    try {
+      const syncUrl = await buildBrowserSyncUrl(webAppUrl);
+      await navigator.clipboard.writeText(syncUrl);
+      setCopiedSyncLink(true);
+      setStatusMsg('Sync link copied! Paste it into your phone browser.');
+      setTimeout(() => setCopiedSyncLink(false), 2500);
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : 'Could not copy sync link.');
+    } finally {
+      setSyncingBrowser(false);
+    }
   };
 
   const currencyOptions = Object.values(CURRENCIES).map((c) => ({
@@ -305,6 +372,53 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
               {statusMsg}
             </p>
           )}
+
+          {/* Continue in Browser (On-Device URL #sync) */}
+          <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+              <Globe className="w-4 h-4 text-[var(--brand-primary)] shrink-0" />
+              <span>Continue in Browser (Same Phone)</span>
+            </div>
+            <p className="text-[11.5px] text-[var(--text-muted)] leading-relaxed">
+              Transfers your exact data to your phone&apos;s browser using the URL <code className="font-mono">#hash</code>—stays 100% on this phone and is never sent to any server.
+            </p>
+            <input
+              type="url"
+              value={webAppUrl}
+              onChange={(e) => handleWebUrlChange(e.target.value)}
+              placeholder="https://your-domain.com/app/"
+              className="w-full px-3 py-2 rounded-xl bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--brand-primary)]"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={syncingBrowser || !webAppUrl.trim()}
+                onClick={handleOpenInBrowser}
+                className="p-2.5 rounded-xl bg-[var(--brand-primary)] text-white text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                Open in Browser
+              </button>
+              <button
+                type="button"
+                disabled={syncingBrowser || !webAppUrl.trim()}
+                onClick={handleCopySyncLink}
+                className="p-2.5 rounded-xl bg-[var(--bg-surface-muted)] text-[var(--text-primary)] text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              >
+                {copiedSyncLink ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
+                    Copy Sync Link
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
 
           {!confirmClear ? (
             <button

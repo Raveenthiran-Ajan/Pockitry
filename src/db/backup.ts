@@ -1,6 +1,6 @@
 import { db, type Budget, type Category, type SavingsGoal, type Transaction } from './database';
 import { seedDefaultCategories } from './seed';
-import type { CurrencyCode, DateFormatOption } from '../hooks/useSettings';
+import type { AppSettings, CurrencyCode, DateFormatOption } from '../hooks/useSettings';
 import { formatDate, getMonthLabel, getTodayISO } from '../utils/formatters';
 
 function blobToBase64(blob: Blob): Promise<string> {
@@ -549,7 +549,7 @@ export async function exportFinancialReportPDF(
   return saveExportedBlob(pdfBlob, pdfFilename, 'application/pdf');
 }
 
-interface BackupPayload {
+export interface BackupPayload {
   app: 'Pockitry';
   version: number;
   exportedAt: string;
@@ -557,9 +557,72 @@ interface BackupPayload {
   categories: Category[];
   budgets: Budget[];
   goals: SavingsGoal[];
+  settings?: Partial<AppSettings>;
+  onboarded?: boolean;
 }
 
-export async function exportBackupJSON(): Promise<string> {
+const SETTINGS_STORAGE_KEY = 'pockitry_settings_v1';
+const ONBOARDED_STORAGE_KEY = 'pockitry_onboarded_v1';
+const SYNC_HASH_PREFIX = '#sync=';
+
+function toBase64Url(bytes: Uint8Array): string {
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(encoded: string): Uint8Array {
+  const base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+  const pad = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4));
+  const binary = atob(base64 + pad);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+async function compressPayload(json: string): Promise<string> {
+  const rawBytes = new TextEncoder().encode(json);
+  if (typeof CompressionStream !== 'undefined') {
+    const stream = new Blob([rawBytes]).stream().pipeThrough(new CompressionStream('gzip'));
+    const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+    const tagged = new Uint8Array(compressed.length + 1);
+    tagged[0] = 1; // 1 = gzip
+    tagged.set(compressed, 1);
+    return toBase64Url(tagged);
+  }
+  const tagged = new Uint8Array(rawBytes.length + 1);
+  tagged[0] = 0; // 0 = raw utf-8
+  tagged.set(rawBytes, 1);
+  return toBase64Url(tagged);
+}
+
+async function decompressPayload(encoded: string): Promise<string> {
+  const tagged = fromBase64Url(encoded);
+  if (tagged.length < 2) {
+    throw new Error('Invalid sync payload.');
+  }
+  const mode = tagged[0];
+  const body = tagged.subarray(1);
+  if (mode === 1) {
+    if (typeof DecompressionStream === 'undefined') {
+      throw new Error('Browser does not support gzip decompression.');
+    }
+    const stream = new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const decompressed = await new Response(stream).arrayBuffer();
+    return new TextDecoder().decode(decompressed);
+  }
+  if (mode === 0) {
+    return new TextDecoder().decode(body);
+  }
+  throw new Error('Unsupported sync payload format.');
+}
+
+async function buildPayload(includeSettings: boolean): Promise<BackupPayload> {
   const [transactions, categories, budgets, goals] = await Promise.all([
     db.transactions.toArray(),
     db.categories.toArray(),
@@ -577,17 +640,24 @@ export async function exportBackupJSON(): Promise<string> {
     goals,
   };
 
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  return saveExportedBlob(blob, `pockitry-backup-${getTodayISO()}.json`, 'application/json');
+  if (includeSettings) {
+    try {
+      const rawSettings = localStorage.getItem(SETTINGS_STORAGE_KEY);
+      if (rawSettings) {
+        payload.settings = JSON.parse(rawSettings) as Partial<AppSettings>;
+      }
+      payload.onboarded = localStorage.getItem(ONBOARDED_STORAGE_KEY) === 'true';
+    } catch {
+      // Ignore localStorage read errors
+    }
+  }
+
+  return payload;
 }
 
-export async function importBackupJSON(file: File): Promise<{ count: number }> {
-  const raw = await file.text();
-  const text = raw.replace(/^\uFEFF/, '').trim();
-  const parsed = JSON.parse(text) as Partial<BackupPayload>;
-
+async function restorePayload(parsed: Partial<BackupPayload>): Promise<{ count: number }> {
   if (parsed.app !== 'Pockitry' || !Array.isArray(parsed.transactions)) {
-    throw new Error('Invalid Pockitry backup file.');
+    throw new Error('Invalid Pockitry backup payload.');
   }
 
   await db.transaction('rw', db.transactions, db.categories, db.budgets, db.goals, async () => {
@@ -613,7 +683,83 @@ export async function importBackupJSON(file: File): Promise<{ count: number }> {
     }
   });
 
+  if (parsed.settings && typeof parsed.settings === 'object') {
+    try {
+      const existingRaw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+      const existing = existingRaw ? (JSON.parse(existingRaw) as Partial<AppSettings>) : {};
+      localStorage.setItem(
+        SETTINGS_STORAGE_KEY,
+        JSON.stringify({
+          ...existing,
+          ...parsed.settings,
+          notifications: {
+            ...(existing.notifications ?? {}),
+            ...(parsed.settings.notifications ?? {}),
+          },
+        }),
+      );
+    } catch {
+      // Ignore localStorage write errors
+    }
+  }
+
+  if (parsed.onboarded) {
+    try {
+      localStorage.setItem(ONBOARDED_STORAGE_KEY, 'true');
+    } catch {
+      // Ignore localStorage write errors
+    }
+  }
+
   return { count: parsed.transactions.length };
+}
+
+export async function exportBackupJSON(): Promise<string> {
+  const payload = await buildPayload(false);
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  return saveExportedBlob(blob, `pockitry-backup-${getTodayISO()}.json`, 'application/json');
+}
+
+export async function importBackupJSON(file: File): Promise<{ count: number }> {
+  const raw = await file.text();
+  const text = raw.replace(/^\uFEFF/, '').trim();
+  const parsed = JSON.parse(text) as Partial<BackupPayload>;
+  return restorePayload(parsed);
+}
+
+export async function buildBrowserSyncUrl(baseUrl: string): Promise<string> {
+  const trimmed = baseUrl.trim().replace(/#.*$/, '');
+  if (!/^https?:\/\//i.test(trimmed)) {
+    throw new Error('Please enter a valid http:// or https:// web app URL.');
+  }
+  const payload = await buildPayload(true);
+  const encoded = await compressPayload(JSON.stringify(payload));
+  return `${trimmed}${SYNC_HASH_PREFIX}${encoded}`;
+}
+
+export async function parseBrowserSyncHash(hash: string): Promise<BackupPayload | null> {
+  if (!hash.startsWith(SYNC_HASH_PREFIX)) return null;
+  const encoded = hash.slice(SYNC_HASH_PREFIX.length).trim();
+  if (!encoded) return null;
+  const json = await decompressPayload(encoded);
+  const parsed = JSON.parse(json) as Partial<BackupPayload>;
+  if (parsed.app !== 'Pockitry' || !Array.isArray(parsed.transactions)) {
+    throw new Error('Invalid sync link data.');
+  }
+  return parsed as BackupPayload;
+}
+
+export async function applyBrowserSyncPayload(payload: BackupPayload): Promise<{ count: number }> {
+  return restorePayload(payload);
+}
+
+export async function hasExistingLocalData(): Promise<boolean> {
+  const [txCount, budgetCount, goalCount] = await Promise.all([
+    db.transactions.count(),
+    db.budgets.count(),
+    db.goals.count(),
+  ]);
+  return txCount > 0 || budgetCount > 0 || goalCount > 0;
 }
 
 export async function clearAllLocalData(): Promise<void> {
