@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useBackHandler } from '../../hooks/useBackHandler';
 
 interface AnchoredPopoverProps {
   open: boolean;
@@ -80,6 +81,8 @@ export function AnchoredPopover({
   children,
 }: AnchoredPopoverProps) {
   const [pos, setPos] = useState<PopoverStyle | null>(null);
+
+  useBackHandler(open, onClose, 40);
 
   useLayoutEffect(() => {
     if (!open) return;

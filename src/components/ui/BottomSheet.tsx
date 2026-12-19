@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { useBackHandler } from '../../hooks/useBackHandler';
 
 interface BottomSheetProps {
   open: boolean;
@@ -10,6 +11,8 @@ interface BottomSheetProps {
 }
 
 export function BottomSheet({ open, onClose, title, subtitle, children }: BottomSheetProps) {
+  useBackHandler(open, onClose, 20);
+
   useEffect(() => {
     if (!open) return;
     const prevOverflow = document.body.style.overflow;

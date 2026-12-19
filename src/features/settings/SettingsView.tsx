@@ -32,6 +32,7 @@ import {
 import { PremiumSelect } from '../../components/ui/PremiumSelect';
 import { PremiumSwitch } from '../../components/ui/PremiumSwitch';
 import { BottomSheet } from '../../components/ui/BottomSheet';
+import { useBackHandler } from '../../hooks/useBackHandler';
 
 interface SettingsViewProps {
   onOpenCategories: () => void;
@@ -70,6 +71,8 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
   const [webAppUrl, setWebAppUrl] = useState<string>(getDefaultWebAppUrl);
   const [syncingBrowser, setSyncingBrowser] = useState(false);
   const [copiedSyncLink, setCopiedSyncLink] = useState(false);
+
+  useBackHandler(confirmClear, () => setConfirmClear(false), 15);
 
   const handleBackup = async () => {
     setActiveBackupAction('backup');

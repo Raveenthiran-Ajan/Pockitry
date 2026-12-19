@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Pencil, Plus, Trash2, Check } from 'lucide-react';
 import { db, type Category } from '../../db/database';
 import { BottomSheet } from '../../components/ui/BottomSheet';
+import { useBackHandler } from '../../hooks/useBackHandler';
 import { CATEGORY_COLORS, CATEGORY_ICON_KEYS, CategoryIcon } from '../../utils/icons';
 
 interface CategoryManagerModalProps {
@@ -19,6 +20,15 @@ export function CategoryManagerModal({ open, onClose }: CategoryManagerModalProp
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('tag');
   const [color, setColor] = useState(CATEGORY_COLORS[0]);
+
+  useBackHandler(
+    open && showForm,
+    () => {
+      setShowForm(false);
+      setEditing(null);
+    },
+    30,
+  );
 
   const list = categories.filter((c) => c.type === tab);
 

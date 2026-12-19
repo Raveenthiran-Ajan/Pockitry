@@ -31,6 +31,7 @@ import { TransactionDetailModal } from '../features/transactions/TransactionDeta
 import { CategoryManagerModal } from '../features/categories/CategoryManagerModal';
 import { OnboardingView } from '../features/onboarding/OnboardingView';
 import { BottomSheet } from '../components/ui/BottomSheet';
+import { useBackHandler } from '../hooks/useBackHandler';
 
 type Tab = 'home' | 'transactions' | 'budgets' | 'insights' | 'settings';
 
@@ -162,6 +163,10 @@ export function App() {
   };
 
   const activeNavIndex = navItems.findIndex((item) => item.id === activeTab);
+
+  // Back button hierarchy: modals/popovers/forms (20-40) -> Notifications (10) -> Home tab (5) -> exit app
+  useBackHandler(onboarded && showNotifications, () => setShowNotifications(false), 10);
+  useBackHandler(onboarded && !showNotifications && activeTab !== 'home', () => setActiveTab('home'), 5);
 
   const completeOnboarding = () => {
     localStorage.setItem('pockitry_onboarded_v1', 'true');
