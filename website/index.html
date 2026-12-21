@@ -120,19 +120,9 @@
       </div>
     </header>
 
-    <!-- Hero with Emerald Half-Circle Backdrop & 5-Phone Mockup -->
-    <section class="relative overflow-hidden pt-8 pb-16 lg:pt-14 lg:pb-28">
-      <!-- Emerald Half-Circle / Curved Sweep Backdrop -->
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute -right-40 sm:-right-32 bottom-[-120px] lg:top-8 w-[500px] h-[500px] sm:w-[640px] sm:h-[640px] lg:w-[820px] lg:h-[820px] rounded-full bg-gradient-to-br from-emerald-200/70 via-teal-400/35 to-[#0F766E]/80 blur-[1px]"
-      ></div>
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute right-[-140px] bottom-[-200px] w-[420px] h-[420px] sm:w-[520px] sm:h-[520px] rounded-full bg-gradient-to-tr from-[#0F766E]/90 to-teal-300/40"
-      ></div>
-
-      <div class="relative max-w-7xl mx-auto px-4 sm:px-5 grid lg:grid-cols-12 gap-12 items-center">
+    <!-- Hero with Emerald Backdrop Behind 5-Phone Mockups -->
+    <section class="relative overflow-x-clip pt-8 pb-16 lg:pt-14 lg:pb-24">
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-5 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         <!-- Left Content -->
         <div class="lg:col-span-5 space-y-5 text-center lg:text-left">
           <h1 class="font-display text-[26px] sm:text-4xl lg:text-[40px] font-extrabold tracking-tight leading-[1.15] text-slate-900">
@@ -225,40 +215,49 @@
           </p>
         </div>
 
-        <!-- Right: 5 Uniform Same-Shape Real App Screenshot Mockups (Centered on Mobile & Desktop) -->
-        <div class="lg:col-span-7 w-full flex flex-col items-center justify-center relative pt-6 pb-8 sm:py-6 overflow-x-clip">
-          <div id="mockup-fan" class="flex items-center justify-center -space-x-9 sm:-space-x-20 lg:-space-x-24">
+        <!-- Right: 5 Uniform Same-Shape Real App Screenshot Mockups (Framed by Emerald Backdrop) -->
+        <div class="lg:col-span-7 w-full min-h-[340px] sm:min-h-[480px] lg:min-h-[540px] flex flex-col items-center justify-center relative py-14 sm:py-16 lg:py-20 overflow-visible">
+          <!-- Emerald Backdrop Scoped Strictly Behind Mockups (Never Overlaps Text) -->
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-x-0 sm:inset-x-2 inset-y-2 rounded-[2.5rem] bg-gradient-to-br from-emerald-200/65 via-teal-400/30 to-[#0F766E]/80 overflow-hidden"
+          >
+            <div class="absolute -right-16 -bottom-24 w-[280px] h-[280px] sm:w-[400px] sm:h-[400px] rounded-full bg-gradient-to-tr from-[#0F766E]/85 to-teal-300/40"></div>
+            <div class="absolute -left-20 -top-20 w-[220px] h-[220px] sm:w-[320px] sm:h-[320px] rounded-full bg-emerald-200/50 blur-[2px]"></div>
+          </div>
+
+          <div id="mockup-fan" class="relative z-10 flex items-center justify-center -space-x-10 sm:-space-x-20 lg:-space-x-24">
             <!-- 1. Ledger -->
-            <div data-mockup class="mockup-float mockup-float-d1 cursor-pointer relative z-10 w-[84px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[11px] sm:rounded-[26px] bg-slate-950 p-[3px] sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 -rotate-6 translate-y-2.5 sm:translate-y-4 scale-90 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
-              <div class="rounded-[8px] sm:rounded-[20px] overflow-hidden bg-[#090D16] aspect-[390/844]">
+            <div data-mockup class="mockup-float mockup-float-d1 cursor-pointer relative z-10 w-[92px] sm:w-[190px] lg:w-[200px] shrink-0 rounded-[12px] sm:rounded-[28px] bg-slate-950 p-[3px] sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 -rotate-6 translate-y-2.5 sm:translate-y-4 scale-90 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
+              <div class="rounded-[9px] sm:rounded-[22px] overflow-hidden bg-[#090D16] aspect-[390/844]">
                 <img src="./mockups/ledger.webp" alt="Pockitry Ledger screen" class="w-full h-full object-cover object-top" />
               </div>
             </div>
 
             <!-- 2. Plan & Investments -->
-            <div data-mockup class="mockup-float mockup-float-d2 cursor-pointer relative z-20 w-[84px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[11px] sm:rounded-[26px] bg-slate-950 p-[3px] sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 -rotate-3 translate-y-1 sm:translate-y-2 scale-95 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
-              <div class="rounded-[8px] sm:rounded-[20px] overflow-hidden bg-[#090D16] aspect-[390/844]">
+            <div data-mockup class="mockup-float mockup-float-d2 cursor-pointer relative z-20 w-[92px] sm:w-[190px] lg:w-[200px] shrink-0 rounded-[12px] sm:rounded-[28px] bg-slate-950 p-[3px] sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 -rotate-3 translate-y-1 sm:translate-y-2 scale-95 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
+              <div class="rounded-[9px] sm:rounded-[22px] overflow-hidden bg-[#090D16] aspect-[390/844]">
                 <img src="./mockups/budgets.webp" alt="Pockitry Plan &amp; Investments screen" class="w-full h-full object-cover object-top" />
               </div>
             </div>
 
             <!-- 3. Home (Center Front) -->
-            <div data-mockup class="mockup-float mockup-float-d3 cursor-pointer relative z-30 w-[84px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[11px] sm:rounded-[26px] bg-slate-950 p-[3px] sm:p-1.5 shadow-[0_25px_60px_-15px_rgba(15,23,42,0.6)] border border-slate-600 sm:border-2 scale-100 hover:z-40 hover:scale-105 transition-all duration-300">
-              <div class="rounded-[8px] sm:rounded-[20px] overflow-hidden bg-[#090D16] aspect-[390/844]">
+            <div data-mockup class="mockup-float mockup-float-d3 cursor-pointer relative z-30 w-[92px] sm:w-[190px] lg:w-[200px] shrink-0 rounded-[12px] sm:rounded-[28px] bg-slate-950 p-[3px] sm:p-1.5 shadow-[0_25px_60px_-15px_rgba(15,23,42,0.6)] border border-slate-600 sm:border-2 scale-100 hover:z-40 hover:scale-105 transition-all duration-300">
+              <div class="rounded-[9px] sm:rounded-[22px] overflow-hidden bg-[#090D16] aspect-[390/844]">
                 <img src="./mockups/home.webp" alt="Pockitry Home Dashboard screen" class="w-full h-full object-cover object-top" />
               </div>
             </div>
 
             <!-- 4. Insights -->
-            <div data-mockup class="mockup-float mockup-float-d4 cursor-pointer relative z-20 w-[84px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[11px] sm:rounded-[26px] bg-slate-950 p-[3px] sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 rotate-3 translate-y-1 sm:translate-y-2 scale-95 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
-              <div class="rounded-[8px] sm:rounded-[20px] overflow-hidden bg-[#090D16] aspect-[390/844]">
+            <div data-mockup class="mockup-float mockup-float-d4 cursor-pointer relative z-20 w-[92px] sm:w-[190px] lg:w-[200px] shrink-0 rounded-[12px] sm:rounded-[28px] bg-slate-950 p-[3px] sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 rotate-3 translate-y-1 sm:translate-y-2 scale-95 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
+              <div class="rounded-[9px] sm:rounded-[22px] overflow-hidden bg-[#090D16] aspect-[390/844]">
                 <img src="./mockups/insights.webp" alt="Pockitry Insights screen" class="w-full h-full object-cover object-top" />
               </div>
             </div>
 
             <!-- 5. Settings -->
-            <div data-mockup class="mockup-float mockup-float-d5 cursor-pointer relative z-10 w-[84px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[11px] sm:rounded-[26px] bg-slate-950 p-[3px] sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 rotate-6 translate-y-2.5 sm:translate-y-4 scale-90 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
-              <div class="rounded-[8px] sm:rounded-[20px] overflow-hidden bg-[#090D16] aspect-[390/844]">
+            <div data-mockup class="mockup-float mockup-float-d5 cursor-pointer relative z-10 w-[92px] sm:w-[190px] lg:w-[200px] shrink-0 rounded-[12px] sm:rounded-[28px] bg-slate-950 p-[3px] sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 rotate-6 translate-y-2.5 sm:translate-y-4 scale-90 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
+              <div class="rounded-[9px] sm:rounded-[22px] overflow-hidden bg-[#090D16] aspect-[390/844]">
                 <img src="./mockups/settings.webp" alt="Pockitry Settings screen" class="w-full h-full object-cover object-top" />
               </div>
             </div>
@@ -529,18 +528,28 @@
           });
         });
 
-        // Tap-to-zoom interaction for phone mockups
+        // Tap-to-center-and-zoom interaction for phone mockups
+        const fan = document.getElementById('mockup-fan');
         const mockups = document.querySelectorAll('[data-mockup]');
-        const activeClasses = ['!z-50', '!rotate-0', '!translate-y-0', '!scale-[2.25]', 'sm:!scale-[1.35]', 'mockup-paused'];
+        const activeClasses = ['!z-50', '!rotate-0', '!translate-y-0', '!scale-[2.05]', 'sm:!scale-[1.3]', 'mockup-paused'];
         const clearActive = () => {
-          mockups.forEach((m) => m.classList.remove(...activeClasses));
+          mockups.forEach((m) => {
+            m.classList.remove(...activeClasses);
+            m.style.translate = '';
+          });
         };
         mockups.forEach((m) => {
           m.addEventListener('click', (e) => {
             e.stopPropagation();
             const isActive = m.classList.contains('!z-50');
             clearActive();
-            if (!isActive) m.classList.add(...activeClasses);
+            if (!isActive && fan) {
+              const fanRect = fan.getBoundingClientRect();
+              const cardRect = m.getBoundingClientRect();
+              const deltaX = fanRect.left + fanRect.width / 2 - (cardRect.left + cardRect.width / 2);
+              m.style.translate = `${deltaX.toFixed(1)}px 0px`;
+              m.classList.add(...activeClasses);
+            }
           });
         });
         document.addEventListener('click', clearActive);
