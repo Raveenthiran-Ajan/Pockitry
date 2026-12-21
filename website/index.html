@@ -49,6 +49,33 @@
         },
       };
     </script>
+    <style>
+      @keyframes mockupFloat {
+        0%, 100% {
+          translate: 0 0;
+        }
+        50% {
+          translate: 0 -8px;
+        }
+      }
+      .mockup-float {
+        animation: mockupFloat 4.2s ease-in-out infinite;
+      }
+      .mockup-float-d1 { animation-delay: 0s; }
+      .mockup-float-d2 { animation-delay: 0.6s; }
+      .mockup-float-d3 { animation-delay: 1.2s; }
+      .mockup-float-d4 { animation-delay: 1.8s; }
+      .mockup-float-d5 { animation-delay: 2.4s; }
+      #mockup-fan:hover .mockup-float,
+      .mockup-float.mockup-paused {
+        animation-play-state: paused;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mockup-float {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body class="bg-[#F6F8F7] text-slate-900 antialiased selection:bg-teal-200 selection:text-teal-950 overflow-x-hidden">
     <!-- Navbar -->
@@ -114,7 +141,7 @@
           </h1>
 
           <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-md mx-auto lg:mx-0">
-            Log income and expenses in seconds, plan budgets &amp; savings goals, track share investments with auto profit &amp; return %, and export auditor-grade PDF statements — all stored 100% on your phone.
+            Log income and expenses in seconds, plan budgets &amp; savings goals, track share investments with auto profit &amp; return %, and export auditor-grade PDF statements - all stored 100% on your phone.
           </p>
 
           <!-- Feature Highlights -->
@@ -200,43 +227,42 @@
 
         <!-- Right: 5 Uniform Same-Shape Real App Screenshot Mockups (Centered on Mobile & Desktop) -->
         <div class="lg:col-span-7 w-full flex flex-col items-center justify-center relative pt-6 pb-8 sm:py-6 overflow-x-clip">
-          <div id="mockup-fan" class="flex items-center justify-center -space-x-8 sm:-space-x-20 lg:-space-x-24">
+          <div id="mockup-fan" class="flex items-center justify-center -space-x-9 sm:-space-x-20 lg:-space-x-24">
             <!-- 1. Ledger -->
-            <div data-mockup class="cursor-pointer relative z-10 w-[78px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[11px] sm:rounded-[26px] bg-slate-950 p-[3px] sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 -rotate-6 translate-y-2.5 sm:translate-y-4 scale-90 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
+            <div data-mockup class="mockup-float mockup-float-d1 cursor-pointer relative z-10 w-[84px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[11px] sm:rounded-[26px] bg-slate-950 p-[3px] sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 -rotate-6 translate-y-2.5 sm:translate-y-4 scale-90 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
               <div class="rounded-[8px] sm:rounded-[20px] overflow-hidden bg-[#090D16] aspect-[390/844]">
                 <img src="./mockups/ledger.webp" alt="Pockitry Ledger screen" class="w-full h-full object-cover object-top" />
               </div>
             </div>
 
             <!-- 2. Plan & Investments -->
-            <div data-mockup class="cursor-pointer relative z-20 w-[78px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[11px] sm:rounded-[26px] bg-slate-950 p-[3px] sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 -rotate-3 translate-y-1 sm:translate-y-2 scale-95 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
+            <div data-mockup class="mockup-float mockup-float-d2 cursor-pointer relative z-20 w-[84px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[11px] sm:rounded-[26px] bg-slate-950 p-[3px] sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 -rotate-3 translate-y-1 sm:translate-y-2 scale-95 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
               <div class="rounded-[8px] sm:rounded-[20px] overflow-hidden bg-[#090D16] aspect-[390/844]">
                 <img src="./mockups/budgets.webp" alt="Pockitry Plan &amp; Investments screen" class="w-full h-full object-cover object-top" />
               </div>
             </div>
 
             <!-- 3. Home (Center Front) -->
-            <div data-mockup class="cursor-pointer relative z-30 w-[78px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[11px] sm:rounded-[26px] bg-slate-950 p-[3px] sm:p-1.5 shadow-[0_25px_60px_-15px_rgba(15,23,42,0.6)] border border-slate-600 sm:border-2 scale-100 hover:z-40 hover:scale-105 transition-all duration-300">
+            <div data-mockup class="mockup-float mockup-float-d3 cursor-pointer relative z-30 w-[84px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[11px] sm:rounded-[26px] bg-slate-950 p-[3px] sm:p-1.5 shadow-[0_25px_60px_-15px_rgba(15,23,42,0.6)] border border-slate-600 sm:border-2 scale-100 hover:z-40 hover:scale-105 transition-all duration-300">
               <div class="rounded-[8px] sm:rounded-[20px] overflow-hidden bg-[#090D16] aspect-[390/844]">
                 <img src="./mockups/home.webp" alt="Pockitry Home Dashboard screen" class="w-full h-full object-cover object-top" />
               </div>
             </div>
 
             <!-- 4. Insights -->
-            <div data-mockup class="cursor-pointer relative z-20 w-[78px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[11px] sm:rounded-[26px] bg-slate-950 p-[3px] sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 rotate-3 translate-y-1 sm:translate-y-2 scale-95 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
+            <div data-mockup class="mockup-float mockup-float-d4 cursor-pointer relative z-20 w-[84px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[11px] sm:rounded-[26px] bg-slate-950 p-[3px] sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 rotate-3 translate-y-1 sm:translate-y-2 scale-95 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
               <div class="rounded-[8px] sm:rounded-[20px] overflow-hidden bg-[#090D16] aspect-[390/844]">
                 <img src="./mockups/insights.webp" alt="Pockitry Insights screen" class="w-full h-full object-cover object-top" />
               </div>
             </div>
 
             <!-- 5. Settings -->
-            <div data-mockup class="cursor-pointer relative z-10 w-[78px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[11px] sm:rounded-[26px] bg-slate-950 p-[3px] sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 rotate-6 translate-y-2.5 sm:translate-y-4 scale-90 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
+            <div data-mockup class="mockup-float mockup-float-d5 cursor-pointer relative z-10 w-[84px] sm:w-[175px] lg:w-[185px] shrink-0 rounded-[11px] sm:rounded-[26px] bg-slate-950 p-[3px] sm:p-1.5 shadow-2xl border border-slate-700/90 sm:border-2 rotate-6 translate-y-2.5 sm:translate-y-4 scale-90 hover:z-40 hover:scale-105 hover:rotate-0 transition-all duration-300">
               <div class="rounded-[8px] sm:rounded-[20px] overflow-hidden bg-[#090D16] aspect-[390/844]">
                 <img src="./mockups/settings.webp" alt="Pockitry Settings screen" class="w-full h-full object-cover object-top" />
               </div>
             </div>
           </div>
-          <p class="mt-4 text-[11px] text-slate-600 font-medium sm:hidden">Tap any screen to zoom</p>
         </div>
       </div>
     </section>
@@ -362,7 +388,7 @@
             <span class="text-[#0F766E] group-open:rotate-45 transition-transform">+</span>
           </summary>
           <p class="text-sm text-slate-600 mt-3 leading-relaxed">
-            Yes! Open the <strong>Plan → Investments</strong> tab to record share name, buy details (value, date, shares, invested amount), and optional sale details. Pockitry automatically calculates <strong>profit/loss and return percentage</strong> — including partial sales.
+            Yes! Open the <strong>Plan → Investments</strong> tab to record share name, buy details (value, date, shares, invested amount), and optional sale details. Pockitry automatically calculates <strong>profit/loss and return percentage</strong> - including partial sales.
           </p>
         </details>
 
@@ -505,7 +531,7 @@
 
         // Tap-to-zoom interaction for phone mockups
         const mockups = document.querySelectorAll('[data-mockup]');
-        const activeClasses = ['!z-50', '!rotate-0', '!translate-y-0', '!scale-[1.35]', 'sm:!scale-[1.12]'];
+        const activeClasses = ['!z-50', '!rotate-0', '!translate-y-0', '!scale-[2.25]', 'sm:!scale-[1.35]', 'mockup-paused'];
         const clearActive = () => {
           mockups.forEach((m) => m.classList.remove(...activeClasses));
         };
