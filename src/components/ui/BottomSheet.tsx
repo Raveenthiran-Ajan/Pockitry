@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useBackHandler } from '../../hooks/useBackHandler';
 
@@ -29,25 +30,25 @@ export function BottomSheet({ open, onClose, title, subtitle, children }: Bottom
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 backdrop-blur-[2px] animate-fadeIn sm:p-4"
+      className="fixed inset-0 z-[55] flex items-end justify-center bg-slate-950/50 backdrop-blur-[2px] animate-fadeIn"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
       <div
-        className="w-full max-w-full sm:max-w-[460px] max-h-[88dvh] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl shadow-2xl border-t sm:border border-[var(--border-subtle)] flex flex-col overflow-hidden animate-sheet-up pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:pb-0"
+        className="w-full max-w-[520px] max-h-[90dvh] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-t-3xl shadow-2xl border-t border-x border-[var(--border-subtle)] flex flex-col overflow-hidden animate-sheet-up pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drag handle */}
-        <div className="pt-2.5 pb-0.5 flex justify-center sm:hidden">
-          <div className="w-9 h-1 rounded-full bg-[var(--border-subtle)]" />
+        <div className="pt-2.5 pb-0.5 flex justify-center shrink-0">
+          <div className="w-10 h-1 rounded-full bg-[var(--border-subtle)]" />
         </div>
 
         {/* Header */}
-        <div className="px-4 pt-2.5 pb-2.5 border-b border-[var(--border-subtle)] flex items-center justify-between">
+        <div className="px-4 pt-2 pb-2.5 border-b border-[var(--border-subtle)] flex items-center justify-between shrink-0">
           <div>
             <h2 className="font-display text-base font-bold tracking-tight">{title}</h2>
             {subtitle && (
@@ -69,6 +70,7 @@ export function BottomSheet({ open, onClose, title, subtitle, children }: Bottom
           {children}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

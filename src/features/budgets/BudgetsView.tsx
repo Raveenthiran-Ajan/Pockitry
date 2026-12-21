@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   AlertTriangle,
@@ -25,11 +25,25 @@ import { LoansView } from '../loans/LoansView';
 interface BudgetsViewProps {
   monthKey: string;
   onChangeMonth: (next: string) => void;
+  subTab?: 'budgets' | 'goals' | 'investments' | 'loans';
+  onSubTabChange?: (next: 'budgets' | 'goals' | 'investments' | 'loans') => void;
+  addTrigger?: number;
 }
 
-export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
+export function BudgetsView({
+  monthKey,
+  onChangeMonth,
+  subTab: controlledSubTab,
+  onSubTabChange,
+  addTrigger = 0,
+}: BudgetsViewProps) {
   const { settings } = useSettings();
-  const [subTab, setSubTab] = useState<'budgets' | 'goals' | 'investments' | 'loans'>('budgets');
+  const [internalSubTab, setInternalSubTab] = useState<'budgets' | 'goals' | 'investments' | 'loans'>('budgets');
+  const subTab = controlledSubTab ?? internalSubTab;
+  const setSubTab = (next: 'budgets' | 'goals' | 'investments' | 'loans') => {
+    setInternalSubTab(next);
+    onSubTabChange?.(next);
+  };
   const [invAddTrigger, setInvAddTrigger] = useState(0);
   const [loanAddTrigger, setLoanAddTrigger] = useState(0);
 
@@ -133,6 +147,22 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
     setGoalColor(goal?.color ?? CATEGORY_COLORS[0]);
     setGoalModalOpen(true);
   };
+
+  useEffect(() => {
+    if (addTrigger <= 0) return;
+    if (subTab === 'budgets') {
+      const firstUnusedCat = expenseCategories.find(
+        (c) => !categoryBudgets.some((b) => b.categoryId === c.id),
+      );
+      openBudgetModal(!overallBudget ? 'overall' : (firstUnusedCat?.id ?? expenseCategories[0]?.id ?? 'overall'));
+    } else if (subTab === 'goals') {
+      openGoalModal();
+    } else if (subTab === 'investments') {
+      setInvAddTrigger((n) => n + 1);
+    } else {
+      setLoanAddTrigger((n) => n + 1);
+    }
+  }, [addTrigger]);
 
   const handleSaveGoal = async (e: FormEvent) => {
     e.preventDefault();
@@ -815,48 +845,6 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
           </button>
         </form>
       </BottomSheet>
-
-      {/* Sticky Add Button (adapts to Budgets / Goals / Assets / Loans) */}
-      <div className="fixed bottom-[66px] inset-x-0 px-4 flex justify-end pointer-events-none z-20 md:bottom-8 md:right-8 md:left-auto animate-tab-in">
-        <button
-          type="button"
-          onClick={() => {
-            if (subTab === 'budgets') {
-              const firstUnusedCat = expenseCategories.find(
-                (c) => !categoryBudgets.some((b) => b.categoryId === c.id),
-              );
-              openBudgetModal(!overallBudget ? 'overall' : (firstUnusedCat?.id ?? expenseCategories[0]?.id ?? 'overall'));
-            } else if (subTab === 'goals') {
-              openGoalModal();
-            } else if (subTab === 'investments') {
-              setInvAddTrigger((n) => n + 1);
-            } else {
-              setLoanAddTrigger((n) => n + 1);
-            }
-          }}
-          aria-label={
-            subTab === 'budgets'
-              ? 'Add budget'
-              : subTab === 'goals'
-                ? 'Add savings goal'
-                : subTab === 'investments'
-                  ? 'Add investment'
-                  : 'Add loan'
-          }
-          title={
-            subTab === 'budgets'
-              ? 'Add Budget'
-              : subTab === 'goals'
-                ? 'New Goal'
-                : subTab === 'investments'
-                  ? 'Add Asset'
-                  : 'Add Loan'
-          }
-          className="pointer-events-auto w-12 h-12 rounded-2xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white flex items-center justify-center shadow-[0_8px_20px_-4px_rgba(15,118,110,0.45)] active:scale-95 transition-transform duration-150 cursor-pointer"
-        >
-          <Plus className="w-6 h-6" strokeWidth={2.4} />
-        </button>
-      </div>
     </div>
   );
 }

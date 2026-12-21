@@ -48,6 +48,8 @@ export function App() {
   const [txModalType, setTxModalType] = useState<'expense' | 'income'>('expense');
   const [txModalLockType, setTxModalLockType] = useState(false);
   const [ledgerTypeFilter, setLedgerTypeFilter] = useState<'all' | 'expense' | 'income'>('all');
+  const [planSubTab, setPlanSubTab] = useState<'budgets' | 'goals' | 'investments' | 'loans'>('budgets');
+  const [planAddTrigger, setPlanAddTrigger] = useState(0);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
   const [detailTx, setDetailTx] = useState<Transaction | null>(null);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
@@ -141,6 +143,10 @@ export function App() {
   };
 
   const handleFloatingAdd = () => {
+    if (activeTab === 'budgets') {
+      setPlanAddTrigger((n) => n + 1);
+      return;
+    }
     if (activeTab === 'transactions') {
       if (ledgerTypeFilter === 'expense') {
         openQuickAdd('expense', true);
@@ -402,7 +408,13 @@ export function App() {
                 )}
 
                 {activeTab === 'budgets' && (
-                  <BudgetsView monthKey={monthKey} onChangeMonth={setMonthKey} />
+                  <BudgetsView
+                    monthKey={monthKey}
+                    onChangeMonth={setMonthKey}
+                    subTab={planSubTab}
+                    onSubTabChange={setPlanSubTab}
+                    addTrigger={planAddTrigger}
+                  />
                 )}
 
                 {activeTab === 'insights' && <InsightsView monthKey={monthKey} />}
@@ -415,18 +427,26 @@ export function App() {
           </div>
         </main>
 
-        {/* Mobile-only Floating Quick Add Action (Home & Ledger only) */}
-        {!showNotifications && (activeTab === 'home' || activeTab === 'transactions') && (
-          <div className="md:hidden fixed bottom-[66px] inset-x-0 px-4 flex justify-end pointer-events-none z-20 animate-tab-in">
+        {/* Floating Quick Add Action (Home, Ledger & Plan — always pinned above scrolling) */}
+        {!showNotifications && (activeTab === 'home' || activeTab === 'transactions' || activeTab === 'budgets') && (
+          <div className="fixed bottom-[66px] md:bottom-8 inset-x-0 md:left-auto md:right-8 px-4 flex justify-end pointer-events-none z-30">
             <button
               type="button"
               onClick={handleFloatingAdd}
               aria-label={
-                activeTab === 'transactions' && ledgerTypeFilter === 'income'
-                  ? 'Add income'
-                  : activeTab === 'transactions' && ledgerTypeFilter === 'expense'
-                    ? 'Add expense'
-                    : 'Add transaction'
+                activeTab === 'budgets'
+                  ? planSubTab === 'budgets'
+                    ? 'Add budget'
+                    : planSubTab === 'goals'
+                      ? 'Add savings goal'
+                      : planSubTab === 'investments'
+                        ? 'Add asset'
+                        : 'Add loan'
+                  : activeTab === 'transactions' && ledgerTypeFilter === 'income'
+                    ? 'Add income'
+                    : activeTab === 'transactions' && ledgerTypeFilter === 'expense'
+                      ? 'Add expense'
+                      : 'Add transaction'
               }
               className={`pointer-events-auto w-12 h-12 rounded-2xl text-white flex items-center justify-center shadow-[0_8px_20px_-4px_rgba(15,118,110,0.45)] active:scale-95 transition-all duration-200 cursor-pointer ${
                 activeTab === 'transactions' && ledgerTypeFilter === 'expense'
