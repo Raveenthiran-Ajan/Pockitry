@@ -11,16 +11,22 @@ import { PremiumDatePicker } from '../../components/ui/PremiumDatePicker';
 
 interface TransactionsViewProps {
   onSelectTransaction: (tx: Transaction) => void;
-  onQuickAdd: (type: 'expense' | 'income') => void;
+  onQuickAdd: (type: 'expense' | 'income', lockType?: boolean) => void;
+  typeFilter: 'all' | 'expense' | 'income';
+  onTypeFilterChange: (next: 'all' | 'expense' | 'income') => void;
 }
 
-export function TransactionsView({ onSelectTransaction, onQuickAdd }: TransactionsViewProps) {
+export function TransactionsView({
+  onSelectTransaction,
+  onQuickAdd,
+  typeFilter,
+  onTypeFilterChange,
+}: TransactionsViewProps) {
   const { settings } = useSettings();
   const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
   const categories = useLiveQuery(() => db.categories.toArray(), []) ?? [];
 
   const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState<'all' | 'expense' | 'income'>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
   const [startDate, setStartDate] = useState('');
@@ -111,16 +117,35 @@ export function TransactionsView({ onSelectTransaction, onQuickAdd }: Transactio
           </button>
         </div>
 
-        {/* Type Tabs */}
-        <div className="grid grid-cols-3 p-1 rounded-2xl bg-[var(--bg-surface-muted)] md:w-72 shrink-0">
+        {/* Type Tabs with Smooth Sliding Pill */}
+        <div className="relative grid grid-cols-3 p-1 rounded-2xl bg-[var(--bg-surface-muted)] md:w-72 shrink-0">
+          <div
+            aria-hidden="true"
+            className="absolute inset-y-1 left-1 right-1 pointer-events-none"
+          >
+            <div
+              className="h-full w-1/3 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                transform: `translateX(${
+                  (['all', 'expense', 'income'].indexOf(typeFilter)) * 100
+                }%)`,
+              }}
+            >
+              <div className="w-full h-full rounded-xl bg-[var(--bg-surface)] shadow-xs" />
+            </div>
+          </div>
           {(['all', 'expense', 'income'] as const).map((t) => (
             <button
               key={t}
               type="button"
-              onClick={() => setTypeFilter(t)}
-              className={`py-2 rounded-xl text-xs font-semibold capitalize transition cursor-pointer ${
+              onClick={() => onTypeFilterChange(t)}
+              className={`relative z-10 py-2 rounded-xl text-xs font-semibold capitalize transition-colors duration-200 cursor-pointer ${
                 typeFilter === t
-                  ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                  ? t === 'expense'
+                    ? 'text-[var(--status-expense)]'
+                    : t === 'income'
+                      ? 'text-[var(--status-income)]'
+                      : 'text-[var(--text-primary)]'
                   : 'text-[var(--text-secondary)]'
               }`}
             >
@@ -228,6 +253,7 @@ export function TransactionsView({ onSelectTransaction, onQuickAdd }: Transactio
       )}
 
       {/* Grouped Transaction List */}
+      <div key={typeFilter} className="animate-tab-in">
       {grouped.length === 0 ? (
         <EmptyState
           icon={<ListOrdered className="w-6 h-6" />}
@@ -241,10 +267,19 @@ export function TransactionsView({ onSelectTransaction, onQuickAdd }: Transactio
             transactions.length === 0 ? (
               <button
                 type="button"
-                onClick={() => onQuickAdd('expense')}
+                onClick={() =>
+                  onQuickAdd(
+                    typeFilter === 'income' ? 'income' : 'expense',
+                    typeFilter !== 'all',
+                  )
+                }
                 className="px-4 py-2.5 rounded-xl bg-[var(--brand-primary)] text-white text-xs font-semibold cursor-pointer"
               >
-                Add Transaction
+                {typeFilter === 'income'
+                  ? 'Add Income'
+                  : typeFilter === 'expense'
+                    ? 'Add Expense'
+                    : 'Add Transaction'}
               </button>
             ) : undefined
           }
@@ -299,6 +334,7 @@ export function TransactionsView({ onSelectTransaction, onQuickAdd }: Transactio
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

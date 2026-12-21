@@ -36,11 +36,27 @@ export interface SavingsGoal {
   createdAt: number;
 }
 
+export interface Investment {
+  id?: number;
+  shareName: string;
+  buyPrice: number;
+  buyDate: string;
+  buyShares: number;
+  investedAmount: number;
+  sellPrice?: number;
+  sellDate?: string;
+  sellShares?: number;
+  soldAmount?: number;
+  note?: string;
+  createdAt: number;
+}
+
 class PockitryDatabase extends Dexie {
   transactions!: EntityTable<Transaction, 'id'>;
   categories!: EntityTable<Category, 'id'>;
   budgets!: EntityTable<Budget, 'id'>;
   goals!: EntityTable<SavingsGoal, 'id'>;
+  investments!: EntityTable<Investment, 'id'>;
 
   constructor() {
     super('PockitryDB');
@@ -49,6 +65,13 @@ class PockitryDatabase extends Dexie {
       categories: 'id, type',
       budgets: '++id, categoryId, month',
       goals: '++id, createdAt',
+    });
+    this.version(2).stores({
+      transactions: '++id, type, categoryId, date, createdAt',
+      categories: 'id, type',
+      budgets: '++id, categoryId, month',
+      goals: '++id, createdAt',
+      investments: '++id, shareName, buyDate, sellDate, createdAt',
     });
   }
 }

@@ -25,7 +25,7 @@ import { DualLineAreaChart } from '../../components/ui/TrendCharts';
 interface DashboardViewProps {
   monthKey: string;
   onChangeMonth: (next: string) => void;
-  onQuickAdd: (type: 'expense' | 'income') => void;
+  onQuickAdd: (type: 'expense' | 'income', lockType?: boolean) => void;
   onSelectTransaction: (tx: Transaction) => void;
   onViewAllTransactions: () => void;
 }
@@ -232,7 +232,7 @@ export function DashboardView({
         <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3">
           <button
             type="button"
-            onClick={() => onQuickAdd('expense')}
+            onClick={() => onQuickAdd('expense', true)}
             className="py-3 px-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center gap-2 text-sm font-semibold text-[var(--status-expense)] hover:bg-[var(--bg-surface-muted)] active:scale-[0.98] transition cursor-pointer shadow-xs"
           >
             <span className="w-7 h-7 rounded-lg bg-[var(--status-expense)]/10 flex items-center justify-center">
@@ -243,7 +243,7 @@ export function DashboardView({
 
           <button
             type="button"
-            onClick={() => onQuickAdd('income')}
+            onClick={() => onQuickAdd('income', true)}
             className="py-3 px-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center gap-2 text-sm font-semibold text-[var(--status-income)] hover:bg-[var(--bg-surface-muted)] active:scale-[0.98] transition cursor-pointer shadow-xs"
           >
             <span className="w-7 h-7 rounded-lg bg-[var(--status-income)]/10 flex items-center justify-center">

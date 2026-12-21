@@ -1,4 +1,4 @@
-import { db, type Budget, type Category, type SavingsGoal, type Transaction } from './database';
+import { db, type Budget, type Category, type Investment, type SavingsGoal, type Transaction } from './database';
 import { seedDefaultCategories } from './seed';
 import type { AppSettings, CurrencyCode, DateFormatOption } from '../hooks/useSettings';
 import { formatDate, getMonthLabel, getTodayISO } from '../utils/formatters';
@@ -557,6 +557,7 @@ export interface BackupPayload {
   categories: Category[];
   budgets: Budget[];
   goals: SavingsGoal[];
+  investments?: Investment[];
   settings?: Partial<AppSettings>;
   onboarded?: boolean;
 }
@@ -623,21 +624,23 @@ async function decompressPayload(encoded: string): Promise<string> {
 }
 
 async function buildPayload(includeSettings: boolean): Promise<BackupPayload> {
-  const [transactions, categories, budgets, goals] = await Promise.all([
+  const [transactions, categories, budgets, goals, investments] = await Promise.all([
     db.transactions.toArray(),
     db.categories.toArray(),
     db.budgets.toArray(),
     db.goals.toArray(),
+    db.investments.toArray(),
   ]);
 
   const payload: BackupPayload = {
     app: 'Pockitry',
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     transactions,
     categories,
     budgets,
     goals,
+    investments,
   };
 
   if (includeSettings) {
@@ -655,16 +658,17 @@ async function buildPayload(includeSettings: boolean): Promise<BackupPayload> {
   return payload;
 }
 
-async function restorePayload(parsed: Partial<BackupPayload>): Promise<{ count: number }> {
+async function restorePayload(parsed: Partial<BackupPayload>): Promise<{ count: number; investmentCount: number }> {
   if (parsed.app !== 'Pockitry' || !Array.isArray(parsed.transactions)) {
     throw new Error('Invalid Pockitry backup payload.');
   }
 
-  await db.transaction('rw', db.transactions, db.categories, db.budgets, db.goals, async () => {
+  await db.transaction('rw', [db.transactions, db.categories, db.budgets, db.goals, db.investments], async () => {
     await db.transactions.clear();
     await db.categories.clear();
     await db.budgets.clear();
     await db.goals.clear();
+    await db.investments.clear();
 
     if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
       await db.categories.bulkPut(parsed.categories);
@@ -680,6 +684,9 @@ async function restorePayload(parsed: Partial<BackupPayload>): Promise<{ count: 
     }
     if (Array.isArray(parsed.goals) && parsed.goals.length > 0) {
       await db.goals.bulkPut(parsed.goals);
+    }
+    if (Array.isArray(parsed.investments) && parsed.investments.length > 0) {
+      await db.investments.bulkPut(parsed.investments);
     }
   });
 
@@ -711,7 +718,10 @@ async function restorePayload(parsed: Partial<BackupPayload>): Promise<{ count: 
     }
   }
 
-  return { count: parsed.transactions.length };
+  return {
+    count: parsed.transactions.length,
+    investmentCount: Array.isArray(parsed.investments) ? parsed.investments.length : 0,
+  };
 }
 
 export async function exportBackupJSON(): Promise<string> {
@@ -720,7 +730,7 @@ export async function exportBackupJSON(): Promise<string> {
   return saveExportedBlob(blob, `pockitry-backup-${getTodayISO()}.json`, 'application/json');
 }
 
-export async function importBackupJSON(file: File): Promise<{ count: number }> {
+export async function importBackupJSON(file: File): Promise<{ count: number; investmentCount: number }> {
   const raw = await file.text();
   const text = raw.replace(/^\uFEFF/, '').trim();
   const parsed = JSON.parse(text) as Partial<BackupPayload>;
@@ -749,25 +759,27 @@ export async function parseBrowserSyncHash(hash: string): Promise<BackupPayload 
   return parsed as BackupPayload;
 }
 
-export async function applyBrowserSyncPayload(payload: BackupPayload): Promise<{ count: number }> {
+export async function applyBrowserSyncPayload(payload: BackupPayload): Promise<{ count: number; investmentCount: number }> {
   return restorePayload(payload);
 }
 
 export async function hasExistingLocalData(): Promise<boolean> {
-  const [txCount, budgetCount, goalCount] = await Promise.all([
+  const [txCount, budgetCount, goalCount, invCount] = await Promise.all([
     db.transactions.count(),
     db.budgets.count(),
     db.goals.count(),
+    db.investments.count(),
   ]);
-  return txCount > 0 || budgetCount > 0 || goalCount > 0;
+  return txCount > 0 || budgetCount > 0 || goalCount > 0 || invCount > 0;
 }
 
 export async function clearAllLocalData(): Promise<void> {
-  await db.transaction('rw', db.transactions, db.categories, db.budgets, db.goals, async () => {
+  await db.transaction('rw', [db.transactions, db.categories, db.budgets, db.goals, db.investments], async () => {
     await db.transactions.clear();
     await db.categories.clear();
     await db.budgets.clear();
     await db.goals.clear();
+    await db.investments.clear();
   });
   await seedDefaultCategories();
 }

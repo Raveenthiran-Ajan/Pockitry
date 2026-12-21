@@ -1,14 +1,17 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import {
   Bell,
+  BellRing,
   BookOpen,
   Check,
+  CheckCircle2,
   ChevronRight,
   Copy,
   Download,
   ExternalLink,
   Globe,
   Info,
+  Loader2,
   Monitor,
   Moon,
   Sun,
@@ -64,8 +67,11 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
   const { settings, updateSettings, updateNotifications, resetSettings } = useSettings();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [statusMsg, setStatusMsg] = useState('');
-  const [activeBackupAction, setActiveBackupAction] = useState<'backup' | 'restore' | null>(null);
-  const [backingUp, setBackingUp] = useState(false);
+  const [statusType, setStatusType] = useState<'success' | 'error' | 'info'>('info');
+  const [backupState, setBackupState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [restoreState, setRestoreState] = useState<'idle' | 'uploading' | 'restored'>('idle');
+  const [restoreProgress, setRestoreProgress] = useState(0);
+  const [notifStatus, setNotifStatus] = useState<string>('');
   const [confirmClear, setConfirmClear] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [webAppUrl, setWebAppUrl] = useState<string>(getDefaultWebAppUrl);
@@ -75,26 +81,55 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
   useBackHandler(confirmClear, () => setConfirmClear(false), 15);
 
   const handleBackup = async () => {
-    setActiveBackupAction('backup');
-    setBackingUp(true);
+    setBackupState('saving');
+    setRestoreState('idle');
+    setStatusMsg('');
     try {
       const filename = await exportBackupJSON();
-      setStatusMsg(`Backup saved to Downloads: ${filename}`);
+      setBackupState('saved');
+      setStatusType('success');
+      setStatusMsg(`Backup completed! Saved as ${filename}`);
+      setTimeout(() => setBackupState('idle'), 4500);
     } catch {
+      setBackupState('idle');
+      setStatusType('error');
       setStatusMsg('Could not save backup file.');
-    } finally {
-      setBackingUp(false);
     }
   };
 
   const handleRestore = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setActiveBackupAction('restore');
+    setRestoreState('uploading');
+    setBackupState('idle');
+    setRestoreProgress(20);
+    setStatusMsg('');
+
+    const progressTimer = window.setInterval(() => {
+      setRestoreProgress((prev) => (prev >= 88 ? prev : prev + 14));
+    }, 140);
+
     try {
-      const res = await importBackupJSON(file);
-      setStatusMsg(`Restored ${res.count} transactions from backup.`);
+      // Brief minimum animation so users clearly see the upload/restore progress
+      const [res] = await Promise.all([
+        importBackupJSON(file),
+        new Promise((resolve) => setTimeout(resolve, 650)),
+      ]);
+      window.clearInterval(progressTimer);
+      setRestoreProgress(100);
+      setRestoreState('restored');
+      setStatusType('success');
+      const invPart = res.investmentCount > 0 ? ` and ${res.investmentCount} investments` : '';
+      setStatusMsg(`Restore successful! Loaded ${res.count} transactions${invPart}.`);
+      setTimeout(() => {
+        setRestoreState('idle');
+        setRestoreProgress(0);
+      }, 4500);
     } catch {
+      window.clearInterval(progressTimer);
+      setRestoreProgress(0);
+      setRestoreState('idle');
+      setStatusType('error');
       setStatusMsg('Could not restore file. Please select a valid Pockitry backup.');
     }
     e.target.value = '';
@@ -104,7 +139,89 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
     await clearAllLocalData();
     resetSettings();
     setConfirmClear(false);
+    setStatusType('info');
     setStatusMsg('All local data has been cleared.');
+  };
+
+  const handleTestOutsideNotification = async () => {
+    const title = 'Pockitry Alert';
+    const message = 'Outside-app notifications are enabled! You will get budget, goal, and summary reminders.';
+
+    const plugin = (
+      window as unknown as {
+        Capacitor?: {
+          Plugins?: {
+            PockitryBars?: {
+              requestNotificationPermission?: () => Promise<{ granted: boolean }>;
+              showNotification?: (opts: {
+                id: string;
+                title: string;
+                message: string;
+                level: string;
+              }) => Promise<{ shown: boolean }>;
+              scheduleDailyCheck?: () => Promise<{ scheduled: boolean }>;
+            };
+          };
+        };
+      }
+    ).Capacitor?.Plugins?.PockitryBars;
+
+    if (plugin?.showNotification) {
+      try {
+        if (plugin.requestNotificationPermission) {
+          await plugin.requestNotificationPermission();
+        }
+        const res = await plugin.showNotification({
+          id: `test-${Date.now()}`,
+          title,
+          message,
+          level: 'info',
+        });
+        if (plugin.scheduleDailyCheck) {
+          await plugin.scheduleDailyCheck().catch(() => {});
+        }
+        setNotifStatus(
+          res.shown
+            ? 'Test notification sent! Check your phone notification shade.'
+            : 'Please allow notification permission for Pockitry in Android Settings.',
+        );
+      } catch {
+        setNotifStatus('Could not send system notification. Check app notification settings.');
+      }
+      return;
+    }
+
+    if (typeof Notification === 'undefined') {
+      setNotifStatus('This browser does not support system notifications.');
+      return;
+    }
+
+    let perm = Notification.permission;
+    if (perm === 'default') {
+      perm = await Notification.requestPermission();
+    }
+
+    if (perm !== 'granted') {
+      setNotifStatus('Notifications are blocked. Allow them in your browser site settings.');
+      return;
+    }
+
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        await reg.showNotification(title, {
+          body: message,
+          icon: '/icons/icon-192.webp',
+          badge: '/icons/icon-192.webp',
+          tag: 'pockitry-test',
+        });
+      } else {
+        new Notification(title, { body: message, tag: 'pockitry-test' });
+      }
+      setNotifStatus('Test notification sent to your device!');
+    } catch {
+      setNotifStatus('Could not display browser notification.');
+    }
   };
 
   const handleWebUrlChange = (value: string) => {
@@ -165,8 +282,17 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
   return (
     <div className="space-y-5">
       {statusMsg && (
-        <div className="rounded-2xl p-3.5 bg-[var(--brand-soft)]/50 border border-[var(--brand-primary)]/30 text-[var(--brand-primary)] text-xs font-semibold">
-          {statusMsg}
+        <div
+          className={`rounded-2xl p-3.5 text-xs font-semibold flex items-center gap-2 border ${
+            statusType === 'success'
+              ? 'bg-emerald-500/12 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+              : statusType === 'error'
+                ? 'bg-[var(--status-expense)]/10 border-[var(--status-expense)]/30 text-[var(--status-expense)]'
+                : 'bg-[var(--brand-soft)]/50 border-[var(--brand-primary)]/30 text-[var(--brand-primary)]'
+          }`}
+        >
+          {statusType === 'success' && <CheckCircle2 className="w-4 h-4 shrink-0" />}
+          <span>{statusMsg}</span>
         </div>
       )}
 
@@ -218,7 +344,22 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
             <p className="text-xs font-semibold text-[var(--text-secondary)]">
               Appearance
             </p>
-            <div className="grid grid-cols-3 p-1 rounded-2xl bg-[var(--bg-surface-muted)]">
+            <div className="relative grid grid-cols-3 p-1 rounded-2xl bg-[var(--bg-surface-muted)]">
+              <div
+                aria-hidden="true"
+                className="absolute inset-y-1 left-1 right-1 pointer-events-none"
+              >
+                <div
+                  className="h-full w-1/3 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  style={{
+                    transform: `translateX(${
+                      (['light', 'dark', 'system'].indexOf(settings.theme)) * 100
+                    }%)`,
+                  }}
+                >
+                  <div className="w-full h-full rounded-xl bg-[var(--bg-surface)] shadow-xs" />
+                </div>
+              </div>
               {(
                 [
                   { id: 'light', label: 'Light', icon: Sun },
@@ -233,9 +374,9 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
                     key={item.id}
                     type="button"
                     onClick={() => updateSettings({ theme: item.id })}
-                    className={`py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                    className={`relative z-10 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-200 cursor-pointer ${
                       active
-                        ? 'bg-[var(--bg-surface)] text-[var(--brand-primary)] shadow-xs'
+                        ? 'text-[var(--brand-primary)]'
                         : 'text-[var(--text-secondary)]'
                     }`}
                   >
@@ -317,6 +458,21 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
               </div>
             );
           })}
+          <div className="p-3.5 space-y-2">
+            <button
+              type="button"
+              onClick={handleTestOutsideNotification}
+              className="w-full py-2.5 px-3 rounded-xl bg-[var(--bg-surface-muted)] hover:opacity-90 text-xs font-semibold flex items-center justify-center gap-2 text-[var(--brand-primary)] cursor-pointer transition"
+            >
+              <BellRing className="w-4 h-4" />
+              Enable &amp; Test Outside-App Alert
+            </button>
+            {notifStatus && (
+              <p className="text-[11.5px] font-medium text-[var(--text-secondary)] text-center">
+                {notifStatus}
+              </p>
+            )}
+          </div>
         </div>
       </section>
 
@@ -330,36 +486,61 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
-              disabled={backingUp}
+              disabled={backupState === 'saving' || restoreState === 'uploading'}
               onClick={handleBackup}
-              className={`p-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 disabled:opacity-60 cursor-pointer ${
-                activeBackupAction === 'backup'
-                  ? 'bg-[var(--brand-primary)] text-white'
-                  : 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)] hover:opacity-90'
+              className={`p-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 disabled:opacity-70 cursor-pointer active:scale-[0.98] ${
+                backupState === 'saved'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : backupState === 'saving'
+                    ? 'bg-[var(--brand-primary)] text-white'
+                    : 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)] hover:opacity-90'
               }`}
             >
-              <Download
-                className={`w-4 h-4 ${
-                  activeBackupAction === 'backup' ? 'text-white' : 'text-[var(--brand-primary)]'
-                }`}
-              />
-              {backingUp ? 'Saving...' : activeBackupAction === 'backup' ? 'Backup Saved' : 'Backup Data'}
+              {backupState === 'saving' ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Saving...
+                </>
+              ) : backupState === 'saved' ? (
+                <>
+                  <CheckCircle2 className="w-4 h-4" />
+                  Backed Up!
+                </>
+              ) : (
+                <>
+                  <Download className="w-4 h-4 text-[var(--brand-primary)]" />
+                  Backup Data
+                </>
+              )}
             </button>
             <button
               type="button"
+              disabled={restoreState === 'uploading' || backupState === 'saving'}
               onClick={() => fileInputRef.current?.click()}
-              className={`p-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 cursor-pointer ${
-                activeBackupAction === 'restore'
-                  ? 'bg-[var(--brand-primary)] text-white'
-                  : 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)] hover:opacity-90'
+              className={`p-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 disabled:opacity-70 cursor-pointer active:scale-[0.98] ${
+                restoreState === 'restored'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : restoreState === 'uploading'
+                    ? 'bg-[var(--brand-primary)] text-white'
+                    : 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)] hover:opacity-90'
               }`}
             >
-              <Upload
-                className={`w-4 h-4 ${
-                  activeBackupAction === 'restore' ? 'text-white' : 'text-[var(--brand-primary)]'
-                }`}
-              />
-              Restore Data
+              {restoreState === 'uploading' ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Restoring...
+                </>
+              ) : restoreState === 'restored' ? (
+                <>
+                  <CheckCircle2 className="w-4 h-4" />
+                  Restored!
+                </>
+              ) : (
+                <>
+                  <Upload className="w-4 h-4 text-[var(--brand-primary)]" />
+                  Restore Data
+                </>
+              )}
             </button>
             <input
               ref={fileInputRef}
@@ -370,9 +551,36 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
             />
           </div>
 
+          {restoreState === 'uploading' && (
+            <div className="rounded-xl p-3 bg-[var(--bg-surface-muted)] space-y-2">
+              <div className="flex items-center justify-between text-[11.5px] font-semibold">
+                <span className="flex items-center gap-1.5 text-[var(--brand-primary)]">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  Uploading &amp; restoring backup...
+                </span>
+                <span className="tabular-nums text-[var(--text-secondary)]">{restoreProgress}%</span>
+              </div>
+              <div className="h-1.5 rounded-full bg-[var(--border-subtle)] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[var(--brand-primary)] transition-all duration-150"
+                  style={{ width: `${restoreProgress}%` }}
+                />
+              </div>
+            </div>
+          )}
+
           {statusMsg && (
-            <p className="text-xs font-semibold text-[var(--brand-primary)] px-0.5">
-              {statusMsg}
+            <p
+              className={`text-xs font-semibold px-0.5 flex items-center gap-1.5 ${
+                statusType === 'success'
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : statusType === 'error'
+                    ? 'text-[var(--status-expense)]'
+                    : 'text-[var(--brand-primary)]'
+              }`}
+            >
+              {statusType === 'success' && <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />}
+              <span>{statusMsg}</span>
             </p>
           )}
 
@@ -524,10 +732,10 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
 
           <div className="rounded-2xl p-3.5 bg-[var(--bg-surface-muted)] space-y-1">
             <p className="font-display text-sm font-bold text-[var(--text-primary)]">
-              2. Budgets &amp; Savings Goals
+              2. Budgets, Goals &amp; Investments
             </p>
             <p>
-              Open the <strong>Budgets</strong> tab to set an overall monthly cap or per-category limits. Pockitry alerts you in Notifications when you reach your warning threshold (default 80%) or exceed a limit.
+              Open the <strong>Plan</strong> tab to set monthly budgets, track savings goals, and log share buy/sell investments with automatic profit and return % calculations.
             </p>
           </div>
 

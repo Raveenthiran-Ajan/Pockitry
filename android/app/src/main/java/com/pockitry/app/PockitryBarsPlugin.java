@@ -9,6 +9,7 @@ import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -44,18 +45,29 @@ public class PockitryBarsPlugin extends Plugin {
     private static Boolean lastIsDark = null;
 
     private void ensureNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm != null && nm.getNotificationChannel(CHANNEL_ID) == null) {
-                NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID,
-                    "Pockitry Alerts & Summaries",
-                    NotificationManager.IMPORTANCE_DEFAULT
-                );
-                channel.setDescription("Budget alerts, savings goal updates, and completed period summaries");
-                nm.createNotificationChannel(channel);
-            }
-        }
+        AlertReminderReceiver.ensureChannel(getContext());
+    }
+
+    @PluginMethod
+    public void scheduleDailyCheck(PluginCall call) {
+        AlertReminderReceiver.scheduleDailyAlarm(getContext());
+        JSObject ret = new JSObject();
+        ret.put("scheduled", true);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void syncPendingAlerts(PluginCall call) {
+        String alertsJson = call.getString("alertsJson", "[]");
+        SharedPreferences prefs = getContext().getSharedPreferences(
+            AlertReminderReceiver.PREFS_NAME,
+            Context.MODE_PRIVATE
+        );
+        prefs.edit().putString(AlertReminderReceiver.KEY_PENDING_ALERTS, alertsJson).apply();
+        AlertReminderReceiver.scheduleDailyAlarm(getContext());
+        JSObject ret = new JSObject();
+        ret.put("synced", true);
+        call.resolve(ret);
     }
 
     private boolean hasNotificationPermission() {
@@ -117,7 +129,7 @@ public class PockitryBarsPlugin extends Plugin {
             .setContentTitle(title)
             .setContentText(message)
             .setStyle(new NotificationCompat.BigTextStyle().bigText(message))
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent);
 

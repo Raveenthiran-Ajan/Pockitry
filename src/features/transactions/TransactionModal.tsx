@@ -12,6 +12,7 @@ interface TransactionModalProps {
   open: boolean;
   onClose: () => void;
   initialType?: 'expense' | 'income';
+  lockType?: boolean;
   editingTransaction?: Transaction | null;
   onOpenCategories?: () => void;
 }
@@ -20,6 +21,7 @@ export function TransactionModal({
   open,
   onClose,
   initialType = 'expense',
+  lockType = false,
   editingTransaction = null,
   onOpenCategories,
 }: TransactionModalProps) {
@@ -99,39 +101,66 @@ export function TransactionModal({
 
   const currencySymbol = CURRENCIES[settings.currency]?.symbol ?? 'Rs.';
 
+  const sheetTitle = editingTransaction
+    ? 'Edit Transaction'
+    : lockType
+      ? initialType === 'income'
+        ? 'Add Income'
+        : 'Add Expense'
+      : 'New Transaction';
+
   return (
     <BottomSheet
       open={open}
       onClose={onClose}
-      title={editingTransaction ? 'Edit Transaction' : 'New Transaction'}
-      subtitle="Stored privately on your device"
+      title={sheetTitle}
+      subtitle={
+        lockType && !editingTransaction
+          ? initialType === 'income'
+            ? 'Record a new income entry'
+            : 'Record a new expense entry'
+          : 'Stored privately on your device'
+      }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Segmented Type Control */}
-        <div className="grid grid-cols-2 p-1 rounded-2xl bg-[var(--bg-surface-muted)]">
-          <button
-            type="button"
-            onClick={() => setType('expense')}
-            className={`py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
-              type === 'expense'
-                ? 'bg-[var(--bg-surface)] text-[var(--status-expense)] shadow-sm'
-                : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            Expense
-          </button>
-          <button
-            type="button"
-            onClick={() => setType('income')}
-            className={`py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
-              type === 'income'
-                ? 'bg-[var(--bg-surface)] text-[var(--status-income)] shadow-sm'
-                : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            Income
-          </button>
-        </div>
+        {/* Segmented Type Control (hidden when locked to Expense or Income) */}
+        {(!lockType || editingTransaction) && (
+          <div className="relative grid grid-cols-2 p-1 rounded-2xl bg-[var(--bg-surface-muted)]">
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-1 left-1 right-1 pointer-events-none"
+            >
+              <div
+                className="h-full w-1/2 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{ transform: `translateX(${type === 'income' ? 100 : 0}%)` }}
+              >
+                <div className="w-full h-full rounded-xl bg-[var(--bg-surface)] shadow-sm" />
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setType('expense')}
+              className={`relative z-10 py-2.5 rounded-xl text-sm font-semibold transition-colors duration-200 cursor-pointer ${
+                type === 'expense'
+                  ? 'text-[var(--status-expense)]'
+                  : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              Expense
+            </button>
+            <button
+              type="button"
+              onClick={() => setType('income')}
+              className={`relative z-10 py-2.5 rounded-xl text-sm font-semibold transition-colors duration-200 cursor-pointer ${
+                type === 'income'
+                  ? 'text-[var(--status-income)]'
+                  : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              Income
+            </button>
+          </div>
+        )}
 
         {/* Amount Input */}
         <div className="rounded-2xl p-4 bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)]">

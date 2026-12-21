@@ -31,14 +31,14 @@ export function BottomSheet({ open, onClose, title, subtitle, children }: Bottom
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 backdrop-blur-[2px] animate-fadeIn px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 backdrop-blur-[2px] animate-fadeIn sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
       <div
-        className="w-full max-w-[380px] sm:max-w-[460px] max-h-[80dvh] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-3xl shadow-2xl border border-[var(--border-subtle)] flex flex-col overflow-hidden"
+        className="w-full max-w-full sm:max-w-[460px] max-h-[88dvh] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-t-3xl sm:rounded-3xl shadow-2xl border-t sm:border border-[var(--border-subtle)] flex flex-col overflow-hidden animate-sheet-up pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:pb-0"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drag handle */}

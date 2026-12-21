@@ -46,6 +46,8 @@ export function App() {
   // Modals
   const [txModalOpen, setTxModalOpen] = useState(false);
   const [txModalType, setTxModalType] = useState<'expense' | 'income'>('expense');
+  const [txModalLockType, setTxModalLockType] = useState(false);
+  const [ledgerTypeFilter, setLedgerTypeFilter] = useState<'all' | 'expense' | 'income'>('all');
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
   const [detailTx, setDetailTx] = useState<Transaction | null>(null);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
@@ -131,15 +133,31 @@ export function App() {
     window.location.reload();
   };
 
-  const openQuickAdd = (type: 'expense' | 'income' = 'expense') => {
+  const openQuickAdd = (type: 'expense' | 'income' = 'expense', lockType = false) => {
     setEditingTx(null);
     setTxModalType(type);
+    setTxModalLockType(lockType);
     setTxModalOpen(true);
+  };
+
+  const handleFloatingAdd = () => {
+    if (activeTab === 'transactions') {
+      if (ledgerTypeFilter === 'expense') {
+        openQuickAdd('expense', true);
+      } else if (ledgerTypeFilter === 'income') {
+        openQuickAdd('income', true);
+      } else {
+        openQuickAdd('expense', false);
+      }
+    } else {
+      openQuickAdd('expense', false);
+    }
   };
 
   const openEditTx = (tx: Transaction) => {
     setEditingTx(tx);
     setTxModalType(tx.type);
+    setTxModalLockType(false);
     setTxModalOpen(true);
   };
 
@@ -150,14 +168,14 @@ export function App() {
   const navItems: Array<{ id: Tab; label: string; icon: typeof Home }> = [
     { id: 'home', label: 'Home', icon: Home },
     { id: 'transactions', label: 'Ledger', icon: ListOrdered },
-    { id: 'budgets', label: 'Budgets', icon: Target },
+    { id: 'budgets', label: 'Plan', icon: Target },
     { id: 'insights', label: 'Insights', icon: PieChart },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
   const tabHeaderMeta: Record<Exclude<Tab, 'home'>, { title: string; subtitle: string }> = {
     transactions: { title: 'Ledger', subtitle: 'All income & expense history' },
-    budgets: { title: 'Budgets & Goals', subtitle: 'Monthly limits and savings targets' },
+    budgets: { title: 'Plan', subtitle: 'Budgets, savings goals & investments' },
     insights: { title: 'Insights', subtitle: 'Spending trends and financial reports' },
     settings: { title: 'Settings', subtitle: 'Preferences, categories & backup' },
   };
@@ -378,6 +396,8 @@ export function App() {
                   <TransactionsView
                     onSelectTransaction={setDetailTx}
                     onQuickAdd={openQuickAdd}
+                    typeFilter={ledgerTypeFilter}
+                    onTypeFilterChange={setLedgerTypeFilter}
                   />
                 )}
 
@@ -395,14 +415,26 @@ export function App() {
           </div>
         </main>
 
-        {/* Mobile-only Floating Quick Add Action */}
-        {!showNotifications && activeTab !== 'settings' && (
-          <div className="md:hidden fixed bottom-[66px] inset-x-0 px-4 flex justify-end pointer-events-none z-20">
+        {/* Mobile-only Floating Quick Add Action (Home & Ledger only) */}
+        {!showNotifications && (activeTab === 'home' || activeTab === 'transactions') && (
+          <div className="md:hidden fixed bottom-[66px] inset-x-0 px-4 flex justify-end pointer-events-none z-20 animate-tab-in">
             <button
               type="button"
-              onClick={() => openQuickAdd('expense')}
-              aria-label="Add transaction"
-              className="pointer-events-auto w-12 h-12 rounded-2xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white flex items-center justify-center shadow-[0_8px_20px_-4px_rgba(15,118,110,0.45)] active:scale-95 transition-transform duration-150 cursor-pointer"
+              onClick={handleFloatingAdd}
+              aria-label={
+                activeTab === 'transactions' && ledgerTypeFilter === 'income'
+                  ? 'Add income'
+                  : activeTab === 'transactions' && ledgerTypeFilter === 'expense'
+                    ? 'Add expense'
+                    : 'Add transaction'
+              }
+              className={`pointer-events-auto w-12 h-12 rounded-2xl text-white flex items-center justify-center shadow-[0_8px_20px_-4px_rgba(15,118,110,0.45)] active:scale-95 transition-all duration-200 cursor-pointer ${
+                activeTab === 'transactions' && ledgerTypeFilter === 'expense'
+                  ? 'bg-[var(--status-expense)]'
+                  : activeTab === 'transactions' && ledgerTypeFilter === 'income'
+                    ? 'bg-[var(--status-income)]'
+                    : 'bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)]'
+              }`}
             >
               <Plus className="w-6 h-6" strokeWidth={2.4} />
             </button>
@@ -463,6 +495,7 @@ export function App() {
           open={txModalOpen}
           onClose={() => setTxModalOpen(false)}
           initialType={txModalType}
+          lockType={txModalLockType}
           editingTransaction={editingTx}
           onOpenCategories={() => {
             setTxModalOpen(false);

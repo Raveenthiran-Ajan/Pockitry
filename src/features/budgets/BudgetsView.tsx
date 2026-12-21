@@ -19,6 +19,7 @@ import { BottomSheet } from '../../components/ui/BottomSheet';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { PremiumSelect } from '../../components/ui/PremiumSelect';
 import { PremiumDatePicker } from '../../components/ui/PremiumDatePicker';
+import { InvestmentsView } from '../investments/InvestmentsView';
 
 interface BudgetsViewProps {
   monthKey: string;
@@ -27,7 +28,7 @@ interface BudgetsViewProps {
 
 export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
   const { settings } = useSettings();
-  const [subTab, setSubTab] = useState<'budgets' | 'goals'>('budgets');
+  const [subTab, setSubTab] = useState<'budgets' | 'goals' | 'investments'>('budgets');
 
   const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
   const categories = useLiveQuery(() => db.categories.toArray(), []) ?? [];
@@ -197,33 +198,47 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
 
   return (
     <div className="space-y-4">
-      {/* Segmented Sub-tab */}
-      <div className="grid grid-cols-2 p-1 rounded-2xl bg-[var(--bg-surface-muted)]">
-        <button
-          type="button"
-          onClick={() => setSubTab('budgets')}
-          className={`py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
-            subTab === 'budgets'
-              ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
-              : 'text-[var(--text-secondary)]'
-          }`}
+      {/* Segmented Sub-tab with Smooth Sliding Pill */}
+      <div className="relative grid grid-cols-3 p-1 rounded-2xl bg-[var(--bg-surface-muted)]">
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-1 left-1 right-1 pointer-events-none"
         >
-          Monthly Budgets
-        </button>
-        <button
-          type="button"
-          onClick={() => setSubTab('goals')}
-          className={`py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
-            subTab === 'goals'
-              ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
-              : 'text-[var(--text-secondary)]'
-          }`}
-        >
-          Savings Goals
-        </button>
+          <div
+            className="h-full w-1/3 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              transform: `translateX(${
+                (['budgets', 'goals', 'investments'].indexOf(subTab)) * 100
+              }%)`,
+            }}
+          >
+            <div className="w-full h-full rounded-xl bg-[var(--bg-surface)] shadow-xs" />
+          </div>
+        </div>
+        {(
+          [
+            { id: 'budgets', label: 'Budgets' },
+            { id: 'goals', label: 'Goals' },
+            { id: 'investments', label: 'Investments' },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setSubTab(tab.id)}
+            className={`relative z-10 py-2.5 rounded-xl text-xs font-semibold transition-colors duration-200 cursor-pointer ${
+              subTab === tab.id ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
-      {subTab === 'budgets' ? (
+      <div key={subTab} className="animate-tab-in">
+      {subTab === 'investments' ? (
+        <InvestmentsView />
+      ) : subTab === 'budgets' ? (
         <div className="space-y-4">
           {/* Month Switcher */}
           <div className="flex items-center justify-between">
@@ -548,6 +563,7 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
           )}
         </div>
       )}
+      </div>
 
       {/* Set/Edit Budget Modal */}
       <BottomSheet

@@ -214,6 +214,31 @@ export function useNotificationCenter() {
     [alerts, readSet],
   );
 
+  // Sync unread alerts to Android background alarm receiver & schedule daily check
+  useEffect(() => {
+    const unread = alerts.filter((a) => !readSet.has(a.id));
+    const plugin = (
+      window as unknown as {
+        Capacitor?: {
+          Plugins?: {
+            PockitryBars?: {
+              syncPendingAlerts?: (opts: { alertsJson: string }) => Promise<{ synced: boolean }>;
+              scheduleDailyCheck?: () => Promise<{ scheduled: boolean }>;
+            };
+          };
+        };
+      }
+    ).Capacitor?.Plugins?.PockitryBars;
+
+    if (plugin?.syncPendingAlerts) {
+      Promise.resolve(plugin.syncPendingAlerts({ alertsJson: JSON.stringify(unread) })).catch(
+        () => {},
+      );
+    } else if (plugin?.scheduleDailyCheck) {
+      Promise.resolve(plugin.scheduleDailyCheck()).catch(() => {});
+    }
+  }, [alerts, readSet]);
+
   // Trigger real OS notifications outside the app once per new alert
   useEffect(() => {
     if (alerts.length === 0) return;
@@ -245,11 +270,28 @@ export function useNotificationCenter() {
         );
       }
     } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-      for (const a of pending) {
-        try {
-          new Notification(a.title, { body: a.message, tag: a.id });
-        } catch {
-          // Ignore web notification errors
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.ready
+          .then((reg) => {
+            for (const a of pending) {
+              reg
+                .showNotification(a.title, {
+                  body: a.message,
+                  icon: '/icons/icon-192.webp',
+                  badge: '/icons/icon-192.webp',
+                  tag: a.id,
+                })
+                .catch(() => {});
+            }
+          })
+          .catch(() => {});
+      } else {
+        for (const a of pending) {
+          try {
+            new Notification(a.title, { body: a.message, tag: a.id });
+          } catch {
+            // Ignore web notification errors
+          }
         }
       }
     }
