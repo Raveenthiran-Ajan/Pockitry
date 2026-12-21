@@ -18,7 +18,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.webp', 'icons/icon-512.webp'],
       manifest: {
-        name: 'Pockitry — Personal Finance & Budget Tracker',
+        name: 'Pockitry - Personal Finance & Budget Tracker',
         short_name: 'Pockitry',
         description: 'Track Smart. Spend Better. 100% private, offline-first personal finance tracker.',
         theme_color: '#0F766E',

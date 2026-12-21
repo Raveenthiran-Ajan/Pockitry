@@ -1,7 +1,7 @@
 {
   "name": "pockitry",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "description": "Pockitry — Track Smart. Spend Better. Offline-first personal finance & budget tracker.",
   "scripts": {
