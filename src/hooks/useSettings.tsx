@@ -13,6 +13,7 @@ export interface NotificationPrefs {
   budgetWarnings: boolean;
   budgetExceeded: boolean;
   goalReminders: boolean;
+  loanReminders: boolean;
   monthlySummary: boolean;
 }
 
@@ -37,6 +38,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     budgetWarnings: true,
     budgetExceeded: true,
     goalReminders: true,
+    loanReminders: true,
     monthlySummary: true,
   },
 };

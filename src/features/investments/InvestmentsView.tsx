@@ -9,7 +9,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
-import { db, type Investment } from '../../db/database';
+import { db, type Investment, type InvestmentAssetType } from '../../db/database';
 import { useSettings } from '../../hooks/useSettings';
 import { formatCurrency, formatDate, getTodayISO } from '../../utils/formatters';
 import { BottomSheet } from '../../components/ui/BottomSheet';
@@ -75,6 +75,84 @@ function formatShares(n: number): string {
   return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { maximumFractionDigits: 4 });
 }
 
+interface AssetTypeMeta {
+  id: InvestmentAssetType;
+  label: string;
+  badgeClass: string;
+  nameLabel: string;
+  namePlaceholder: string;
+  unitPriceLabel: string;
+  unitQtyLabel: string;
+  cardQtyLabel: string;
+  cardUnitLabel: string;
+}
+
+const ASSET_TYPES: AssetTypeMeta[] = [
+  {
+    id: 'shares',
+    label: 'Shares',
+    badgeClass: 'bg-teal-500/12 text-teal-600 dark:text-teal-400',
+    nameLabel: 'Share Name',
+    namePlaceholder: 'e.g., JKH.N0000, AAPL, COMB',
+    unitPriceLabel: 'Share Value',
+    unitQtyLabel: 'Number of Shares',
+    cardQtyLabel: 'Shares',
+    cardUnitLabel: 'Share Value',
+  },
+  {
+    id: 'gold',
+    label: 'Gold',
+    badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+    nameLabel: 'Gold Item / Carat',
+    namePlaceholder: 'e.g., 22K Coin, Sovereign, Chain',
+    unitPriceLabel: 'Price per Gram',
+    unitQtyLabel: 'Grams / Qty',
+    cardQtyLabel: 'Grams',
+    cardUnitLabel: 'Per Gram',
+  },
+  {
+    id: 'land',
+    label: 'Land',
+    badgeClass: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400',
+    nameLabel: 'Property / Plot Name',
+    namePlaceholder: 'e.g., Kandy 10P Plot, Kurunegala Land',
+    unitPriceLabel: 'Price per Unit',
+    unitQtyLabel: 'Perches / Units',
+    cardQtyLabel: 'Units',
+    cardUnitLabel: 'Unit Value',
+  },
+  {
+    id: 'fd',
+    label: 'FD',
+    badgeClass: 'bg-sky-500/12 text-sky-600 dark:text-sky-400',
+    nameLabel: 'Bank / Plan Name',
+    namePlaceholder: 'e.g., Commercial Bank 1Y FD',
+    unitPriceLabel: 'Deposit Value',
+    unitQtyLabel: 'Units (e.g. 1)',
+    cardQtyLabel: 'Units',
+    cardUnitLabel: 'Value',
+  },
+  {
+    id: 'other',
+    label: 'Other',
+    badgeClass: 'bg-violet-500/12 text-violet-600 dark:text-violet-400',
+    nameLabel: 'Asset Name',
+    namePlaceholder: 'e.g., Mutual Fund, Crypto, Vehicle',
+    unitPriceLabel: 'Unit Value',
+    unitQtyLabel: 'Quantity',
+    cardQtyLabel: 'Qty',
+    cardUnitLabel: 'Unit Value',
+  },
+];
+
+const ASSET_TYPE_MAP = new Map<InvestmentAssetType, AssetTypeMeta>(
+  ASSET_TYPES.map((t) => [t.id, t]),
+);
+
+function getAssetMeta(type?: InvestmentAssetType): AssetTypeMeta {
+  return ASSET_TYPE_MAP.get(type ?? 'shares') ?? ASSET_TYPES[0];
+}
+
 interface InvestmentsViewProps {
   addTrigger?: number;
 }
@@ -90,7 +168,9 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   // Form fields
+  const [assetType, setAssetType] = useState<InvestmentAssetType>('shares');
   const [shareName, setShareName] = useState('');
+  const activeMeta = getAssetMeta(assetType);
   const [buyPrice, setBuyPrice] = useState('');
   const [buyDate, setBuyDate] = useState(getTodayISO());
   const [buyShares, setBuyShares] = useState('');
@@ -146,6 +226,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
     setConfirmDeleteId(null);
     if (inv) {
       setEditing(inv);
+      setAssetType(inv.assetType ?? 'shares');
       setShareName(inv.shareName);
       setBuyPrice(String(inv.buyPrice));
       setBuyDate(inv.buyDate);
@@ -165,6 +246,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
       setNote(inv.note ?? '');
     } else {
       setEditing(null);
+      setAssetType('shares');
       setShareName('');
       setBuyPrice('');
       setBuyDate(getTodayISO());
@@ -267,15 +349,15 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
     const invAmt = parseFloat(investedAmount);
 
     if (!trimmedName) {
-      setFormError('Please enter the share name.');
+      setFormError(`Please enter the ${activeMeta.nameLabel.toLowerCase()}.`);
       return;
     }
     if (Number.isNaN(bPrice) || bPrice <= 0) {
-      setFormError('Please enter a valid buy share value.');
+      setFormError(`Please enter a valid buy ${activeMeta.unitPriceLabel.toLowerCase()}.`);
       return;
     }
     if (Number.isNaN(bShares) || bShares <= 0) {
-      setFormError('Please enter a valid number of shares bought.');
+      setFormError(`Please enter a valid ${activeMeta.unitQtyLabel.toLowerCase()}.`);
       return;
     }
     if (Number.isNaN(invAmt) || invAmt <= 0) {
@@ -316,6 +398,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
     }
 
     const payload: Omit<Investment, 'id'> = {
+      assetType,
       shareName: trimmedName,
       buyPrice: bPrice,
       buyDate: buyDate || getTodayISO(),
@@ -357,7 +440,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
               )}
             </span>
             <div>
-              <h2 className="font-display text-sm font-bold">Share Portfolio</h2>
+              <h2 className="font-display text-sm font-bold">Investments</h2>
               <p className="text-[12.5px] text-[var(--text-muted)]">
                 {summary.holdingCount} holding • {summary.soldCount} sold
               </p>
@@ -370,7 +453,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
             className="px-3 py-2 rounded-xl bg-[var(--brand-primary)] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer active:scale-95 transition"
           >
             <Plus className="w-4 h-4" />
-            Add Share
+            Add Asset
           </button>
         </div>
 
@@ -448,11 +531,11 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
       {filteredInvestments.length === 0 ? (
         <EmptyState
           icon={<TrendingUp className="w-6 h-6" />}
-          title={investments.length === 0 ? 'No shares tracked yet' : 'No matching investments'}
+          title={investments.length === 0 ? 'No investments tracked yet' : 'No matching investments'}
           description={
             investments.length === 0
-              ? 'Add a share with buy details now, then fill in sale details later to auto-calculate profit and return percentage.'
-              : 'Try switching the filter above to view your other shares.'
+              ? 'Track shares, gold, land, FDs, or other assets with buy/sell details and automatic profit & return %.'
+              : 'Try switching the filter above to view your other assets.'
           }
           action={
             investments.length === 0 ? (
@@ -461,7 +544,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
                 onClick={() => openModal()}
                 className="px-4 py-2.5 rounded-xl bg-[var(--brand-primary)] text-white text-xs font-semibold cursor-pointer active:scale-95 transition"
               >
-                Add First Share
+                Add First Asset
               </button>
             ) : undefined
           }
@@ -470,6 +553,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           {filteredInvestments.map((inv) => {
             const m = calculateInvestmentMetrics(inv);
+            const meta = getAssetMeta(inv.assetType);
             const isPositive = m.profit >= 0;
 
             return (
@@ -477,11 +561,16 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
                 key={inv.id}
                 className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3"
               >
-                {/* Header: Share Name + Status + Edit */}
+                {/* Header: Asset Name + Type & Status + Edit */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <h3 className="font-display text-base font-bold truncate">{inv.shareName}</h3>
-                    <div className="flex items-center gap-1.5 mt-1">
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${meta.badgeClass}`}
+                      >
+                        {meta.label}
+                      </span>
                       <span
                         className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${
                           !m.isSold
@@ -518,13 +607,13 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
                   </p>
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                     <div>
-                      <span className="text-[var(--text-muted)]">Share Value: </span>
+                      <span className="text-[var(--text-muted)]">{meta.cardUnitLabel}: </span>
                       <span className="font-semibold tabular-nums">
                         {formatCurrency(inv.buyPrice, settings.currency)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[var(--text-muted)]">Shares: </span>
+                      <span className="text-[var(--text-muted)]">{meta.cardQtyLabel}: </span>
                       <span className="font-semibold tabular-nums">
                         {formatShares(inv.buyShares)}
                       </span>
@@ -559,7 +648,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
                           </span>
                         </div>
                         <div>
-                          <span className="text-[var(--text-muted)]">Shares: </span>
+                          <span className="text-[var(--text-muted)]">{meta.cardQtyLabel}: </span>
                           <span className="font-semibold tabular-nums">
                             {formatShares(inv.sellShares ?? 0)}
                           </span>
@@ -643,16 +732,39 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
             </div>
           )}
 
-          {/* Share Name on Top */}
+          {/* Asset Type Chip Selector */}
           <div>
             <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
-              Share Name
+              Asset Type
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {ASSET_TYPES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setAssetType(t.id)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                    assetType === t.id
+                      ? 'bg-[var(--brand-primary)] text-white shadow-xs'
+                      : 'bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Asset Name on Top */}
+          <div>
+            <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+              {activeMeta.nameLabel}
             </label>
             <input
               type="text"
               value={shareName}
               onChange={(e) => setShareName(e.target.value)}
-              placeholder="e.g., JKH, AAPL, COMB.N0000"
+              placeholder={activeMeta.namePlaceholder}
               className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-sm font-semibold text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--brand-primary)]"
             />
           </div>
@@ -665,7 +777,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
             <div className="grid grid-cols-2 gap-2.5">
               <div>
                 <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
-                  Share Value
+                  {activeMeta.unitPriceLabel}
                 </label>
                 <input
                   type="number"
@@ -679,7 +791,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
               </div>
               <div>
                 <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
-                  Number of Shares
+                  {activeMeta.unitQtyLabel}
                 </label>
                 <input
                   type="number"
@@ -759,7 +871,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
               </div>
               <div>
                 <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
-                  Number of Shares
+                  {activeMeta.unitQtyLabel}
                 </label>
                 <input
                   type="number"

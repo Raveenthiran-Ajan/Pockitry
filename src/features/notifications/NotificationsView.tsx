@@ -66,6 +66,7 @@ export function useNotificationCenter() {
   const categories = useLiveQuery(() => db.categories.toArray(), []) ?? [];
   const budgets = useLiveQuery(() => db.budgets.where('month').equals(monthKey).toArray(), [monthKey]) ?? [];
   const goals = useLiveQuery(() => db.goals.toArray(), []) ?? [];
+  const loans = useLiveQuery(() => db.loans.toArray(), []) ?? [];
 
   const rawAlerts = useMemo(() => {
     const list: AppAlert[] = [];
@@ -198,8 +199,27 @@ export function useNotificationCenter() {
       }
     }
 
+    // Loan due-date reminders (due within 7 days or overdue)
+    if (settings.notifications.loanReminders) {
+      const todayMs = Date.now();
+      for (const loan of loans) {
+        const remaining = Math.max(0, loan.totalAmount - loan.paidAmount);
+        if (remaining <= 0 || !loan.dueDate) continue;
+        const daysLeft = Math.ceil((new Date(`${loan.dueDate}T00:00:00`).getTime() - todayMs) / 86400000);
+        if (daysLeft <= 7) {
+          const who = loan.type === 'borrowed' ? `to ${loan.name}` : `from ${loan.name}`;
+          list.push({
+            id: `loan-due-${loan.id}-${loan.dueDate}`,
+            level: daysLeft < 0 ? 'danger' : 'warning',
+            title: daysLeft < 0 ? `Loan Overdue: ${loan.name}` : `Loan Due Soon: ${loan.name}`,
+            message: `${formatCurrency(remaining, settings.currency)} remaining ${who} • Due ${formatDate(loan.dueDate, settings.dateFormat)}.`,
+          });
+        }
+      }
+    }
+
     return list;
-  }, [transactions, categories, budgets, goals, monthKey, settings]);
+  }, [transactions, categories, budgets, goals, loans, monthKey, settings]);
 
   const dismissedSet = useMemo(() => new Set(state.dismissedIds), [state.dismissedIds]);
   const readSet = useMemo(() => new Set(state.readIds), [state.readIds]);

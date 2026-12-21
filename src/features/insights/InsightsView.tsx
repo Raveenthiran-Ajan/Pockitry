@@ -261,7 +261,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
   return (
     <div className="space-y-4">
       {/* Sticky Period Switcher with Smooth Sliding Pill */}
-      <div className="sticky top-[58px] md:top-[68px] z-10 py-1 -mx-1 px-1 bg-[var(--bg-canvas)]/95 backdrop-blur-md">
+      <div className="sticky top-0 z-10 pt-0.5 pb-2 -mx-4 px-4 md:-mx-8 md:px-8 bg-[var(--bg-canvas)]/95 backdrop-blur-md">
       <div className="relative grid grid-cols-5 p-1 rounded-2xl bg-[var(--bg-surface-muted)]">
         <div
           aria-hidden="true"

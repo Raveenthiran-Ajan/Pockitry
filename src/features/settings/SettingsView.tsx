@@ -367,10 +367,10 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
         </div>
       </section>
 
-      {/* Budget & Categories */}
+      {/* Plan & Categories */}
       <section className="space-y-2.5">
         <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] px-1">
-          Budgets &amp; Categories
+          Plan &amp; Categories
         </h2>
 
         <div className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-4">
@@ -394,13 +394,13 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
 
           <div className="flex items-center justify-between pt-3 border-t border-[var(--border-subtle)] gap-3">
             <div>
-              <p className="text-sm font-semibold">Sync Investments with Balance</p>
+              <p className="text-sm font-semibold">Sync Assets with Balance</p>
               <p className="text-[11.5px] text-[var(--text-muted)]">
-                Deduct held shares &amp; add sales to Available Balance
+                Deduct held assets &amp; add sales to Available Balance (Loans stay separate)
               </p>
             </div>
             <PremiumSwitch
-              label="Sync investments with balance"
+              label="Sync assets with balance"
               checked={settings.syncInvestmentsWithBalance}
               onChange={(checked) => updateSettings({ syncInvestmentsWithBalance: checked })}
             />
@@ -435,6 +435,7 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
             { key: 'budgetWarnings', label: 'Budget limit warnings' },
             { key: 'budgetExceeded', label: 'Budget exceeded alerts' },
             { key: 'goalReminders', label: 'Savings goal reminders' },
+            { key: 'loanReminders', label: 'Loan due-date reminders' },
             { key: 'monthlySummary', label: 'Monthly financial summary' },
           ].map((item) => {
             const k = item.key as keyof typeof settings.notifications;
@@ -676,10 +677,10 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
 
           <div className="rounded-2xl p-3.5 bg-[var(--bg-surface-muted)] space-y-1">
             <p className="font-display text-sm font-bold text-[var(--text-primary)]">
-              2. Budgets, Goals &amp; Investments
+              2. Plan: Budgets, Goals, Assets &amp; Loans
             </p>
             <p>
-              Open the <strong>Plan</strong> tab to set monthly budgets, track savings goals, and log share buy/sell investments with automatic profit and return % calculations.
+              Open the <strong>Plan</strong> tab to set monthly budgets, track savings goals, manage investments (Shares, Gold, Land, FD, Other) with auto profit &amp; return %, and track borrowed/lent loans with due-date alerts.
             </p>
           </div>
 

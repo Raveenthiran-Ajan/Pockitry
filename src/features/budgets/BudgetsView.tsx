@@ -20,6 +20,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { PremiumSelect } from '../../components/ui/PremiumSelect';
 import { PremiumDatePicker } from '../../components/ui/PremiumDatePicker';
 import { InvestmentsView } from '../investments/InvestmentsView';
+import { LoansView } from '../loans/LoansView';
 
 interface BudgetsViewProps {
   monthKey: string;
@@ -28,8 +29,9 @@ interface BudgetsViewProps {
 
 export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
   const { settings } = useSettings();
-  const [subTab, setSubTab] = useState<'budgets' | 'goals' | 'investments'>('budgets');
+  const [subTab, setSubTab] = useState<'budgets' | 'goals' | 'investments' | 'loans'>('budgets');
   const [invAddTrigger, setInvAddTrigger] = useState(0);
+  const [loanAddTrigger, setLoanAddTrigger] = useState(0);
 
   const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
   const categories = useLiveQuery(() => db.categories.toArray(), []) ?? [];
@@ -204,16 +206,16 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
   return (
     <div className="space-y-4">
       {/* Segmented Sub-tab with Smooth Sliding Pill */}
-      <div className="relative grid grid-cols-3 p-1 rounded-2xl bg-[var(--bg-surface-muted)]">
+      <div className="relative grid grid-cols-4 p-1 rounded-2xl bg-[var(--bg-surface-muted)]">
         <div
           aria-hidden="true"
           className="absolute inset-y-1 left-1 right-1 pointer-events-none"
         >
           <div
-            className="h-full w-1/3 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="h-full w-1/4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
               transform: `translateX(${
-                (['budgets', 'goals', 'investments'].indexOf(subTab)) * 100
+                (['budgets', 'goals', 'investments', 'loans'].indexOf(subTab)) * 100
               }%)`,
             }}
           >
@@ -224,7 +226,8 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
           [
             { id: 'budgets', label: 'Budgets' },
             { id: 'goals', label: 'Goals' },
-            { id: 'investments', label: 'Investments' },
+            { id: 'investments', label: 'Assets' },
+            { id: 'loans', label: 'Loans' },
           ] as const
         ).map((tab) => (
           <button
@@ -241,7 +244,9 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
       </div>
 
       <div key={subTab} className="animate-tab-in">
-      {subTab === 'investments' ? (
+      {subTab === 'loans' ? (
+        <LoansView addTrigger={loanAddTrigger} />
+      ) : subTab === 'investments' ? (
         <InvestmentsView addTrigger={invAddTrigger} />
       ) : subTab === 'budgets' ? (
         <div className="space-y-4">
@@ -811,7 +816,7 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
         </form>
       </BottomSheet>
 
-      {/* Sticky Add Button (adapts to Budgets / Goals / Investments) */}
+      {/* Sticky Add Button (adapts to Budgets / Goals / Assets / Loans) */}
       <div className="fixed bottom-[66px] inset-x-0 px-4 flex justify-end pointer-events-none z-20 md:bottom-8 md:right-8 md:left-auto animate-tab-in">
         <button
           type="button"
@@ -823,8 +828,10 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
               openBudgetModal(!overallBudget ? 'overall' : (firstUnusedCat?.id ?? expenseCategories[0]?.id ?? 'overall'));
             } else if (subTab === 'goals') {
               openGoalModal();
-            } else {
+            } else if (subTab === 'investments') {
               setInvAddTrigger((n) => n + 1);
+            } else {
+              setLoanAddTrigger((n) => n + 1);
             }
           }}
           aria-label={
@@ -832,14 +839,18 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
               ? 'Add budget'
               : subTab === 'goals'
                 ? 'Add savings goal'
-                : 'Add investment'
+                : subTab === 'investments'
+                  ? 'Add investment'
+                  : 'Add loan'
           }
           title={
             subTab === 'budgets'
               ? 'Add Budget'
               : subTab === 'goals'
                 ? 'New Goal'
-                : 'Add Investment'
+                : subTab === 'investments'
+                  ? 'Add Asset'
+                  : 'Add Loan'
           }
           className="pointer-events-auto w-12 h-12 rounded-2xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white flex items-center justify-center shadow-[0_8px_20px_-4px_rgba(15,118,110,0.45)] active:scale-95 transition-transform duration-150 cursor-pointer"
         >

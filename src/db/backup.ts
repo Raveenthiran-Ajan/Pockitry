@@ -1,4 +1,4 @@
-import { db, type Budget, type Category, type Investment, type SavingsGoal, type Transaction } from './database';
+import { db, type Budget, type Category, type Investment, type Loan, type SavingsGoal, type Transaction } from './database';
 import { seedDefaultCategories } from './seed';
 import type { AppSettings, CurrencyCode, DateFormatOption } from '../hooks/useSettings';
 import { formatDate, getMonthLabel, getTodayISO } from '../utils/formatters';
@@ -76,12 +76,13 @@ export async function exportTransactionsCSV(
   endDate?: string,
   reportLabel?: string,
 ): Promise<string> {
-  const [transactions, categories, budgets, goals, investments] = await Promise.all([
+  const [transactions, categories, budgets, goals, investments, loans] = await Promise.all([
     db.transactions.toArray(),
     db.categories.toArray(),
     db.budgets.toArray(),
     db.goals.toArray(),
     db.investments.toArray(),
+    db.loans.toArray(),
   ]);
   const catMap = new Map(categories.map((c) => [c.id, c.name]));
   const sorted = [...transactions]
@@ -149,15 +150,16 @@ export async function exportTransactionsCSV(
     lines.push('');
     lines.push('--- INVESTMENTS ---');
     lines.push([
-      'Share Name',
+      'Asset Type',
+      'Asset Name',
       'Status',
       'Buy Date',
       'Buy Value',
-      'Buy Shares',
+      'Quantity',
       'Invested Amount',
       'Sale Date',
       'Sale Value',
-      'Sale Shares',
+      'Sold Quantity',
       'Sold Amount',
       'Profit / Loss',
       'Return %',
@@ -171,7 +173,9 @@ export async function exportTransactionsCSV(
       const profit = hasSale ? inv.soldAmount! - costOfSold : 0;
       const retPct = hasSale && costOfSold > 0 ? (profit / costOfSold) * 100 : 0;
       const status = !hasSale ? 'Holding' : inv.buyShares - inv.sellShares! > 0 ? 'Partial' : 'Sold';
+      const typeLabel = inv.assetType ? inv.assetType.charAt(0).toUpperCase() + inv.assetType.slice(1) : 'Shares';
       lines.push([
+        typeLabel,
         `"${inv.shareName.replace(/"/g, '""')}"`,
         status,
         formatDate(inv.buyDate, dateFormat),
@@ -186,6 +190,26 @@ export async function exportTransactionsCSV(
         hasSale ? retPct.toFixed(2) : '',
         currency,
         `"${(inv.note ?? '').replace(/"/g, '""')}"`,
+      ].join(','));
+    }
+  }
+
+  if (loans.length > 0) {
+    lines.push('');
+    lines.push('--- LOANS ---');
+    lines.push(['Type', 'Person / Bank', 'Total Amount', 'Paid Amount', 'Remaining', 'Start Date', 'Due Date', 'Currency', 'Note'].join(','));
+    for (const loan of loans) {
+      const remaining = Math.max(0, loan.totalAmount - loan.paidAmount);
+      lines.push([
+        loan.type === 'borrowed' ? 'Borrowed' : 'Lent',
+        `"${loan.name.replace(/"/g, '""')}"`,
+        loan.totalAmount.toFixed(2),
+        loan.paidAmount.toFixed(2),
+        remaining.toFixed(2),
+        formatDate(loan.date, dateFormat),
+        loan.dueDate ? formatDate(loan.dueDate, dateFormat) : '',
+        currency,
+        `"${(loan.note ?? '').replace(/"/g, '""')}"`,
       ].join(','));
     }
   }
@@ -305,12 +329,13 @@ export async function exportFinancialReportPDF(
   reportLabel?: string,
 ): Promise<string> {
   const { jsPDF } = await import('jspdf');
-  const [transactions, categories, budgets, goals, investments] = await Promise.all([
+  const [transactions, categories, budgets, goals, investments, loans] = await Promise.all([
     db.transactions.toArray(),
     db.categories.toArray(),
     db.budgets.where('month').equals(monthKey).toArray(),
     db.goals.toArray(),
     db.investments.orderBy('createdAt').reverse().toArray(),
+    db.loans.orderBy('createdAt').reverse().toArray(),
   ]);
 
   const isCustomRange = Boolean(startDate || endDate);
@@ -557,7 +582,7 @@ export async function exportFinancialReportPDF(
     doc.setTextColor(15, 23, 42);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
-    doc.text(`${nextSectionNum}. Share Investments (${investments.length})`, margin, y);
+    doc.text(`${nextSectionNum}. Investments (${investments.length})`, margin, y);
     nextSectionNum += 1;
     y += 10;
 
@@ -565,7 +590,7 @@ export async function exportFinancialReportPDF(
     doc.rect(margin, y, contentWidth, 22, 'F');
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(8);
-    doc.text('Share', margin + 8, y + 14);
+    doc.text('Asset (Type)', margin + 8, y + 14);
     doc.text('Buy', margin + 125, y + 14);
     doc.text('Sale / Status', margin + 245, y + 14);
     doc.text('Profit / Loss', margin + 430, y + 14, { align: 'right' });
@@ -598,7 +623,8 @@ export async function exportFinancialReportPDF(
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8);
       doc.setTextColor(15, 23, 42);
-      doc.text(fitText(doc, inv.shareName, 110), margin + 8, y + 14);
+      const typeLabel = inv.assetType ? inv.assetType.toUpperCase() : 'SHARES';
+      doc.text(fitText(doc, `${inv.shareName} (${typeLabel})`, 112), margin + 8, y + 14);
 
       doc.setFont('helvetica', 'normal');
       doc.text(
@@ -645,6 +671,54 @@ export async function exportFinancialReportPDF(
     doc.text(`${sumProfit >= 0 ? '+' : ''}${formatPdfMoney(sumProfit, currency)}`, margin + 430, y + 14, { align: 'right' });
     doc.text(`${totalRetPct >= 0 ? '+' : ''}${totalRetPct.toFixed(2)}%`, pageWidth - margin - 8, y + 14, { align: 'right' });
     y += 32;
+  }
+
+  // --- Loans & Debts (if present) ---
+  if (loans.length > 0) {
+    ensureSpace(64);
+    doc.setTextColor(15, 23, 42);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text(`${nextSectionNum}. Loans & Debts (${loans.length})`, margin, y);
+    nextSectionNum += 1;
+    y += 10;
+
+    doc.setFillColor(15, 118, 110);
+    doc.rect(margin, y, contentWidth, 22, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(8);
+    doc.text('Person / Bank', margin + 8, y + 14);
+    doc.text('Type', margin + 185, y + 14);
+    doc.text('Paid', margin + 315, y + 14, { align: 'right' });
+    doc.text('Total', margin + 415, y + 14, { align: 'right' });
+    doc.text('Remaining', pageWidth - margin - 8, y + 14, { align: 'right' });
+    y += 22;
+
+    loans.forEach((loan, idx) => {
+      ensureSpace(22);
+      const remaining = Math.max(0, loan.totalAmount - loan.paidAmount);
+      doc.setFillColor(idx % 2 === 0 ? 255 : 248, idx % 2 === 0 ? 255 : 250, idx % 2 === 0 ? 255 : 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.rect(margin, y, contentWidth, 20, 'FD');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(15, 23, 42);
+      doc.text(fitText(doc, loan.name, 165), margin + 8, y + 13);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(loan.type === 'borrowed' ? 225 : 5, loan.type === 'borrowed' ? 29 : 150, loan.type === 'borrowed' ? 72 : 105);
+      doc.text(loan.type === 'borrowed' ? 'Borrowed' : 'Lent', margin + 185, y + 13);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(15, 23, 42);
+      doc.text(formatPdfMoney(loan.paidAmount, currency), margin + 315, y + 13, { align: 'right' });
+      doc.text(formatPdfMoney(loan.totalAmount, currency), margin + 415, y + 13, { align: 'right' });
+      doc.setFont('helvetica', 'bold');
+      doc.text(remaining <= 0 ? 'Settled' : formatPdfMoney(remaining, currency), pageWidth - margin - 8, y + 13, { align: 'right' });
+      y += 20;
+    });
+    y += 18;
   }
 
   // --- Detailed Transaction Ledger ---
@@ -750,6 +824,7 @@ export interface BackupPayload {
   budgets: Budget[];
   goals: SavingsGoal[];
   investments?: Investment[];
+  loans?: Loan[];
   settings?: Partial<AppSettings>;
   onboarded?: boolean;
 }
@@ -816,23 +891,25 @@ async function decompressPayload(encoded: string): Promise<string> {
 }
 
 async function buildPayload(includeSettings: boolean): Promise<BackupPayload> {
-  const [transactions, categories, budgets, goals, investments] = await Promise.all([
+  const [transactions, categories, budgets, goals, investments, loans] = await Promise.all([
     db.transactions.toArray(),
     db.categories.toArray(),
     db.budgets.toArray(),
     db.goals.toArray(),
     db.investments.toArray(),
+    db.loans.toArray(),
   ]);
 
   const payload: BackupPayload = {
     app: 'Pockitry',
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     transactions,
     categories,
     budgets,
     goals,
     investments,
+    loans,
   };
 
   if (includeSettings) {
@@ -855,12 +932,13 @@ async function restorePayload(parsed: Partial<BackupPayload>): Promise<{ count: 
     throw new Error('Invalid Pockitry backup payload.');
   }
 
-  await db.transaction('rw', [db.transactions, db.categories, db.budgets, db.goals, db.investments], async () => {
+  await db.transaction('rw', [db.transactions, db.categories, db.budgets, db.goals, db.investments, db.loans], async () => {
     await db.transactions.clear();
     await db.categories.clear();
     await db.budgets.clear();
     await db.goals.clear();
     await db.investments.clear();
+    await db.loans.clear();
 
     if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
       await db.categories.bulkPut(parsed.categories);
@@ -879,6 +957,9 @@ async function restorePayload(parsed: Partial<BackupPayload>): Promise<{ count: 
     }
     if (Array.isArray(parsed.investments) && parsed.investments.length > 0) {
       await db.investments.bulkPut(parsed.investments);
+    }
+    if (Array.isArray(parsed.loans) && parsed.loans.length > 0) {
+      await db.loans.bulkPut(parsed.loans);
     }
   });
 
@@ -956,22 +1037,24 @@ export async function applyBrowserSyncPayload(payload: BackupPayload): Promise<{
 }
 
 export async function hasExistingLocalData(): Promise<boolean> {
-  const [txCount, budgetCount, goalCount, invCount] = await Promise.all([
+  const [txCount, budgetCount, goalCount, invCount, loanCount] = await Promise.all([
     db.transactions.count(),
     db.budgets.count(),
     db.goals.count(),
     db.investments.count(),
+    db.loans.count(),
   ]);
-  return txCount > 0 || budgetCount > 0 || goalCount > 0 || invCount > 0;
+  return txCount > 0 || budgetCount > 0 || goalCount > 0 || invCount > 0 || loanCount > 0;
 }
 
 export async function clearAllLocalData(): Promise<void> {
-  await db.transaction('rw', [db.transactions, db.categories, db.budgets, db.goals, db.investments], async () => {
+  await db.transaction('rw', [db.transactions, db.categories, db.budgets, db.goals, db.investments, db.loans], async () => {
     await db.transactions.clear();
     await db.categories.clear();
     await db.budgets.clear();
     await db.goals.clear();
     await db.investments.clear();
+    await db.loans.clear();
   });
   await seedDefaultCategories();
 }
