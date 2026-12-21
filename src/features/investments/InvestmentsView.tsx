@@ -26,16 +26,13 @@ interface InvestmentMetrics {
 }
 
 export function calculateInvestmentMetrics(inv: {
+  assetType?: InvestmentAssetType;
   buyShares: number;
   investedAmount: number;
   sellShares?: number;
   soldAmount?: number;
 }): InvestmentMetrics {
-  const hasSale =
-    inv.sellShares !== undefined &&
-    inv.sellShares > 0 &&
-    inv.soldAmount !== undefined &&
-    inv.soldAmount >= 0;
+  const hasSale = inv.soldAmount !== undefined && inv.soldAmount >= 0 && (inv.sellShares === undefined || inv.sellShares > 0);
 
   if (!hasSale) {
     return {
@@ -48,14 +45,16 @@ export function calculateInvestmentMetrics(inv: {
     };
   }
 
-  const sellShares = inv.sellShares ?? 0;
+  const sellShares = inv.sellShares ?? inv.buyShares;
   const soldAmount = inv.soldAmount ?? 0;
-  const effectiveSoldShares = Math.min(sellShares, inv.buyShares > 0 ? inv.buyShares : sellShares);
-  const costOfSold =
-    inv.buyShares > 0 ? (inv.investedAmount / inv.buyShares) * effectiveSoldShares : inv.investedAmount;
+  const canPartial = (inv.assetType ?? 'shares') !== 'fd' && inv.buyShares > 0;
+  const effectiveSoldShares = canPartial ? Math.min(sellShares, inv.buyShares) : inv.buyShares;
+  const costOfSold = canPartial
+    ? (inv.investedAmount / inv.buyShares) * effectiveSoldShares
+    : inv.investedAmount;
   const profit = soldAmount - costOfSold;
   const returnPct = costOfSold > 0 ? (profit / costOfSold) * 100 : 0;
-  const remainingShares = Math.max(0, inv.buyShares - sellShares);
+  const remainingShares = canPartial ? Math.max(0, inv.buyShares - sellShares) : 0;
 
   return {
     isSold: true,
@@ -71,8 +70,10 @@ function roundMoney(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
-function formatShares(n: number): string {
-  return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { maximumFractionDigits: 4 });
+function formatQty(n: number): string {
+  return Number.isInteger(n)
+    ? n.toLocaleString('en-US')
+    : n.toLocaleString('en-US', { maximumFractionDigits: 4 });
 }
 
 interface AssetTypeMeta {
@@ -81,10 +82,13 @@ interface AssetTypeMeta {
   badgeClass: string;
   nameLabel: string;
   namePlaceholder: string;
-  unitPriceLabel: string;
-  unitQtyLabel: string;
-  cardQtyLabel: string;
-  cardUnitLabel: string;
+  buySectionTitle: string;
+  saleSectionTitle: string;
+  buyDateLabel: string;
+  saleDateLabel: string;
+  investedLabel: string;
+  soldLabel: string;
+  qtyUnit?: string;
 }
 
 const ASSET_TYPES: AssetTypeMeta[] = [
@@ -94,10 +98,12 @@ const ASSET_TYPES: AssetTypeMeta[] = [
     badgeClass: 'bg-teal-500/12 text-teal-600 dark:text-teal-400',
     nameLabel: 'Share Name',
     namePlaceholder: 'e.g., JKH.N0000, AAPL, COMB',
-    unitPriceLabel: 'Share Value',
-    unitQtyLabel: 'Number of Shares',
-    cardQtyLabel: 'Shares',
-    cardUnitLabel: 'Share Value',
+    buySectionTitle: 'Buy Details',
+    saleSectionTitle: 'Sale Details (Optional)',
+    buyDateLabel: 'Buy Date',
+    saleDateLabel: 'Sale Date',
+    investedLabel: 'Invested Amount',
+    soldLabel: 'Sold Amount',
   },
   {
     id: 'gold',
@@ -105,21 +111,26 @@ const ASSET_TYPES: AssetTypeMeta[] = [
     badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
     nameLabel: 'Gold Item / Carat',
     namePlaceholder: 'e.g., 22K Coin, Sovereign, Chain',
-    unitPriceLabel: 'Price per Gram',
-    unitQtyLabel: 'Grams / Qty',
-    cardQtyLabel: 'Grams',
-    cardUnitLabel: 'Per Gram',
+    buySectionTitle: 'Purchase Details',
+    saleSectionTitle: 'Sale Details (Optional)',
+    buyDateLabel: 'Purchase Date',
+    saleDateLabel: 'Sale Date',
+    investedLabel: 'Total Amount Paid',
+    soldLabel: 'Total Amount Received',
+    qtyUnit: 'g',
   },
   {
     id: 'land',
     label: 'Land',
     badgeClass: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400',
     nameLabel: 'Property / Plot Name',
-    namePlaceholder: 'e.g., Kandy 10P Plot, Kurunegala Land',
-    unitPriceLabel: 'Price per Unit',
-    unitQtyLabel: 'Perches / Units',
-    cardQtyLabel: 'Units',
-    cardUnitLabel: 'Unit Value',
+    namePlaceholder: 'e.g., Kandy 10P Plot, Home Land',
+    buySectionTitle: 'Purchase Details',
+    saleSectionTitle: 'Sale Details (Optional)',
+    buyDateLabel: 'Purchase Date',
+    saleDateLabel: 'Sale Date',
+    investedLabel: 'Purchase Price (Total)',
+    soldLabel: 'Sale Price (Total)',
   },
   {
     id: 'fd',
@@ -127,10 +138,12 @@ const ASSET_TYPES: AssetTypeMeta[] = [
     badgeClass: 'bg-sky-500/12 text-sky-600 dark:text-sky-400',
     nameLabel: 'Bank / Plan Name',
     namePlaceholder: 'e.g., Commercial Bank 1Y FD',
-    unitPriceLabel: 'Deposit Value',
-    unitQtyLabel: 'Units (e.g. 1)',
-    cardQtyLabel: 'Units',
-    cardUnitLabel: 'Value',
+    buySectionTitle: 'Deposit Details',
+    saleSectionTitle: 'Maturity / Closed (Optional)',
+    buyDateLabel: 'Start Date',
+    saleDateLabel: 'Maturity Date',
+    investedLabel: 'Deposit Amount',
+    soldLabel: 'Maturity / Received Amount',
   },
   {
     id: 'other',
@@ -138,10 +151,12 @@ const ASSET_TYPES: AssetTypeMeta[] = [
     badgeClass: 'bg-violet-500/12 text-violet-600 dark:text-violet-400',
     nameLabel: 'Asset Name',
     namePlaceholder: 'e.g., Mutual Fund, Crypto, Vehicle',
-    unitPriceLabel: 'Unit Value',
-    unitQtyLabel: 'Quantity',
-    cardQtyLabel: 'Qty',
-    cardUnitLabel: 'Unit Value',
+    buySectionTitle: 'Buy Details',
+    saleSectionTitle: 'Sale Details (Optional)',
+    buyDateLabel: 'Buy Date',
+    saleDateLabel: 'Sale Date',
+    investedLabel: 'Total Invested',
+    soldLabel: 'Total Sold',
   },
 ];
 
@@ -170,7 +185,6 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
   // Form fields
   const [assetType, setAssetType] = useState<InvestmentAssetType>('shares');
   const [shareName, setShareName] = useState('');
-  const activeMeta = getAssetMeta(assetType);
   const [buyPrice, setBuyPrice] = useState('');
   const [buyDate, setBuyDate] = useState(getTodayISO());
   const [buyShares, setBuyShares] = useState('');
@@ -184,7 +198,26 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
   const [soldManual, setSoldManual] = useState(false);
 
   const [note, setNote] = useState('');
-  const [formError, setFormError] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const clearErr = (field: string) => {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const errBorder = (field: string) =>
+    errors[field] ? 'border-[var(--status-expense)]' : 'border-[var(--border-subtle)]';
+
+  const renderErr = (field: string) =>
+    errors[field] ? (
+      <p className="text-[11px] font-semibold text-[var(--status-expense)] mt-1">{errors[field]}</p>
+    ) : null;
+
+  const activeMeta = getAssetMeta(assetType);
 
   const summary = useMemo(() => {
     let totalInvested = 0;
@@ -222,26 +255,28 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
   }, [investments, filter]);
 
   const openModal = (inv?: Investment) => {
-    setFormError('');
+    setErrors({});
     setConfirmDeleteId(null);
     if (inv) {
+      const type = inv.assetType ?? 'shares';
       setEditing(inv);
-      setAssetType(inv.assetType ?? 'shares');
+      setAssetType(type);
       setShareName(inv.shareName);
-      setBuyPrice(String(inv.buyPrice));
+      setBuyPrice(type === 'shares' ? String(inv.buyPrice) : '');
       setBuyDate(inv.buyDate);
-      setBuyShares(String(inv.buyShares));
+      setBuyShares(type === 'fd' ? '' : inv.buyShares > 0 ? String(inv.buyShares) : '');
       setInvestedAmount(String(inv.investedAmount));
-      setInvestedManual(Math.abs(inv.investedAmount - inv.buyPrice * inv.buyShares) > 0.01);
-      setSellPrice(inv.sellPrice !== undefined ? String(inv.sellPrice) : '');
+      setInvestedManual(
+        type === 'shares' ? Math.abs(inv.investedAmount - inv.buyPrice * inv.buyShares) > 0.01 : true,
+      );
+      setSellPrice(type === 'shares' && inv.sellPrice !== undefined ? String(inv.sellPrice) : '');
       setSellDate(inv.sellDate ?? getTodayISO());
-      setSellShares(inv.sellShares !== undefined ? String(inv.sellShares) : '');
+      setSellShares(type === 'fd' ? '' : inv.sellShares !== undefined ? String(inv.sellShares) : '');
       setSoldAmount(inv.soldAmount !== undefined ? String(inv.soldAmount) : '');
       setSoldManual(
-        inv.sellPrice !== undefined &&
-          inv.sellShares !== undefined &&
-          inv.soldAmount !== undefined &&
-          Math.abs(inv.soldAmount - inv.sellPrice * inv.sellShares) > 0.01,
+        type === 'shares' && inv.sellPrice !== undefined && inv.sellShares !== undefined && inv.soldAmount !== undefined
+          ? Math.abs(inv.soldAmount - inv.sellPrice * inv.sellShares) > 0.01
+          : true,
       );
       setNote(inv.note ?? '');
     } else {
@@ -269,9 +304,18 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
     }
   }, [addTrigger]);
 
+  const handleSelectAssetType = (next: InvestmentAssetType) => {
+    setAssetType(next);
+    setErrors({});
+    if (next === 'shares') {
+      setInvestedManual(false);
+      setSoldManual(false);
+    }
+  };
+
   const handleBuyPriceChange = (val: string) => {
     setBuyPrice(val);
-    if (!investedManual) {
+    if (assetType === 'shares' && !investedManual) {
       const p = parseFloat(val);
       const s = parseFloat(buyShares);
       if (!Number.isNaN(p) && !Number.isNaN(s) && p > 0 && s > 0) {
@@ -282,7 +326,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
 
   const handleBuySharesChange = (val: string) => {
     setBuyShares(val);
-    if (!investedManual) {
+    if (assetType === 'shares' && !investedManual) {
       const p = parseFloat(buyPrice);
       const s = parseFloat(val);
       if (!Number.isNaN(p) && !Number.isNaN(s) && p > 0 && s > 0) {
@@ -293,7 +337,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
 
   const handleSellPriceChange = (val: string) => {
     setSellPrice(val);
-    if (!soldManual) {
+    if (assetType === 'shares' && !soldManual) {
       const p = parseFloat(val);
       const s = parseFloat(sellShares);
       if (!Number.isNaN(p) && !Number.isNaN(s) && p > 0 && s > 0) {
@@ -304,7 +348,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
 
   const handleSellSharesChange = (val: string) => {
     setSellShares(val);
-    if (!soldManual) {
+    if (assetType === 'shares' && !soldManual) {
       const p = parseFloat(sellPrice);
       const s = parseFloat(val);
       if (!Number.isNaN(p) && !Number.isNaN(s) && p > 0 && s > 0) {
@@ -315,99 +359,151 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
 
   // Live calculation preview inside the modal
   const livePreview = useMemo(() => {
-    const bShares = parseFloat(buyShares);
     const invAmt = parseFloat(investedAmount);
-    const sShares = parseFloat(sellShares);
     const sAmt = parseFloat(soldAmount);
-    if (
-      Number.isNaN(bShares) ||
-      bShares <= 0 ||
-      Number.isNaN(invAmt) ||
-      invAmt <= 0 ||
-      Number.isNaN(sShares) ||
-      sShares <= 0 ||
-      Number.isNaN(sAmt) ||
-      sAmt < 0
-    ) {
+    if (Number.isNaN(invAmt) || invAmt <= 0 || Number.isNaN(sAmt) || sAmt < 0) {
+      return null;
+    }
+    const bQtyRaw = parseFloat(buyShares);
+    const sQtyRaw = parseFloat(sellShares);
+    const bQty = assetType === 'fd' ? 1 : Number.isNaN(bQtyRaw) || bQtyRaw <= 0 ? 1 : bQtyRaw;
+    const sQty = assetType === 'fd' ? 1 : Number.isNaN(sQtyRaw) || sQtyRaw <= 0 ? bQty : sQtyRaw;
+
+    if (assetType === 'shares' && (Number.isNaN(bQtyRaw) || bQtyRaw <= 0 || Number.isNaN(sQtyRaw) || sQtyRaw <= 0)) {
       return null;
     }
     return calculateInvestmentMetrics({
-      buyShares: bShares,
+      assetType,
+      buyShares: bQty,
       investedAmount: invAmt,
-      sellShares: sShares,
+      sellShares: sQty,
       soldAmount: sAmt,
     });
-  }, [buyShares, investedAmount, sellShares, soldAmount]);
+  }, [assetType, buyShares, investedAmount, sellShares, soldAmount]);
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
-    setFormError('');
+    const nextErrors: Record<string, string> = {};
 
     const trimmedName = shareName.trim();
-    const bPrice = parseFloat(buyPrice);
-    const bShares = parseFloat(buyShares);
     const invAmt = parseFloat(investedAmount);
 
     if (!trimmedName) {
-      setFormError(`Please enter the ${activeMeta.nameLabel.toLowerCase()}.`);
-      return;
+      nextErrors.shareName = 'Required';
     }
-    if (Number.isNaN(bPrice) || bPrice <= 0) {
-      setFormError(`Please enter a valid buy ${activeMeta.unitPriceLabel.toLowerCase()}.`);
-      return;
+
+    let finalBuyPrice = 0;
+    let finalBuyShares = 1;
+
+    if (assetType === 'shares') {
+      const p = parseFloat(buyPrice);
+      const s = parseFloat(buyShares);
+      if (Number.isNaN(p) || p <= 0) {
+        nextErrors.buyPrice = 'Enter valid value';
+      }
+      if (Number.isNaN(s) || s <= 0) {
+        nextErrors.buyShares = 'Enter valid shares';
+      }
+      finalBuyPrice = p;
+      finalBuyShares = s;
+    } else if (assetType === 'gold') {
+      const g = parseFloat(buyShares);
+      if (Number.isNaN(g) || g <= 0) {
+        nextErrors.buyShares = 'Enter weight in grams';
+      }
+      finalBuyShares = g;
+    } else if (assetType === 'land' || assetType === 'other') {
+      const q = buyShares.trim() === '' ? 1 : parseFloat(buyShares);
+      if (Number.isNaN(q) || q <= 0) {
+        nextErrors.buyShares = assetType === 'land' ? 'Enter valid size' : 'Enter valid quantity';
+      }
+      finalBuyShares = q;
     }
-    if (Number.isNaN(bShares) || bShares <= 0) {
-      setFormError(`Please enter a valid ${activeMeta.unitQtyLabel.toLowerCase()}.`);
-      return;
-    }
+
     if (Number.isNaN(invAmt) || invAmt <= 0) {
-      setFormError('Please enter a valid invested amount.');
-      return;
+      nextErrors.investedAmount = 'Enter valid amount';
+    }
+
+    if (!nextErrors.investedAmount && !nextErrors.buyShares && assetType !== 'shares') {
+      finalBuyPrice = roundMoney(invAmt / finalBuyShares);
     }
 
     const hasAnySaleInput =
-      sellPrice.trim() !== '' || sellShares.trim() !== '' || soldAmount.trim() !== '';
+      soldAmount.trim() !== '' ||
+      (assetType === 'shares' && (sellPrice.trim() !== '' || sellShares.trim() !== '')) ||
+      (assetType !== 'fd' && sellShares.trim() !== '');
 
-    let sPrice: number | undefined;
-    let sShares: number | undefined;
-    let sAmt: number | undefined;
-    let sDate: string | undefined;
+    let finalSellPrice: number | undefined;
+    let finalSellShares: number | undefined;
+    let finalSoldAmount: number | undefined;
+    let finalSellDate: string | undefined;
 
     if (hasAnySaleInput) {
-      sPrice = parseFloat(sellPrice);
-      sShares = parseFloat(sellShares);
-      sAmt = parseFloat(soldAmount);
+      const sAmt = parseFloat(soldAmount);
 
-      if (Number.isNaN(sPrice) || sPrice <= 0) {
-        setFormError('Please enter a valid sale share value (or clear the sale fields).');
-        return;
+      if (assetType === 'shares') {
+        const sp = parseFloat(sellPrice);
+        const ss = parseFloat(sellShares);
+        if (Number.isNaN(sp) || sp <= 0) {
+          nextErrors.sellPrice = 'Enter valid value';
+        }
+        if (Number.isNaN(ss) || ss <= 0) {
+          nextErrors.sellShares = 'Enter valid shares';
+        } else if (!nextErrors.buyShares && ss > finalBuyShares) {
+          nextErrors.sellShares = 'Exceeds bought shares';
+        }
+        finalSellPrice = sp;
+        finalSellShares = ss;
+      } else if (assetType === 'gold') {
+        const sg = sellShares.trim() === '' ? finalBuyShares : parseFloat(sellShares);
+        if (Number.isNaN(sg) || sg <= 0) {
+          nextErrors.sellShares = 'Enter valid weight';
+        } else if (!nextErrors.buyShares && sg > finalBuyShares) {
+          nextErrors.sellShares = 'Exceeds bought weight';
+        }
+        finalSellShares = sg;
+      } else if (assetType === 'land' || assetType === 'other') {
+        const sq = sellShares.trim() === '' ? finalBuyShares : parseFloat(sellShares);
+        if (Number.isNaN(sq) || sq <= 0) {
+          nextErrors.sellShares = 'Enter valid quantity';
+        } else if (!nextErrors.buyShares && sq > finalBuyShares) {
+          nextErrors.sellShares = 'Exceeds bought quantity';
+        }
+        finalSellShares = sq;
+      } else {
+        finalSellShares = 1;
       }
-      if (Number.isNaN(sShares) || sShares <= 0) {
-        setFormError('Please enter a valid number of shares sold.');
-        return;
-      }
-      if (sShares > bShares) {
-        setFormError('Sold shares cannot exceed bought shares.');
-        return;
-      }
+
       if (Number.isNaN(sAmt) || sAmt < 0) {
-        setFormError('Please enter a valid sold amount.');
-        return;
+        nextErrors.soldAmount = 'Enter valid amount';
       }
-      sDate = sellDate || getTodayISO();
+
+      if (!nextErrors.soldAmount) {
+        finalSoldAmount = roundMoney(sAmt);
+        if (assetType !== 'shares' && finalSellShares && finalSellShares > 0) {
+          finalSellPrice = roundMoney(finalSoldAmount / finalSellShares);
+        }
+      }
+      finalSellDate = sellDate || getTodayISO();
     }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+    setErrors({});
 
     const payload: Omit<Investment, 'id'> = {
       assetType,
       shareName: trimmedName,
-      buyPrice: bPrice,
+      buyPrice: finalBuyPrice,
       buyDate: buyDate || getTodayISO(),
-      buyShares: bShares,
+      buyShares: finalBuyShares,
       investedAmount: roundMoney(invAmt),
-      sellPrice: sPrice,
-      sellDate: sDate,
-      sellShares: sShares,
-      soldAmount: sAmt !== undefined ? roundMoney(sAmt) : undefined,
+      sellPrice: finalSellPrice,
+      sellDate: finalSellDate,
+      sellShares: finalSellShares,
+      soldAmount: finalSoldAmount,
       note: note.trim() || undefined,
       createdAt: editing?.createdAt ?? Date.now(),
     };
@@ -440,7 +536,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
               )}
             </span>
             <div>
-              <h2 className="font-display text-sm font-bold">Investments</h2>
+              <h2 className="font-display text-sm font-bold">Assets</h2>
               <p className="text-[12.5px] text-[var(--text-muted)]">
                 {summary.holdingCount} holding • {summary.soldCount} sold
               </p>
@@ -465,7 +561,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
             </p>
           </div>
           <div className="rounded-xl p-3 bg-[var(--bg-surface-muted)]">
-            <p className="text-[11.5px] text-[var(--text-muted)] font-medium">Total Sold</p>
+            <p className="text-[11.5px] text-[var(--text-muted)] font-medium">Total Received</p>
             <p className="font-display text-sm font-bold tabular-nums mt-0.5">
               {formatCurrency(summary.totalSold, settings.currency)}
             </p>
@@ -527,11 +623,11 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
         </div>
       )}
 
-      {/* Investments List */}
+      {/* Assets List */}
       {filteredInvestments.length === 0 ? (
         <EmptyState
           icon={<TrendingUp className="w-6 h-6" />}
-          title={investments.length === 0 ? 'No investments tracked yet' : 'No matching investments'}
+          title={investments.length === 0 ? 'No assets tracked yet' : 'No matching assets'}
           description={
             investments.length === 0
               ? 'Track shares, gold, land, FDs, or other assets with buy/sell details and automatic profit & return %.'
@@ -552,8 +648,9 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           {filteredInvestments.map((inv) => {
+            const type = inv.assetType ?? 'shares';
+            const meta = getAssetMeta(type);
             const m = calculateInvestmentMetrics(inv);
-            const meta = getAssetMeta(inv.assetType);
             const isPositive = m.profit >= 0;
 
             return (
@@ -561,7 +658,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
                 key={inv.id}
                 className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3"
               >
-                {/* Header: Asset Name + Type & Status + Edit */}
+                {/* Header */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <h3 className="font-display text-base font-bold truncate">{inv.shareName}</h3>
@@ -583,10 +680,14 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
                         }`}
                       >
                         {!m.isSold
-                          ? 'Holding'
+                          ? type === 'fd'
+                            ? 'Active'
+                            : 'Holding'
                           : m.isPartial
-                            ? `Partial • ${formatShares(m.remainingShares)} left`
-                            : 'Sold'}
+                            ? `Partial • ${formatQty(m.remainingShares)}${meta.qtyUnit ?? ''} left`
+                            : type === 'fd'
+                              ? 'Matured'
+                              : 'Sold'}
                       </span>
                     </div>
                   </div>
@@ -600,61 +701,95 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
                   </button>
                 </div>
 
-                {/* Buy Section */}
+                {/* Buy / Purchase / Deposit Section */}
                 <div className="rounded-xl p-3 bg-[var(--bg-surface-muted)]/70 space-y-1.5">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-primary)]">
-                    Buy Details
+                    {meta.buySectionTitle}
                   </p>
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                    {type === 'shares' && (
+                      <>
+                        <div>
+                          <span className="text-[var(--text-muted)]">Share Value: </span>
+                          <span className="font-semibold tabular-nums">
+                            {formatCurrency(inv.buyPrice, settings.currency)}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[var(--text-muted)]">Shares: </span>
+                          <span className="font-semibold tabular-nums">{formatQty(inv.buyShares)}</span>
+                        </div>
+                      </>
+                    )}
+                    {type === 'gold' && (
+                      <div>
+                        <span className="text-[var(--text-muted)]">Weight: </span>
+                        <span className="font-semibold tabular-nums">{formatQty(inv.buyShares)} g</span>
+                      </div>
+                    )}
+                    {(type === 'land' || type === 'other') && inv.buyShares > 0 && inv.buyShares !== 1 && (
+                      <div>
+                        <span className="text-[var(--text-muted)]">{type === 'land' ? 'Size: ' : 'Qty: '}</span>
+                        <span className="font-semibold tabular-nums">{formatQty(inv.buyShares)}</span>
+                      </div>
+                    )}
                     <div>
-                      <span className="text-[var(--text-muted)]">{meta.cardUnitLabel}: </span>
-                      <span className="font-semibold tabular-nums">
-                        {formatCurrency(inv.buyPrice, settings.currency)}
+                      <span className="text-[var(--text-muted)]">
+                        {type === 'fd' ? 'Deposit: ' : type === 'gold' ? 'Paid: ' : type === 'land' ? 'Price: ' : 'Invested: '}
                       </span>
-                    </div>
-                    <div>
-                      <span className="text-[var(--text-muted)]">{meta.cardQtyLabel}: </span>
-                      <span className="font-semibold tabular-nums">
-                        {formatShares(inv.buyShares)}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-[var(--text-muted)]">Invested: </span>
                       <span className="font-semibold tabular-nums">
                         {formatCurrency(inv.investedAmount, settings.currency)}
                       </span>
                     </div>
                     <div>
                       <span className="text-[var(--text-muted)]">Date: </span>
-                      <span className="font-semibold">
-                        {formatDate(inv.buyDate, settings.dateFormat)}
-                      </span>
+                      <span className="font-semibold">{formatDate(inv.buyDate, settings.dateFormat)}</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Sale Section */}
+                {/* Sale / Maturity Section */}
                 {m.isSold ? (
                   <>
                     <div className="rounded-xl p-3 bg-[var(--bg-surface-muted)]/70 space-y-1.5">
                       <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                        Sale Details
+                        {type === 'fd' ? 'Maturity Details' : 'Sale Details'}
                       </p>
                       <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                        {type === 'shares' && (
+                          <>
+                            <div>
+                              <span className="text-[var(--text-muted)]">Value: </span>
+                              <span className="font-semibold tabular-nums">
+                                {formatCurrency(inv.sellPrice ?? 0, settings.currency)}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[var(--text-muted)]">Shares: </span>
+                              <span className="font-semibold tabular-nums">
+                                {formatQty(inv.sellShares ?? 0)}
+                              </span>
+                            </div>
+                          </>
+                        )}
+                        {type === 'gold' && inv.sellShares !== undefined && (
+                          <div>
+                            <span className="text-[var(--text-muted)]">Sold: </span>
+                            <span className="font-semibold tabular-nums">{formatQty(inv.sellShares)} g</span>
+                          </div>
+                        )}
+                        {(type === 'land' || type === 'other') &&
+                          inv.sellShares !== undefined &&
+                          inv.sellShares !== 1 && (
+                            <div>
+                              <span className="text-[var(--text-muted)]">{type === 'land' ? 'Size: ' : 'Qty: '}</span>
+                              <span className="font-semibold tabular-nums">{formatQty(inv.sellShares)}</span>
+                            </div>
+                          )}
                         <div>
-                          <span className="text-[var(--text-muted)]">Value: </span>
-                          <span className="font-semibold tabular-nums">
-                            {formatCurrency(inv.sellPrice ?? 0, settings.currency)}
+                          <span className="text-[var(--text-muted)]">
+                            {type === 'fd' || type === 'gold' ? 'Received: ' : 'Sold: '}
                           </span>
-                        </div>
-                        <div>
-                          <span className="text-[var(--text-muted)]">{meta.cardQtyLabel}: </span>
-                          <span className="font-semibold tabular-nums">
-                            {formatShares(inv.sellShares ?? 0)}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-[var(--text-muted)]">Sold Amt: </span>
                           <span className="font-semibold tabular-nums">
                             {formatCurrency(inv.soldAmount ?? 0, settings.currency)}
                           </span>
@@ -705,7 +840,9 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
                     onClick={() => openModal(inv)}
                     className="w-full py-2.5 rounded-xl border border-dashed border-[var(--border-subtle)] text-xs font-semibold text-[var(--brand-primary)] hover:bg-[var(--bg-surface-muted)]/60 transition cursor-pointer"
                   >
-                    + Add Sale Details to Calculate Profit
+                    {type === 'fd'
+                      ? '+ Add Maturity Amount to Calculate Profit'
+                      : '+ Add Sale Details to Calculate Profit'}
                   </button>
                 )}
 
@@ -718,20 +855,45 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
         </div>
       )}
 
-      {/* Add / Edit Investment Modal */}
+      {/* Add / Edit Asset Bottom Sheet with Sticky Footer */}
       <BottomSheet
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? 'Edit Investment' : 'Add Investment'}
+        title={editing ? 'Edit Asset' : 'Add Asset'}
         subtitle="Enter buy details now; add sale details anytime"
-      >
-        <form onSubmit={handleSave} className="space-y-4">
-          {formError && (
-            <div className="rounded-xl p-3 bg-[var(--status-expense)]/10 text-[var(--status-expense)] text-xs font-semibold">
-              {formError}
-            </div>
-          )}
+        footer={
+          <div className="flex gap-2.5">
+            {editing?.id &&
+              (confirmDeleteId === editing.id ? (
+                <button
+                  type="button"
+                  onClick={() => handleDelete(editing.id!)}
+                  className="px-4 py-3 rounded-xl bg-[var(--status-expense)] text-white text-xs font-semibold cursor-pointer"
+                >
+                  Confirm Delete
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteId(editing.id!)}
+                  aria-label="Delete asset"
+                  className="px-3.5 py-3 rounded-xl bg-[var(--status-expense)]/10 text-[var(--status-expense)] cursor-pointer flex items-center justify-center"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              ))}
 
+            <button
+              type="submit"
+              form="asset-form"
+              className="flex-1 py-3 rounded-xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-display text-sm font-bold shadow-sm cursor-pointer active:scale-[0.98] transition"
+            >
+              {editing ? 'Save Changes' : 'Save Asset'}
+            </button>
+          </div>
+        }
+      >
+        <form id="asset-form" onSubmit={handleSave} className="space-y-4">
           {/* Asset Type Chip Selector */}
           <div>
             <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
@@ -742,7 +904,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => setAssetType(t.id)}
+                  onClick={() => handleSelectAssetType(t.id)}
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                     assetType === t.id
                       ? 'bg-[var(--brand-primary)] text-white shadow-xs'
@@ -755,88 +917,233 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
             </div>
           </div>
 
-          {/* Asset Name on Top */}
+          {/* Asset Name */}
           <div>
             <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
-              {activeMeta.nameLabel}
+              {activeMeta.nameLabel} <span className="text-[var(--status-expense)]">*</span>
             </label>
             <input
               type="text"
               value={shareName}
-              onChange={(e) => setShareName(e.target.value)}
+              onChange={(e) => {
+                setShareName(e.target.value);
+                clearErr('shareName');
+              }}
               placeholder={activeMeta.namePlaceholder}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-sm font-semibold text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--brand-primary)]"
+              className={`w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface-muted)] border text-sm font-semibold text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('shareName')}`}
             />
+            {renderErr('shareName')}
           </div>
 
-          {/* BUY Section */}
+          {/* BUY / PURCHASE / DEPOSIT Section */}
           <div className="rounded-2xl p-3.5 bg-[var(--bg-surface-muted)]/60 border border-[var(--border-subtle)] space-y-3">
             <p className="text-xs font-bold uppercase tracking-wider text-[var(--brand-primary)]">
-              Buy Details
+              {activeMeta.buySectionTitle}
             </p>
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
-                  {activeMeta.unitPriceLabel}
-                </label>
-                <input
-                  type="number"
-                  step="any"
-                  min="0"
-                  value={buyPrice}
-                  onChange={(e) => handleBuyPriceChange(e.target.value)}
-                  placeholder="0.00"
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)]"
-                />
-              </div>
-              <div>
-                <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
-                  {activeMeta.unitQtyLabel}
-                </label>
-                <input
-                  type="number"
-                  step="any"
-                  min="0"
-                  value={buyShares}
-                  onChange={(e) => handleBuySharesChange(e.target.value)}
-                  placeholder="0"
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)]"
-                />
-              </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
-                  Invested Amount
-                </label>
-                <input
-                  type="number"
-                  step="any"
-                  min="0"
-                  value={investedAmount}
-                  onChange={(e) => {
-                    setInvestedAmount(e.target.value);
-                    setInvestedManual(true);
-                  }}
-                  placeholder="Auto"
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)]"
-                />
+            {assetType === 'shares' && (
+              <>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                      Share Value <span className="text-[var(--status-expense)]">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={buyPrice}
+                      onChange={(e) => {
+                        handleBuyPriceChange(e.target.value);
+                        clearErr('buyPrice');
+                      }}
+                      placeholder="0.00"
+                      className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('buyPrice')}`}
+                    />
+                    {renderErr('buyPrice')}
+                  </div>
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                      Number of Shares <span className="text-[var(--status-expense)]">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={buyShares}
+                      onChange={(e) => {
+                        handleBuySharesChange(e.target.value);
+                        clearErr('buyShares');
+                      }}
+                      placeholder="0"
+                      className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('buyShares')}`}
+                    />
+                    {renderErr('buyShares')}
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                      {activeMeta.investedLabel} <span className="text-[var(--status-expense)]">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={investedAmount}
+                      onChange={(e) => {
+                        setInvestedAmount(e.target.value);
+                        setInvestedManual(true);
+                        clearErr('investedAmount');
+                      }}
+                      placeholder="Auto"
+                      className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('investedAmount')}`}
+                    />
+                    {renderErr('investedAmount')}
+                  </div>
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                      {activeMeta.buyDateLabel}
+                    </label>
+                    <PremiumDatePicker value={buyDate} onChange={setBuyDate} label={activeMeta.buyDateLabel} />
+                  </div>
+                </div>
+              </>
+            )}
+
+            {assetType === 'gold' && (
+              <>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                      Weight (Grams) <span className="text-[var(--status-expense)]">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={buyShares}
+                      onChange={(e) => {
+                        setBuyShares(e.target.value);
+                        clearErr('buyShares');
+                      }}
+                      placeholder="e.g. 8"
+                      className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('buyShares')}`}
+                    />
+                    {renderErr('buyShares')}
+                  </div>
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                      Total Amount Paid <span className="text-[var(--status-expense)]">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={investedAmount}
+                      onChange={(e) => {
+                        setInvestedAmount(e.target.value);
+                        clearErr('investedAmount');
+                      }}
+                      placeholder="0.00"
+                      className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('investedAmount')}`}
+                    />
+                    {renderErr('investedAmount')}
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                    {activeMeta.buyDateLabel}
+                  </label>
+                  <PremiumDatePicker value={buyDate} onChange={setBuyDate} label={activeMeta.buyDateLabel} />
+                </div>
+              </>
+            )}
+
+            {(assetType === 'land' || assetType === 'other') && (
+              <>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                      {activeMeta.investedLabel} <span className="text-[var(--status-expense)]">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={investedAmount}
+                      onChange={(e) => {
+                        setInvestedAmount(e.target.value);
+                        clearErr('investedAmount');
+                      }}
+                      placeholder="0.00"
+                      className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('investedAmount')}`}
+                    />
+                    {renderErr('investedAmount')}
+                  </div>
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                      {assetType === 'land' ? 'Size (Optional)' : 'Qty (Optional)'}
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={buyShares}
+                      onChange={(e) => {
+                        setBuyShares(e.target.value);
+                        clearErr('buyShares');
+                      }}
+                      placeholder={assetType === 'land' ? 'e.g. 10 perches' : 'e.g. 1'}
+                      className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('buyShares')}`}
+                    />
+                    {renderErr('buyShares')}
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                    {activeMeta.buyDateLabel}
+                  </label>
+                  <PremiumDatePicker value={buyDate} onChange={setBuyDate} label={activeMeta.buyDateLabel} />
+                </div>
+              </>
+            )}
+
+            {assetType === 'fd' && (
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                    {activeMeta.investedLabel} <span className="text-[var(--status-expense)]">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    step="any"
+                    min="0"
+                    value={investedAmount}
+                    onChange={(e) => {
+                      setInvestedAmount(e.target.value);
+                      clearErr('investedAmount');
+                    }}
+                    placeholder="0.00"
+                    className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('investedAmount')}`}
+                  />
+                  {renderErr('investedAmount')}
+                </div>
+                <div>
+                  <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                    {activeMeta.buyDateLabel}
+                  </label>
+                  <PremiumDatePicker value={buyDate} onChange={setBuyDate} label={activeMeta.buyDateLabel} />
+                </div>
               </div>
-              <div>
-                <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
-                  Buy Date
-                </label>
-                <PremiumDatePicker value={buyDate} onChange={setBuyDate} label="Buy Date" />
-              </div>
-            </div>
+            )}
           </div>
 
-          {/* SALE Section */}
+          {/* SALE / MATURITY Section */}
           <div className="rounded-2xl p-3.5 bg-[var(--bg-surface-muted)]/60 border border-[var(--border-subtle)] space-y-3">
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                Sale Details (Optional)
+                {activeMeta.saleSectionTitle}
               </p>
               {(sellPrice || sellShares || soldAmount) && (
                 <button
@@ -849,67 +1156,207 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
                   }}
                   className="text-[11px] font-semibold text-[var(--status-expense)] cursor-pointer"
                 >
-                  Clear Sale
+                  Clear
                 </button>
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
-                  Sale Value
-                </label>
-                <input
-                  type="number"
-                  step="any"
-                  min="0"
-                  value={sellPrice}
-                  onChange={(e) => handleSellPriceChange(e.target.value)}
-                  placeholder="0.00"
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)]"
-                />
-              </div>
-              <div>
-                <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
-                  {activeMeta.unitQtyLabel}
-                </label>
-                <input
-                  type="number"
-                  step="any"
-                  min="0"
-                  value={sellShares}
-                  onChange={(e) => handleSellSharesChange(e.target.value)}
-                  placeholder="0"
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)]"
-                />
-              </div>
-            </div>
+            {assetType === 'shares' && (
+              <>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                      Sale Value
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={sellPrice}
+                      onChange={(e) => {
+                        handleSellPriceChange(e.target.value);
+                        clearErr('sellPrice');
+                      }}
+                      placeholder="0.00"
+                      className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('sellPrice')}`}
+                    />
+                    {renderErr('sellPrice')}
+                  </div>
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                      Number of Shares
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={sellShares}
+                      onChange={(e) => {
+                        handleSellSharesChange(e.target.value);
+                        clearErr('sellShares');
+                      }}
+                      placeholder="0"
+                      className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('sellShares')}`}
+                    />
+                    {renderErr('sellShares')}
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                      {activeMeta.soldLabel}
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={soldAmount}
+                      onChange={(e) => {
+                        setSoldAmount(e.target.value);
+                        setSoldManual(true);
+                        clearErr('soldAmount');
+                      }}
+                      placeholder="Auto"
+                      className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('soldAmount')}`}
+                    />
+                    {renderErr('soldAmount')}
+                  </div>
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                      {activeMeta.saleDateLabel}
+                    </label>
+                    <PremiumDatePicker value={sellDate} onChange={setSellDate} label={activeMeta.saleDateLabel} />
+                  </div>
+                </div>
+              </>
+            )}
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
-                  Sold Amount
-                </label>
-                <input
-                  type="number"
-                  step="any"
-                  min="0"
-                  value={soldAmount}
-                  onChange={(e) => {
-                    setSoldAmount(e.target.value);
-                    setSoldManual(true);
-                  }}
-                  placeholder="Auto"
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)]"
-                />
+            {assetType === 'gold' && (
+              <>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                      Sold Weight (Grams)
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={sellShares}
+                      onChange={(e) => {
+                        setSellShares(e.target.value);
+                        clearErr('sellShares');
+                      }}
+                      placeholder="All if empty"
+                      className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('sellShares')}`}
+                    />
+                    {renderErr('sellShares')}
+                  </div>
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                      Total Amount Received
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={soldAmount}
+                      onChange={(e) => {
+                        setSoldAmount(e.target.value);
+                        clearErr('soldAmount');
+                      }}
+                      placeholder="0.00"
+                      className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('soldAmount')}`}
+                    />
+                    {renderErr('soldAmount')}
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                    {activeMeta.saleDateLabel}
+                  </label>
+                  <PremiumDatePicker value={sellDate} onChange={setSellDate} label={activeMeta.saleDateLabel} />
+                </div>
+              </>
+            )}
+
+            {(assetType === 'land' || assetType === 'other') && (
+              <>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                      {activeMeta.soldLabel}
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={soldAmount}
+                      onChange={(e) => {
+                        setSoldAmount(e.target.value);
+                        clearErr('soldAmount');
+                      }}
+                      placeholder="0.00"
+                      className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('soldAmount')}`}
+                    />
+                    {renderErr('soldAmount')}
+                  </div>
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                      {assetType === 'land' ? 'Sold Size (Optional)' : 'Sold Qty (Optional)'}
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={sellShares}
+                      onChange={(e) => {
+                        setSellShares(e.target.value);
+                        clearErr('sellShares');
+                      }}
+                      placeholder="All if empty"
+                      className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('sellShares')}`}
+                    />
+                    {renderErr('sellShares')}
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                    {activeMeta.saleDateLabel}
+                  </label>
+                  <PremiumDatePicker value={sellDate} onChange={setSellDate} label={activeMeta.saleDateLabel} />
+                </div>
+              </>
+            )}
+
+            {assetType === 'fd' && (
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                    {activeMeta.soldLabel}
+                  </label>
+                  <input
+                    type="number"
+                    step="any"
+                    min="0"
+                    value={soldAmount}
+                    onChange={(e) => {
+                      setSoldAmount(e.target.value);
+                      clearErr('soldAmount');
+                    }}
+                    placeholder="0.00"
+                    className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${errBorder('soldAmount')}`}
+                  />
+                  {renderErr('soldAmount')}
+                </div>
+                <div>
+                  <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
+                    {activeMeta.saleDateLabel}
+                  </label>
+                  <PremiumDatePicker value={sellDate} onChange={setSellDate} label={activeMeta.saleDateLabel} />
+                </div>
               </div>
-              <div>
-                <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
-                  Sale Date
-                </label>
-                <PremiumDatePicker value={sellDate} onChange={setSellDate} label="Sale Date" />
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Live Profit & Return % Calculation Preview */}
@@ -924,7 +1371,7 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
               <div>
                 <p className="text-[11px] font-semibold opacity-85">
                   Estimated {livePreview.profit >= 0 ? 'Profit' : 'Loss'}
-                  {livePreview.isPartial ? ` (${formatShares(livePreview.remainingShares)} left)` : ''}
+                  {livePreview.isPartial ? ` (${formatQty(livePreview.remainingShares)}${activeMeta.qtyUnit ?? ''} left)` : ''}
                 </p>
                 <p className="font-display text-base font-bold tabular-nums">
                   {livePreview.profit >= 0 ? '+' : ''}
@@ -950,39 +1397,9 @@ export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Broker fees, dividends, or remarks"
+              placeholder="Interest rate, broker fees, or remarks"
               className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--brand-primary)]"
             />
-          </div>
-
-          {/* Actions */}
-          <div className="flex gap-2.5 pt-1">
-            {editing?.id &&
-              (confirmDeleteId === editing.id ? (
-                <button
-                  type="button"
-                  onClick={() => handleDelete(editing.id!)}
-                  className="px-4 py-3 rounded-xl bg-[var(--status-expense)] text-white text-xs font-semibold cursor-pointer"
-                >
-                  Confirm Delete
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmDeleteId(editing.id!)}
-                  aria-label="Delete investment"
-                  className="px-3.5 py-3 rounded-xl bg-[var(--status-expense)]/10 text-[var(--status-expense)] cursor-pointer flex items-center justify-center"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              ))}
-
-            <button
-              type="submit"
-              className="flex-1 py-3 rounded-xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-display text-sm font-bold shadow-sm cursor-pointer active:scale-[0.98] transition"
-            >
-              {editing ? 'Save Changes' : 'Save Investment'}
-            </button>
           </div>
         </form>
       </BottomSheet>

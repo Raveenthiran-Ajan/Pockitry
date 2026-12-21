@@ -47,7 +47,16 @@ export function LoansView({ addTrigger = 0 }: LoansViewProps) {
   const [startDate, setStartDate] = useState(getTodayISO());
   const [dueDate, setDueDate] = useState('');
   const [note, setNote] = useState('');
-  const [formError, setFormError] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const clearErr = (field: string) => {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
 
   const summary = useMemo(() => {
     let borrowedRemaining = 0;
@@ -81,7 +90,7 @@ export function LoansView({ addTrigger = 0 }: LoansViewProps) {
   }, [loans, filter]);
 
   const openModal = (loan?: Loan) => {
-    setFormError('');
+    setErrors({});
     setConfirmDeleteId(null);
     if (loan) {
       setEditing(loan);
@@ -113,28 +122,29 @@ export function LoansView({ addTrigger = 0 }: LoansViewProps) {
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
-    setFormError('');
+    const nextErrors: Record<string, string> = {};
 
     const trimmedName = name.trim();
     const total = parseFloat(totalAmount);
     const paid = paidAmount.trim() === '' ? 0 : parseFloat(paidAmount);
 
     if (!trimmedName) {
-      setFormError('Please enter a person or bank name.');
-      return;
+      nextErrors.name = 'Required';
     }
     if (Number.isNaN(total) || total <= 0) {
-      setFormError('Please enter a valid total amount.');
-      return;
+      nextErrors.totalAmount = 'Enter a valid amount';
     }
     if (Number.isNaN(paid) || paid < 0) {
-      setFormError('Paid amount cannot be negative.');
+      nextErrors.paidAmount = 'Cannot be negative';
+    } else if (!nextErrors.totalAmount && paid > total) {
+      nextErrors.paidAmount = 'Cannot exceed total';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
       return;
     }
-    if (paid > total) {
-      setFormError('Paid amount cannot exceed total amount.');
-      return;
-    }
+    setErrors({});
 
     const payload: Omit<Loan, 'id'> = {
       type: loanType,
@@ -389,14 +399,39 @@ export function LoansView({ addTrigger = 0 }: LoansViewProps) {
         onClose={() => setModalOpen(false)}
         title={editing ? 'Edit Loan' : 'Add Loan'}
         subtitle="Track borrowed or lent money"
-      >
-        <form onSubmit={handleSave} className="space-y-4">
-          {formError && (
-            <div className="rounded-xl p-3 bg-[var(--status-expense)]/10 text-[var(--status-expense)] text-xs font-semibold">
-              {formError}
-            </div>
-          )}
+        footer={
+          <div className="flex gap-2.5">
+            {editing?.id &&
+              (confirmDeleteId === editing.id ? (
+                <button
+                  type="button"
+                  onClick={() => handleDelete(editing.id!)}
+                  className="px-4 py-3 rounded-xl bg-[var(--status-expense)] text-white text-xs font-semibold cursor-pointer"
+                >
+                  Confirm Delete
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteId(editing.id!)}
+                  aria-label="Delete loan"
+                  className="px-3.5 py-3 rounded-xl bg-[var(--status-expense)]/10 text-[var(--status-expense)] cursor-pointer flex items-center justify-center"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              ))}
 
+            <button
+              type="submit"
+              form="loan-form"
+              className="flex-1 py-3 rounded-xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-display text-sm font-bold shadow-sm cursor-pointer active:scale-[0.98] transition"
+            >
+              {editing ? 'Save Changes' : 'Save Loan'}
+            </button>
+          </div>
+        }
+      >
+        <form id="loan-form" onSubmit={handleSave} className="space-y-4">
           {/* Borrowed / Lent Switch */}
           <div className="relative grid grid-cols-2 p-1 rounded-2xl bg-[var(--bg-surface-muted)]">
             <div aria-hidden="true" className="absolute inset-y-1 left-1 right-1 pointer-events-none">
@@ -429,31 +464,47 @@ export function LoansView({ addTrigger = 0 }: LoansViewProps) {
 
           <div>
             <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
-              Person / Bank Name
+              Person / Bank Name <span className="text-[var(--status-expense)]">*</span>
             </label>
             <input
               type="text"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                clearErr('name');
+              }}
               placeholder="e.g., Commercial Bank, Kasun"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-sm font-semibold focus:outline-none focus:border-[var(--brand-primary)]"
+              className={`w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface-muted)] border text-sm font-semibold focus:outline-none focus:border-[var(--brand-primary)] ${
+                errors.name ? 'border-[var(--status-expense)]' : 'border-[var(--border-subtle)]'
+              }`}
             />
+            {errors.name && (
+              <p className="text-[11px] font-semibold text-[var(--status-expense)] mt-1">{errors.name}</p>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
               <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
-                Total Amount
+                Total Amount <span className="text-[var(--status-expense)]">*</span>
               </label>
               <input
                 type="number"
                 step="any"
                 min="0"
                 value={totalAmount}
-                onChange={(e) => setTotalAmount(e.target.value)}
+                onChange={(e) => {
+                  setTotalAmount(e.target.value);
+                  clearErr('totalAmount');
+                }}
                 placeholder="0.00"
-                className="w-full px-3 py-2 rounded-xl bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)]"
+                className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface-muted)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${
+                  errors.totalAmount ? 'border-[var(--status-expense)]' : 'border-[var(--border-subtle)]'
+                }`}
               />
+              {errors.totalAmount && (
+                <p className="text-[11px] font-semibold text-[var(--status-expense)] mt-1">{errors.totalAmount}</p>
+              )}
             </div>
             <div>
               <label className="block text-[11.5px] font-semibold text-[var(--text-secondary)] mb-1">
@@ -464,10 +515,18 @@ export function LoansView({ addTrigger = 0 }: LoansViewProps) {
                 step="any"
                 min="0"
                 value={paidAmount}
-                onChange={(e) => setPaidAmount(e.target.value)}
+                onChange={(e) => {
+                  setPaidAmount(e.target.value);
+                  clearErr('paidAmount');
+                }}
                 placeholder="0.00"
-                className="w-full px-3 py-2 rounded-xl bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)]"
+                className={`w-full px-3 py-2 rounded-xl bg-[var(--bg-surface-muted)] border text-sm tabular-nums focus:outline-none focus:border-[var(--brand-primary)] ${
+                  errors.paidAmount ? 'border-[var(--status-expense)]' : 'border-[var(--border-subtle)]'
+                }`}
               />
+              {errors.paidAmount && (
+                <p className="text-[11px] font-semibold text-[var(--status-expense)] mt-1">{errors.paidAmount}</p>
+              )}
             </div>
           </div>
 
@@ -503,35 +562,6 @@ export function LoansView({ addTrigger = 0 }: LoansViewProps) {
               placeholder="EMI note, purpose, or terms"
               className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-[var(--brand-primary)]"
             />
-          </div>
-
-          <div className="flex gap-2.5 pt-1">
-            {editing?.id &&
-              (confirmDeleteId === editing.id ? (
-                <button
-                  type="button"
-                  onClick={() => handleDelete(editing.id!)}
-                  className="px-4 py-3 rounded-xl bg-[var(--status-expense)] text-white text-xs font-semibold cursor-pointer"
-                >
-                  Confirm Delete
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmDeleteId(editing.id!)}
-                  aria-label="Delete loan"
-                  className="px-3.5 py-3 rounded-xl bg-[var(--status-expense)]/10 text-[var(--status-expense)] cursor-pointer flex items-center justify-center"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              ))}
-
-            <button
-              type="submit"
-              className="flex-1 py-3 rounded-xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-display text-sm font-bold shadow-sm cursor-pointer active:scale-[0.98] transition"
-            >
-              {editing ? 'Save Changes' : 'Save Loan'}
-            </button>
           </div>
         </form>
       </BottomSheet>

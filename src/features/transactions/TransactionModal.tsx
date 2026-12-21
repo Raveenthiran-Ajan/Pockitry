@@ -165,7 +165,7 @@ export function TransactionModal({
         {/* Amount Input */}
         <div className="rounded-2xl p-4 bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)]">
           <label className="block text-[12.5px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
-            Amount ({settings.currency})
+            Amount ({settings.currency}) <span className="text-[var(--status-expense)]">*</span>
           </label>
           <div className="flex items-baseline gap-2">
             {settings.showCurrencySymbol && (
@@ -191,7 +191,7 @@ export function TransactionModal({
         <div>
           <div className="flex items-center justify-between mb-2">
             <label className="text-xs font-semibold text-[var(--text-secondary)]">
-              Category
+              Category <span className="text-[var(--status-expense)]">*</span>
             </label>
             {onOpenCategories && (
               <button

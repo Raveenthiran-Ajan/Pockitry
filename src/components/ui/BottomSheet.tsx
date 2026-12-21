@@ -8,10 +8,11 @@ interface BottomSheetProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
+  footer?: ReactNode;
   children: ReactNode;
 }
 
-export function BottomSheet({ open, onClose, title, subtitle, children }: BottomSheetProps) {
+export function BottomSheet({ open, onClose, title, subtitle, footer, children }: BottomSheetProps) {
   useBackHandler(open, onClose, 20);
 
   useEffect(() => {
@@ -66,9 +67,16 @@ export function BottomSheet({ open, onClose, title, subtitle, children }: Bottom
         </div>
 
         {/* Body */}
-        <div className="px-4 py-3.5 overflow-y-auto overscroll-contain">
+        <div className="px-4 py-3.5 overflow-y-auto overscroll-contain flex-1 min-h-0">
           {children}
         </div>
+
+        {/* Sticky Footer Actions */}
+        {footer && (
+          <div className="px-4 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] shrink-0">
+            {footer}
+          </div>
+        )}
       </div>
     </div>,
     document.body,
