@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowDownRight,
@@ -75,7 +75,11 @@ function formatShares(n: number): string {
   return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { maximumFractionDigits: 4 });
 }
 
-export function InvestmentsView() {
+interface InvestmentsViewProps {
+  addTrigger?: number;
+}
+
+export function InvestmentsView({ addTrigger = 0 }: InvestmentsViewProps) {
   const { settings } = useSettings();
   const investments =
     useLiveQuery(() => db.investments.orderBy('createdAt').reverse().toArray(), []) ?? [];
@@ -176,6 +180,12 @@ export function InvestmentsView() {
     }
     setModalOpen(true);
   };
+
+  useEffect(() => {
+    if (addTrigger > 0) {
+      openModal();
+    }
+  }, [addTrigger]);
 
   const handleBuyPriceChange = (val: string) => {
     setBuyPrice(val);

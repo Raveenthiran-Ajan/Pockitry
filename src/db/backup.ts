@@ -74,10 +74,14 @@ export async function exportTransactionsCSV(
   dateFormat: DateFormatOption,
   startDate?: string,
   endDate?: string,
+  reportLabel?: string,
 ): Promise<string> {
-  const [transactions, categories] = await Promise.all([
+  const [transactions, categories, budgets, goals, investments] = await Promise.all([
     db.transactions.toArray(),
     db.categories.toArray(),
+    db.budgets.toArray(),
+    db.goals.toArray(),
+    db.investments.toArray(),
   ]);
   const catMap = new Map(categories.map((c) => [c.id, c.name]));
   const sorted = [...transactions]
@@ -88,17 +92,105 @@ export async function exportTransactionsCSV(
     })
     .sort((a, b) => b.date.localeCompare(a.date));
 
-  const headers = ['Date', 'Type', 'Category', 'Amount', 'Currency', 'Description'];
-  const rows = sorted.map((tx) => [
-    formatDate(tx.date, dateFormat),
-    tx.type,
-    catMap.get(tx.categoryId) ?? tx.categoryId,
-    tx.amount.toFixed(2),
-    currency,
-    `"${(tx.note ?? '').replace(/"/g, '""')}"`,
-  ]);
+  const resolvedLabel =
+    reportLabel ||
+    (startDate || endDate
+      ? `${startDate ? formatDate(startDate, dateFormat) : 'Start'} - ${endDate ? formatDate(endDate, dateFormat) : 'Today'}`
+      : 'All Transactions');
 
-  const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+  const lines: string[] = [];
+  lines.push(`"Pockitry Financial Report","Period: ${resolvedLabel.replace(/"/g, '""')}"`);
+  lines.push(`"Generated: ${formatDate(getTodayISO(), dateFormat)}","Currency: ${currency}"`);
+  lines.push('');
+  lines.push(['Date', 'Type', 'Category', 'Amount', 'Currency', 'Description'].join(','));
+  for (const tx of sorted) {
+    lines.push([
+      formatDate(tx.date, dateFormat),
+      tx.type,
+      catMap.get(tx.categoryId) ?? tx.categoryId,
+      tx.amount.toFixed(2),
+      currency,
+      `"${(tx.note ?? '').replace(/"/g, '""')}"`,
+    ].join(','));
+  }
+
+  if (budgets.length > 0) {
+    lines.push('');
+    lines.push('--- BUDGETS ---');
+    lines.push(['Month', 'Category', 'Limit', 'Currency'].join(','));
+    for (const b of budgets) {
+      lines.push([
+        b.month,
+        b.categoryId === 'overall' ? 'Overall Monthly Budget' : (catMap.get(b.categoryId) ?? b.categoryId),
+        b.limit.toFixed(2),
+        currency,
+      ].join(','));
+    }
+  }
+
+  if (goals.length > 0) {
+    lines.push('');
+    lines.push('--- SAVINGS GOALS ---');
+    lines.push(['Goal Name', 'Saved', 'Target', 'Progress %', 'Deadline', 'Currency'].join(','));
+    for (const g of goals) {
+      const pct = g.targetAmount > 0 ? ((g.currentAmount / g.targetAmount) * 100).toFixed(1) : '0.0';
+      lines.push([
+        `"${g.name.replace(/"/g, '""')}"`,
+        g.currentAmount.toFixed(2),
+        g.targetAmount.toFixed(2),
+        pct,
+        g.deadline ? formatDate(g.deadline, dateFormat) : '',
+        currency,
+      ].join(','));
+    }
+  }
+
+  if (investments.length > 0) {
+    lines.push('');
+    lines.push('--- INVESTMENTS ---');
+    lines.push([
+      'Share Name',
+      'Status',
+      'Buy Date',
+      'Buy Value',
+      'Buy Shares',
+      'Invested Amount',
+      'Sale Date',
+      'Sale Value',
+      'Sale Shares',
+      'Sold Amount',
+      'Profit / Loss',
+      'Return %',
+      'Currency',
+      'Note',
+    ].join(','));
+    for (const inv of investments) {
+      const hasSale = inv.sellShares !== undefined && inv.sellShares > 0 && inv.soldAmount !== undefined;
+      const effSold = hasSale ? Math.min(inv.sellShares!, inv.buyShares > 0 ? inv.buyShares : inv.sellShares!) : 0;
+      const costOfSold = hasSale ? (inv.buyShares > 0 ? (inv.investedAmount / inv.buyShares) * effSold : inv.investedAmount) : 0;
+      const profit = hasSale ? inv.soldAmount! - costOfSold : 0;
+      const retPct = hasSale && costOfSold > 0 ? (profit / costOfSold) * 100 : 0;
+      const status = !hasSale ? 'Holding' : inv.buyShares - inv.sellShares! > 0 ? 'Partial' : 'Sold';
+      lines.push([
+        `"${inv.shareName.replace(/"/g, '""')}"`,
+        status,
+        formatDate(inv.buyDate, dateFormat),
+        inv.buyPrice.toFixed(2),
+        String(inv.buyShares),
+        inv.investedAmount.toFixed(2),
+        inv.sellDate ? formatDate(inv.sellDate, dateFormat) : '',
+        inv.sellPrice !== undefined ? inv.sellPrice.toFixed(2) : '',
+        inv.sellShares !== undefined ? String(inv.sellShares) : '',
+        inv.soldAmount !== undefined ? inv.soldAmount.toFixed(2) : '',
+        hasSale ? profit.toFixed(2) : '',
+        hasSale ? retPct.toFixed(2) : '',
+        currency,
+        `"${(inv.note ?? '').replace(/"/g, '""')}"`,
+      ].join(','));
+    }
+  }
+
+  const csv = lines.join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const suffix = startDate || endDate ? `${startDate || 'start'}_to_${endDate || 'end'}` : getTodayISO();
   return saveExportedBlob(blob, `pockitry-transactions-${suffix}.csv`, 'text/csv');
@@ -210,13 +302,15 @@ export async function exportFinancialReportPDF(
   monthKey: string,
   startDate?: string,
   endDate?: string,
+  reportLabel?: string,
 ): Promise<string> {
   const { jsPDF } = await import('jspdf');
-  const [transactions, categories, budgets, goals] = await Promise.all([
+  const [transactions, categories, budgets, goals, investments] = await Promise.all([
     db.transactions.toArray(),
     db.categories.toArray(),
     db.budgets.where('month').equals(monthKey).toArray(),
     db.goals.toArray(),
+    db.investments.orderBy('createdAt').reverse().toArray(),
   ]);
 
   const isCustomRange = Boolean(startDate || endDate);
@@ -249,9 +343,11 @@ export async function exportFinancialReportPDF(
   const netSavings = totalIncome - totalExpense;
   const savingsRate = totalIncome > 0 ? Math.round((netSavings / totalIncome) * 100) : 0;
 
-  const periodTitle = isCustomRange
-    ? `${startDate ? formatDate(startDate, dateFormat) : 'Start'} to ${endDate ? formatDate(endDate, dateFormat) : 'Today'}`
-    : getMonthLabel(monthKey);
+  const periodTitle =
+    reportLabel ||
+    (isCustomRange
+      ? `${startDate ? formatDate(startDate, dateFormat) : 'Start'} - ${endDate ? formatDate(endDate, dateFormat) : 'Today'}`
+      : getMonthLabel(monthKey));
 
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -454,13 +550,109 @@ export async function exportFinancialReportPDF(
     }
   }
 
-  // --- Section 4: Detailed Transaction Ledger ---
+  // --- Section 4: Investments Portfolio (if present) ---
+  let nextSectionNum = budgets.length > 0 || goals.length > 0 ? 4 : catRows.length > 0 ? 3 : 2;
+  if (investments.length > 0) {
+    ensureSpace(64);
+    doc.setTextColor(15, 23, 42);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text(`${nextSectionNum}. Share Investments (${investments.length})`, margin, y);
+    nextSectionNum += 1;
+    y += 10;
+
+    doc.setFillColor(15, 118, 110);
+    doc.rect(margin, y, contentWidth, 22, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(8);
+    doc.text('Share', margin + 8, y + 14);
+    doc.text('Buy', margin + 125, y + 14);
+    doc.text('Sale / Status', margin + 245, y + 14);
+    doc.text('Profit / Loss', margin + 430, y + 14, { align: 'right' });
+    doc.text('Return %', pageWidth - margin - 8, y + 14, { align: 'right' });
+    y += 22;
+
+    let sumInvested = 0;
+    let sumSold = 0;
+    let sumCostOfSold = 0;
+    let sumProfit = 0;
+
+    investments.forEach((inv, idx) => {
+      ensureSpace(24);
+      sumInvested += inv.investedAmount;
+      const hasSale = inv.sellShares !== undefined && inv.sellShares > 0 && inv.soldAmount !== undefined;
+      const effSold = hasSale ? Math.min(inv.sellShares!, inv.buyShares > 0 ? inv.buyShares : inv.sellShares!) : 0;
+      const costOfSold = hasSale ? (inv.buyShares > 0 ? (inv.investedAmount / inv.buyShares) * effSold : inv.investedAmount) : 0;
+      const profit = hasSale ? inv.soldAmount! - costOfSold : 0;
+      const retPct = hasSale && costOfSold > 0 ? (profit / costOfSold) * 100 : 0;
+      if (hasSale) {
+        sumSold += inv.soldAmount!;
+        sumCostOfSold += costOfSold;
+        sumProfit += profit;
+      }
+
+      doc.setFillColor(idx % 2 === 0 ? 255 : 248, idx % 2 === 0 ? 255 : 250, idx % 2 === 0 ? 255 : 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.rect(margin, y, contentWidth, 22, 'FD');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(15, 23, 42);
+      doc.text(fitText(doc, inv.shareName, 110), margin + 8, y + 14);
+
+      doc.setFont('helvetica', 'normal');
+      doc.text(
+        fitText(doc, `${inv.buyShares} @ ${formatPdfMoney(inv.buyPrice, currency)}`, 112),
+        margin + 125,
+        y + 14,
+      );
+
+      if (hasSale) {
+        const rem = Math.max(0, inv.buyShares - inv.sellShares!);
+        const saleTxt =
+          rem > 0
+            ? `${inv.sellShares} @ ${formatPdfMoney(inv.sellPrice ?? 0, currency)} (${rem} left)`
+            : `${inv.sellShares} @ ${formatPdfMoney(inv.sellPrice ?? 0, currency)}`;
+        doc.text(fitText(doc, saleTxt, 125), margin + 245, y + 14);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(profit >= 0 ? 5 : 225, profit >= 0 ? 150 : 29, profit >= 0 ? 105 : 72);
+        doc.text(`${profit >= 0 ? '+' : ''}${formatPdfMoney(profit, currency)}`, margin + 430, y + 14, { align: 'right' });
+        doc.text(`${retPct >= 0 ? '+' : ''}${retPct.toFixed(2)}%`, pageWidth - margin - 8, y + 14, { align: 'right' });
+      } else {
+        doc.setTextColor(2, 132, 199);
+        doc.text('Holding', margin + 245, y + 14);
+        doc.setTextColor(100, 116, 139);
+        doc.text('-', margin + 430, y + 14, { align: 'right' });
+        doc.text('-', pageWidth - margin - 8, y + 14, { align: 'right' });
+      }
+      y += 22;
+    });
+
+    // Portfolio Total Row
+    ensureSpace(22);
+    const totalRetPct = sumCostOfSold > 0 ? (sumProfit / sumCostOfSold) * 100 : 0;
+    doc.setFillColor(241, 245, 249);
+    doc.setDrawColor(226, 232, 240);
+    doc.rect(margin, y, contentWidth, 22, 'FD');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(15, 23, 42);
+    doc.text('Total Portfolio', margin + 8, y + 14);
+    doc.text(`Inv: ${formatPdfMoney(sumInvested, currency)}`, margin + 125, y + 14);
+    doc.text(`Sold: ${formatPdfMoney(sumSold, currency)}`, margin + 245, y + 14);
+    doc.setTextColor(sumProfit >= 0 ? 5 : 225, sumProfit >= 0 ? 150 : 29, sumProfit >= 0 ? 105 : 72);
+    doc.text(`${sumProfit >= 0 ? '+' : ''}${formatPdfMoney(sumProfit, currency)}`, margin + 430, y + 14, { align: 'right' });
+    doc.text(`${totalRetPct >= 0 ? '+' : ''}${totalRetPct.toFixed(2)}%`, pageWidth - margin - 8, y + 14, { align: 'right' });
+    y += 32;
+  }
+
+  // --- Detailed Transaction Ledger ---
   ensureSpace(64);
   doc.setTextColor(15, 23, 42);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
-  const ledgerNum = budgets.length > 0 || goals.length > 0 ? '4' : catRows.length > 0 ? '3' : '2';
-  doc.text(`${ledgerNum}. Detailed Transaction Ledger (${periodTxs.length})`, margin, y);
+  doc.text(`${nextSectionNum}. Detailed Transaction Ledger (${periodTxs.length})`, margin, y);
   y += 10;
 
   const drawLedgerHeader = () => {

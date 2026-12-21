@@ -29,6 +29,7 @@ interface BudgetsViewProps {
 export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
   const { settings } = useSettings();
   const [subTab, setSubTab] = useState<'budgets' | 'goals' | 'investments'>('budgets');
+  const [invAddTrigger, setInvAddTrigger] = useState(0);
 
   const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
   const categories = useLiveQuery(() => db.categories.toArray(), []) ?? [];
@@ -237,7 +238,7 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
 
       <div key={subTab} className="animate-tab-in">
       {subTab === 'investments' ? (
-        <InvestmentsView />
+        <InvestmentsView addTrigger={invAddTrigger} />
       ) : subTab === 'budgets' ? (
         <div className="space-y-4">
           {/* Month Switcher */}
@@ -805,6 +806,42 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
           </button>
         </form>
       </BottomSheet>
+
+      {/* Sticky Add Button (adapts to Budgets / Goals / Investments) */}
+      <div className="fixed bottom-[66px] inset-x-0 px-4 flex justify-end pointer-events-none z-20 md:bottom-8 md:right-8 md:left-auto animate-tab-in">
+        <button
+          type="button"
+          onClick={() => {
+            if (subTab === 'budgets') {
+              const firstUnusedCat = expenseCategories.find(
+                (c) => !categoryBudgets.some((b) => b.categoryId === c.id),
+              );
+              openBudgetModal(!overallBudget ? 'overall' : (firstUnusedCat?.id ?? expenseCategories[0]?.id ?? 'overall'));
+            } else if (subTab === 'goals') {
+              openGoalModal();
+            } else {
+              setInvAddTrigger((n) => n + 1);
+            }
+          }}
+          aria-label={
+            subTab === 'budgets'
+              ? 'Add budget'
+              : subTab === 'goals'
+                ? 'Add savings goal'
+                : 'Add investment'
+          }
+          title={
+            subTab === 'budgets'
+              ? 'Add Budget'
+              : subTab === 'goals'
+                ? 'New Goal'
+                : 'Add Investment'
+          }
+          className="pointer-events-auto w-12 h-12 rounded-2xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white flex items-center justify-center shadow-[0_8px_20px_-4px_rgba(15,118,110,0.45)] active:scale-95 transition-transform duration-150 cursor-pointer"
+        >
+          <Plus className="w-6 h-6" strokeWidth={2.4} />
+        </button>
+      </div>
     </div>
   );
 }

@@ -58,6 +58,8 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
     toastTimerRef.current = window.setTimeout(() => {
       setToastVisible(false);
       setExportDone(null);
+      setExportStatus('');
+      setActiveExport(null);
     }, 3800);
   };
 
@@ -161,6 +163,47 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
     });
   }, [categorySpending, expense]);
 
+  const exportRange = useMemo((): { startDate?: string; endDate?: string; label: string } => {
+    if (period === 'daily') {
+      return {
+        startDate: todayISO,
+        endDate: todayISO,
+        label: `Today (${formatDate(todayISO, settings.dateFormat)})`,
+      };
+    }
+    if (period === 'weekly') {
+      const start = new Date();
+      start.setDate(start.getDate() - 6);
+      const startISO = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`;
+      return {
+        startDate: startISO,
+        endDate: todayISO,
+        label: `Last 7 Days (${formatDate(startISO, settings.dateFormat)} - ${formatDate(todayISO, settings.dateFormat)})`,
+      };
+    }
+    if (period === 'monthly') {
+      const [yStr, mStr] = monthKey.split('-');
+      const lastDay = new Date(Number(yStr), Number(mStr), 0).getDate();
+      return {
+        startDate: `${monthKey}-01`,
+        endDate: `${monthKey}-${String(lastDay).padStart(2, '0')}`,
+        label: getMonthLabel(monthKey),
+      };
+    }
+    if (period === 'yearly') {
+      return {
+        startDate: `${currentYear}-01-01`,
+        endDate: `${currentYear}-12-31`,
+        label: `Year ${currentYear}`,
+      };
+    }
+    return {
+      startDate: customStart || undefined,
+      endDate: customEnd || undefined,
+      label: `${customStart ? formatDate(customStart, settings.dateFormat) : 'Start'} - ${customEnd ? formatDate(customEnd, settings.dateFormat) : 'Today'}`,
+    };
+  }, [period, todayISO, monthKey, currentYear, customStart, customEnd, settings.dateFormat]);
+
   const periodLabel =
     period === 'daily'
       ? 'Today'
@@ -169,7 +212,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
         : period === 'monthly'
           ? getMonthLabel(monthKey)
           : period === 'custom'
-            ? `${customStart ? formatDate(customStart, settings.dateFormat) : 'Start'} – ${customEnd ? formatDate(customEnd, settings.dateFormat) : 'Today'}`
+            ? `${customStart ? formatDate(customStart, settings.dateFormat) : 'Start'} - ${customEnd ? formatDate(customEnd, settings.dateFormat) : 'Today'}`
             : `Year ${currentYear}`;
 
   const handleExportCSV = async () => {
@@ -181,8 +224,9 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
       const filename = await exportTransactionsCSV(
         settings.currency,
         settings.dateFormat,
-        period === 'custom' ? customStart : undefined,
-        period === 'custom' ? customEnd : undefined,
+        exportRange.startDate,
+        exportRange.endDate,
+        exportRange.label,
       );
       triggerDownloadFeedback('csv', `CSV downloaded: ${filename}`);
     } catch {
@@ -202,8 +246,9 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
         settings.currency,
         settings.dateFormat,
         monthKey,
-        period === 'custom' ? customStart : undefined,
-        period === 'custom' ? customEnd : undefined,
+        period === 'monthly' ? undefined : exportRange.startDate,
+        period === 'monthly' ? undefined : exportRange.endDate,
+        exportRange.label,
       );
       triggerDownloadFeedback('pdf', `PDF downloaded: ${filename}`);
     } catch {
@@ -215,16 +260,31 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
 
   return (
     <div className="space-y-4">
-      {/* Period Switcher */}
-      <div className="grid grid-cols-5 p-1 rounded-2xl bg-[var(--bg-surface-muted)]">
+      {/* Period Switcher with Smooth Sliding Pill */}
+      <div className="relative grid grid-cols-5 p-1 rounded-2xl bg-[var(--bg-surface-muted)]">
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-1 left-1 right-1 pointer-events-none"
+        >
+          <div
+            className="h-full w-1/5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              transform: `translateX(${
+                (['daily', 'weekly', 'monthly', 'yearly', 'custom'].indexOf(period)) * 100
+              }%)`,
+            }}
+          >
+            <div className="w-full h-full rounded-xl bg-[var(--bg-surface)] shadow-xs" />
+          </div>
+        </div>
         {(['daily', 'weekly', 'monthly', 'yearly', 'custom'] as const).map((p) => (
           <button
             key={p}
             type="button"
             onClick={() => setPeriod(p)}
-            className={`py-2 rounded-xl text-[11.5px] sm:text-xs font-semibold capitalize transition cursor-pointer ${
+            className={`relative z-10 py-2 rounded-xl text-[11.5px] sm:text-xs font-semibold capitalize transition-colors duration-200 cursor-pointer ${
               period === p
-                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                ? 'text-[var(--text-primary)]'
                 : 'text-[var(--text-secondary)]'
             }`}
           >
@@ -409,13 +469,18 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
             : 'border-[var(--border-subtle)]'
         }`}
       >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Download className="w-4 h-4 text-[var(--brand-primary)]" />
-            <h2 className="font-display text-sm font-bold">Export Reports</h2>
+        <div className="flex items-start justify-between gap-2">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2">
+              <Download className="w-4 h-4 text-[var(--brand-primary)]" />
+              <h2 className="font-display text-sm font-bold">Export Reports</h2>
+            </div>
+            <p className="text-[11.5px] font-medium text-[var(--text-secondary)]">
+              Report: <span className="font-semibold text-[var(--text-primary)]">{exportRange.label}</span> • {periodTxs.length} entries
+            </p>
           </div>
           {exportDone && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--brand-soft)] text-[var(--brand-primary)] text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--brand-soft)] text-[var(--brand-primary)] text-[11px] font-bold shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5" />
               {exportDone.toUpperCase()} Ready
             </span>
