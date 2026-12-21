@@ -41,6 +41,7 @@ export function DashboardView({
   const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
   const categories = useLiveQuery(() => db.categories.toArray(), []) ?? [];
   const goals = useLiveQuery(() => db.goals.toArray(), []) ?? [];
+  const investments = useLiveQuery(() => db.investments.toArray(), []) ?? [];
 
   const categoryMap = useMemo(() => {
     return new Map(categories.map((c) => [c.id, c]));
@@ -51,6 +52,33 @@ export function DashboardView({
     const total = funded.reduce((sum, g) => sum + g.currentAmount, 0);
     return { totalGoalSaved: total, fundedGoals: funded };
   }, [goals]);
+
+  const { netInvestmentCashFlow, heldInvestedAmount, realizedProfit } = useMemo(() => {
+    let cashFlow = 0;
+    let held = 0;
+    let profit = 0;
+    for (const inv of investments) {
+      const soldAmt = inv.soldAmount ?? 0;
+      const hasSale = inv.sellShares !== undefined && inv.sellShares > 0 && inv.soldAmount !== undefined;
+      cashFlow += soldAmt - inv.investedAmount;
+      if (hasSale) {
+        const effSold = Math.min(inv.sellShares!, inv.buyShares > 0 ? inv.buyShares : inv.sellShares!);
+        const costOfSold = inv.buyShares > 0 ? (inv.investedAmount / inv.buyShares) * effSold : inv.investedAmount;
+        profit += soldAmt - costOfSold;
+        const remaining = Math.max(0, inv.buyShares - inv.sellShares!);
+        if (remaining > 0 && inv.buyShares > 0) {
+          held += (inv.investedAmount / inv.buyShares) * remaining;
+        }
+      } else {
+        held += inv.investedAmount;
+      }
+    }
+    return {
+      netInvestmentCashFlow: Math.round(cashFlow * 100) / 100,
+      heldInvestedAmount: Math.round(held * 100) / 100,
+      realizedProfit: Math.round(profit * 100) / 100,
+    };
+  }, [investments]);
 
   const { totalBalance, monthIncome, monthExpense, monthlySavings, savingsRate } = useMemo(() => {
     let allIncome = 0;
@@ -70,15 +98,16 @@ export function DashboardView({
 
     const mSav = mInc - mExp;
     const rate = mInc > 0 ? Math.round((mSav / mInc) * 100) : 0;
+    const invAdjustment = settings.syncInvestmentsWithBalance ? netInvestmentCashFlow : 0;
 
     return {
-      totalBalance: allIncome - allExpense - totalGoalSaved,
+      totalBalance: allIncome - allExpense - totalGoalSaved + invAdjustment,
       monthIncome: mInc,
       monthExpense: mExp,
       monthlySavings: mSav,
       savingsRate: rate,
     };
-  }, [transactions, monthKey, totalGoalSaved]);
+  }, [transactions, monthKey, totalGoalSaved, settings.syncInvestmentsWithBalance, netInvestmentCashFlow]);
 
   const recentTransactions = useMemo(() => {
     return [...transactions]
@@ -223,6 +252,22 @@ export function DashboardView({
                     </span>
                   ))}
                 </div>
+              </div>
+            )}
+            {settings.syncInvestmentsWithBalance && investments.length > 0 && (
+              <div className="mt-3 pt-3 border-t border-white/15 flex items-center justify-between gap-2 text-[12.5px] text-white/85">
+                <span className="flex items-center gap-1.5 font-medium">
+                  <TrendingUp className="w-3.5 h-3.5 text-teal-200" />
+                  In Investments
+                </span>
+                <span className="font-bold text-white tabular-nums">
+                  {formatCurrency(heldInvestedAmount, settings.currency, true)}
+                  {realizedProfit !== 0 && (
+                    <span className={`ml-1.5 font-semibold ${realizedProfit > 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
+                      ({realizedProfit > 0 ? '+' : ''}{formatCurrency(realizedProfit, settings.currency, true)})
+                    </span>
+                  )}
+                </span>
               </div>
             )}
           </div>

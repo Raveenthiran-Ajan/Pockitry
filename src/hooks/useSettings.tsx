@@ -22,6 +22,7 @@ export interface AppSettings {
   theme: ThemeMode;
   dateFormat: DateFormatOption;
   budgetWarningPercent: number;
+  syncInvestmentsWithBalance: boolean;
   notifications: NotificationPrefs;
 }
 
@@ -31,6 +32,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
   dateFormat: 'DD/MM/YYYY',
   budgetWarningPercent: 80,
+  syncInvestmentsWithBalance: true,
   notifications: {
     budgetWarnings: true,
     budgetExceeded: true,

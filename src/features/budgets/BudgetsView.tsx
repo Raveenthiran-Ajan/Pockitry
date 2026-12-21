@@ -35,6 +35,7 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
   const categories = useLiveQuery(() => db.categories.toArray(), []) ?? [];
   const budgets = useLiveQuery(() => db.budgets.where('month').equals(monthKey).toArray(), [monthKey]) ?? [];
   const goals = useLiveQuery(() => db.goals.orderBy('createdAt').reverse().toArray(), []) ?? [];
+  const investments = useLiveQuery(() => db.investments.toArray(), []) ?? [];
 
   // Budget Modal State
   const [budgetModalOpen, setBudgetModalOpen] = useState(false);
@@ -64,8 +65,11 @@ export function BudgetsView({ monthKey, onChangeMonth }: BudgetsViewProps) {
       else exp += tx.amount;
     }
     const goalSaved = goals.reduce((sum, g) => sum + g.currentAmount, 0);
-    return Math.round((inc - exp - goalSaved) * 100) / 100;
-  }, [transactions, goals]);
+    const invNet = settings.syncInvestmentsWithBalance
+      ? investments.reduce((sum, inv) => sum + (inv.soldAmount ?? 0) - inv.investedAmount, 0)
+      : 0;
+    return Math.round((inc - exp - goalSaved + invNet) * 100) / 100;
+  }, [transactions, goals, investments, settings.syncInvestmentsWithBalance]);
 
   const expenseCategories = useMemo(
     () => categories.filter((c) => c.type === 'expense'),

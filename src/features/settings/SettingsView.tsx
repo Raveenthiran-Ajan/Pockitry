@@ -392,6 +392,20 @@ export function SettingsView({ onOpenCategories }: SettingsViewProps) {
             />
           </div>
 
+          <div className="flex items-center justify-between pt-3 border-t border-[var(--border-subtle)] gap-3">
+            <div>
+              <p className="text-sm font-semibold">Sync Investments with Balance</p>
+              <p className="text-[11.5px] text-[var(--text-muted)]">
+                Deduct held shares &amp; add sales to Available Balance
+              </p>
+            </div>
+            <PremiumSwitch
+              label="Sync investments with balance"
+              checked={settings.syncInvestmentsWithBalance}
+              onChange={(checked) => updateSettings({ syncInvestmentsWithBalance: checked })}
+            />
+          </div>
+
           <button
             type="button"
             onClick={onOpenCategories}

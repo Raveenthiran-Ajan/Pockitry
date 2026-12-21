@@ -60,7 +60,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
       setExportDone(null);
       setExportStatus('');
       setActiveExport(null);
-    }, 3800);
+    }, 3200);
   };
 
   const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? [];
@@ -260,7 +260,8 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
 
   return (
     <div className="space-y-4">
-      {/* Period Switcher with Smooth Sliding Pill */}
+      {/* Sticky Period Switcher with Smooth Sliding Pill */}
+      <div className="sticky top-[58px] md:top-[68px] z-10 py-1 -mx-1 px-1 bg-[var(--bg-canvas)]/95 backdrop-blur-md">
       <div className="relative grid grid-cols-5 p-1 rounded-2xl bg-[var(--bg-surface-muted)]">
         <div
           aria-hidden="true"
@@ -291,6 +292,7 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
             {p}
           </button>
         ))}
+      </div>
       </div>
 
       {/* Custom Date Range Pickers */}
@@ -469,18 +471,13 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
             : 'border-[var(--border-subtle)]'
         }`}
       >
-        <div className="flex items-start justify-between gap-2">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              <Download className="w-4 h-4 text-[var(--brand-primary)]" />
-              <h2 className="font-display text-sm font-bold">Export Reports</h2>
-            </div>
-            <p className="text-[11.5px] font-medium text-[var(--text-secondary)]">
-              Report: <span className="font-semibold text-[var(--text-primary)]">{exportRange.label}</span> • {periodTxs.length} entries
-            </p>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Download className="w-4 h-4 text-[var(--brand-primary)]" />
+            <h2 className="font-display text-sm font-bold">Export Reports</h2>
           </div>
           {exportDone && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--brand-soft)] text-[var(--brand-primary)] text-[11px] font-bold shrink-0">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5" />
               {exportDone.toUpperCase()} Ready
             </span>
@@ -492,17 +489,19 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
             disabled={exporting}
             onClick={handleExportCSV}
             className={`py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 disabled:opacity-60 cursor-pointer ${
-              activeExport === 'csv'
-                ? 'bg-[var(--brand-primary)] text-white shadow-sm'
-                : 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)] hover:opacity-90'
-            } ${exportDone === 'csv' ? 'ring-2 ring-[var(--brand-primary)]/40 scale-[1.01]' : ''}`}
+              exportDone === 'csv'
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : exporting && activeExport === 'csv'
+                  ? 'bg-[var(--brand-primary)] text-white shadow-sm'
+                  : 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)] hover:opacity-90'
+            }`}
           >
             {exportDone === 'csv' ? (
               <CheckCircle2 className="w-4 h-4 text-white" />
             ) : (
               <FileSpreadsheet
                 className={`w-4 h-4 ${
-                  activeExport === 'csv' ? 'text-white' : 'text-[var(--brand-primary)]'
+                  exporting && activeExport === 'csv' ? 'text-white' : 'text-[var(--brand-primary)]'
                 }`}
               />
             )}
@@ -517,17 +516,19 @@ export function InsightsView({ monthKey }: InsightsViewProps) {
             disabled={exporting}
             onClick={handleExportPDF}
             className={`py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 disabled:opacity-60 cursor-pointer ${
-              activeExport === 'pdf'
-                ? 'bg-[var(--brand-primary)] text-white shadow-sm'
-                : 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)] hover:opacity-90'
-            } ${exportDone === 'pdf' ? 'ring-2 ring-[var(--brand-primary)]/40 scale-[1.01]' : ''}`}
+              exportDone === 'pdf'
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : exporting && activeExport === 'pdf'
+                  ? 'bg-[var(--brand-primary)] text-white shadow-sm'
+                  : 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)] hover:opacity-90'
+            }`}
           >
             {exportDone === 'pdf' ? (
               <CheckCircle2 className="w-4 h-4 text-white" />
             ) : (
               <FileText
                 className={`w-4 h-4 ${
-                  activeExport === 'pdf' ? 'text-white' : 'text-[var(--brand-primary)]'
+                  exporting && activeExport === 'pdf' ? 'text-white' : 'text-[var(--brand-primary)]'
                 }`}
               />
             )}
